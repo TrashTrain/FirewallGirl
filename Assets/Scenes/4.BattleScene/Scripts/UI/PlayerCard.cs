@@ -128,6 +128,13 @@ public class PlayerCard : MonoBehaviour
         if (hoverUseBtn != null) hoverUseBtn.interactable = interactable;
     }
 
+    /// <summary>챕터3 [누수]/[과부하] 봉쇄용 — 이 카드의 사용 버튼(호버·상세)을 모두 잠급니다.</summary>
+    public void SetSealed(bool isSealed)
+    {
+        if (hoverUseBtn  != null) hoverUseBtn.interactable  = !isSealed;
+        if (detailUseBtn != null) detailUseBtn.interactable = !isSealed;
+    }
+
     // '����/���' ��ư�� ������ �� ����Ǵ� �Լ�
     public void TogglePreviewState()
     {
