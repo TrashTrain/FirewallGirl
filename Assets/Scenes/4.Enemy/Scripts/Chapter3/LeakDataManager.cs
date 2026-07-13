@@ -54,18 +54,41 @@ public class LeakDataManager : MonoBehaviour
 
     private bool _m1Applied, _m2Applied, _m3Applied, _m4Applied;
 
+    // 단계 정보 (전용 UI 표시용)
+    public static readonly int[] MilestoneThresholds = { M1_Attack, M2_Defense, M3_Cost, M4_Draw };
+    public static readonly string[] MilestoneEffects = { "공격력 +2", "매 턴 방어력 +2", "최대 코스트 +1", "드로우 +1" };
+    public int MilestoneCount => MilestoneThresholds.Length;
+
+    /// <summary>index(0~3) 단계가 달성(적용)되었는지. 수집이 감소해도 한 번 달성하면 유지된다.</summary>
+    public bool IsMilestoneAchieved(int index)
+    {
+        switch (index)
+        {
+            case 0:  return _m1Applied;
+            case 1:  return _m2Applied;
+            case 2:  return _m3Applied;
+            case 3:  return _m4Applied;
+            default: return false;
+        }
+    }
+
     // ─── 카드 차단/봉쇄 예약 ───────────────────────────────────────
     private bool _blockCardUseNextTurn; // 누수 3스택 → 다음 플레이어 턴 카드 사용 불가
     private int _sealCardCountNextTurn;  // 누수 5스택 / 과부하 → 다음 플레이어 턴 봉쇄할 카드 수
 
-    // ─── 상태 UI 효과 ──────────────────────────────────────────────
+    // ─── 상태 UI 효과 ([누수] 디버프만 아이콘으로 표시) ──────────────
+    // [수집]은 아이콘 대신 전용 상시 패널(LeakCollectPanelUI)로 표시한다.
     [Header("Status Icons (선택 — 씬 배치 시 지정)")]
     [SerializeField] private Sprite _leakIcon;
-    [SerializeField] private Sprite _collectIcon;
     private ActiveEffect _leakEffect;
-    private ActiveEffect _collectEffect;
 
     private bool _eventsHooked;
+
+    // ─── [수집] 전용 UI 연동 ───────────────────────────────────────
+    /// <summary>누수/수집/단계 상태가 바뀔 때 발행. LeakCollectPanelUI가 구독한다.</summary>
+    public static event System.Action OnStateChanged;
+
+    private void RaiseChanged() => OnStateChanged?.Invoke();
 
     // ══════════════════════════════════════════════════════════════
     private void Awake()
@@ -178,6 +201,7 @@ public class LeakDataManager : MonoBehaviour
         if (before < MaxLeak && LeakStacks >= MaxLeak)
             _sealCardCountNextTurn += 1;
 
+        RaiseChanged();
         PlayerManager.instance?.UpdateUI();
     }
 
@@ -185,6 +209,7 @@ public class LeakDataManager : MonoBehaviour
     public void ResetLeak()
     {
         LeakStacks = 0;
+        RaiseChanged();
         PlayerManager.instance?.UpdateUI();
     }
 
@@ -198,6 +223,7 @@ public class LeakDataManager : MonoBehaviour
         if (amount == 0) return;
         CollectStacks = Mathf.Max(0, CollectStacks + amount);
         ApplyMilestones();
+        RaiseChanged();
         PlayerManager.instance?.UpdateUI();
     }
 
@@ -206,6 +232,7 @@ public class LeakDataManager : MonoBehaviour
     {
         if (amount <= 0) return;
         CollectStacks = Mathf.Max(0, CollectStacks - amount);
+        RaiseChanged();
         PlayerManager.instance?.UpdateUI();
     }
 
@@ -254,7 +281,7 @@ public class LeakDataManager : MonoBehaviour
     // ══════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// [누수]/[수집] 상태 효과를 PlayerStatusUI에 등록한다.
+    /// [누수] 디버프 상태 효과를 PlayerStatusUI에 등록한다. ([수집]은 전용 패널이 담당)
     /// PlayerManager.InitializeBattleDeck()이 전투마다 효과 목록을 비우므로,
     /// 챕터3 몬스터 Start에서 매 전투 재등록을 보장한다.
     /// </summary>
@@ -270,23 +297,11 @@ public class LeakDataManager : MonoBehaviour
                 () => $"누수 ({LeakStacks}/{MaxLeak})\n3스택: 카드 사용 불가 / 5스택: 카드 1장 봉쇄"
             );
         }
-        if (_collectEffect == null)
-        {
-            _collectEffect = new ActiveEffect(
-                _collectIcon, true,
-                () => CollectStacks > 0,
-                () => $"누수 데이터 수집 ({CollectStacks})\n5: 공격+2  10: 매턴 방어+2  15: 코스트+1  20: 드로우+1"
-            );
-        }
 
-        bool hasLeak = false, hasCollect = false;
+        bool hasLeak = false;
         foreach (var e in PlayerManager.instance.RegisteredEffects)
-        {
-            if (e == _leakEffect)    hasLeak = true;
-            if (e == _collectEffect) hasCollect = true;
-        }
-        if (!hasLeak)    PlayerManager.instance.RegisterEffect(_leakEffect);
-        if (!hasCollect) PlayerManager.instance.RegisterEffect(_collectEffect);
+            if (e == _leakEffect) { hasLeak = true; break; }
+        if (!hasLeak) PlayerManager.instance.RegisterEffect(_leakEffect);
 
         PlayerManager.instance.UpdateUI();
     }
@@ -307,6 +322,7 @@ public class LeakDataManager : MonoBehaviour
         _m1Applied = _m2Applied = _m3Applied = _m4Applied = false;
         _blockCardUseNextTurn = false;
         _sealCardCountNextTurn = 0;
+        RaiseChanged();
         PlayerManager.instance?.UpdateUI();
     }
 }

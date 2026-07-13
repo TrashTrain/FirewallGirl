@@ -31,6 +31,12 @@
 
 > 단계 버프는 중첩 적용. 수집 20 달성 시 4단계 전부 동시 활성화.
 
+### 표시 방식
+- **[누수]**: 기존 `PlayerStatusUI` 디버프 아이콘으로 표시 (호버 시 팝업)
+- **[누수 데이터 수집]**: 전용 상시 표시 패널 [`LeakCollectPanelUI.cs`](../Scenes/4.Enemy/Scripts/Chapter3/LeakCollectPanelUI.cs)로 표시.
+  수집량과 4개 단계(5/10/15/20) 진행도를 항상 노출하며, `LeakDataManager.OnStateChanged` 이벤트를 구독해 자동 갱신.
+  단계는 **한 번 달성하면 수집이 감소해도 점등 유지**(`IsMilestoneAchieved`).
+
 ### 전환 규칙
 - 백신 카드 1장 사용 = `[누수] -1 / [수집] +1` (1:1 고정)
 - 구현: `EnemyTurnManager.OnPlayerTurnEnded` 구독 → `turnVaccineCount`만큼 전환 (기존 보스 패시브와 동일한 패턴)
@@ -100,7 +106,9 @@
 - 4~6개 1군집 (스크립트에서 `Random.Range(4,7)`로 파편 수 결정 → 체력 재설정)
 - 후반부 2군집 동시 등장은 슬롯 2칸에 Fragment 2개 배치로 표현
 - 강화형 스프라이트는 `_enhancedSprite` 인스펙터 필드로 지정 (선택)
-- **밸런스 메모**: [파편 충돌] = 공격력 × 파편 수 (최대 5×6=30). 행동 확률(원안 60%)은 단순화를 위해 매 턴 공격으로 구현했으므로 필요 시 조정
+- **파편 수 표시 (텍스트)**: `_fragmentCountText`(TMP)에 연결하면 "파편 N개 / 분열 파편 N개 / 강화형"을 항상 표시. 피해·합체·재분열 시 `UpdateData()`로 자동 갱신. 미지정 시 `EnemyUIController.hp` 텍스트를 대신 사용
+- **파편 스택 비주얼 (스프라이트 겹침)**: `_showStackedSprites`(기본 on)이면 파편 수만큼 스프라이트를 겹쳐 표시. 메인 렌더러 1개 + 추가 복제본(파편수−1)개를 `_stackOffset`만큼 뒤로 깔며, 피해로 파편이 줄면 복제본 자동 숨김. 강화형은 단일 몸체만 표시. 복제본은 런타임 생성(메인 스프라이트/머티리얼/정렬 복사) → 추가 에셋 불필요. `_stackOffset`으로 겹침 방향·간격 조정
+- **밸런스 메모**: [파편 충돌] = 공격력 × 파편 수. 행동 확률(원안 60%)은 단순화를 위해 매 턴 공격으로 구현했으므로 필요 시 조정
 
 ---
 
@@ -153,8 +161,11 @@ C# 스크립트와 본 기획 문서는 작성 완료. 아래는 Unity 에디터
      - Fragment: `Atk`, `Ready`
      - BufferOverflow: `Def`, `Atk`, `Debuf`
 3. **스폰 등록** — 챕터3 전투의 `VirusSpawn.prefabVirus[]`에 프리팹 등록
-4. **(선택) LeakDataManager 씬 배치** — 직접 배치 시 `_leakIcon`/`_collectIcon` 스프라이트 지정 가능 (미배치 시 자동 생성, 아이콘은 기본 대표 아이콘 사용)
-5. **챕터 종료 처리** — 챕터3 보스 클리어 시 `LeakDataManager.Instance.ResetChapter()` 호출 연결 (영구 버프 환원 정책은 별도 결정 필요)
+4. **[수집] 전용 패널 배치** — 전투 UI에 패널을 만들고 `LeakCollectPanelUI` 부착:
+   - 수집량 `_amountText`(TMP) 연결
+   - 단계 슬롯 4개(5/10/15/20 순서) 연결 — `achievedMark`(점등 오브젝트) 필수, `iconImage`/`effectLabel` 선택
+5. **(선택) LeakDataManager 씬 배치** — 전용 빈 오브젝트에 단독 부착 시 `_leakIcon` 스프라이트 지정 가능 (미배치 시 자동 생성, [누수] 아이콘은 기본 대표 아이콘 사용). ※ `DontDestroyOnLoad`+중복 시 `Destroy(gameObject)` 때문에 반드시 전용 오브젝트에 부착
+6. **챕터 종료 처리** — 챕터3 보스 클리어 시 `LeakDataManager.Instance.ResetChapter()` 호출 연결 (영구 버프 환원 정책은 별도 결정 필요)
 
 ## 챕터3 전투 구성 제안 (초안)
 

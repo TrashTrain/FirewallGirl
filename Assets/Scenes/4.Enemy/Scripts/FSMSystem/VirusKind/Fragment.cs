@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 
 /// <summary>
@@ -20,7 +21,7 @@ public class Fragment : Virus
     private enum Phase { Cluster, Enhanced, Split }
 
     private const int FragHp      = 5;  // 파편 1개당 체력
-    private const int ClusterAtk  = 5;
+    private const int ClusterAtk  = 3;
     private const int EnhancedHp  = 40;
     private const int EnhancedAtk = 10;
     private const int SplitFrags  = 2;  // 재분열 시 파편 수
@@ -28,11 +29,46 @@ public class Fragment : Virus
     [Header("강화형 스프라이트 (선택)")]
     [SerializeField] private Sprite _enhancedSprite;
 
+    [Header("파편 수 표시 (선택 — 미지정 시 EnemyUIController.hp 사용)")]
+    [SerializeField] private TextMeshProUGUI _fragmentCountText;
+
+    [Header("파편 스택 비주얼 (파편 수만큼 스프라이트를 겹쳐 표시)")]
+    [SerializeField] private bool _showStackedSprites = true;
+    [SerializeField] private Vector3 _stackOffset = new Vector3(0.2f, 0.12f, 0f);
+
+    private SpriteRenderer _mainRenderer;
+    private readonly List<SpriteRenderer> _extraSprites = new List<SpriteRenderer>();
+
     private Phase _phase = Phase.Cluster;
     private Sprite _baseSprite;
     private bool _mergeScheduled = false;
 
     private int FragmentCount => Mathf.CeilToInt(virusData.CurHpCnt / (float)FragHp);
+
+    // 파편 수/상태를 플레이어에게 표시 (피해·합체·재분열 시마다 UpdateData 통해 자동 갱신)
+    public override void UpdateData()
+    {
+        base.UpdateData();
+
+        string label = GetFragmentLabel();
+        if (_fragmentCountText != null)
+            _fragmentCountText.text = label;
+        else if (enemyUIController != null && enemyUIController.hp != null)
+            enemyUIController.hp.text = label;
+
+        RefreshStackVisual();
+    }
+
+    private string GetFragmentLabel()
+    {
+        switch (_phase)
+        {
+            case Phase.Cluster:  return $"파편 {Mathf.Max(1, FragmentCount)}개";
+            case Phase.Split:    return $"분열 파편 {Mathf.Max(1, FragmentCount)}개";
+            case Phase.Enhanced: return "강화형";
+            default:             return "";
+        }
+    }
 
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
@@ -46,8 +82,8 @@ public class Fragment : Virus
         base.Start();
         if (virusData == null) return; // VirusMgr 부재 등으로 base.Start가 조기 반환한 경우
 
-        var sr = GetComponent<SpriteRenderer>();
-        _baseSprite = sr != null ? sr.sprite : null;
+        _mainRenderer = GetComponent<SpriteRenderer>();
+        _baseSprite = _mainRenderer != null ? _mainRenderer.sprite : null;
 
         // 군집 파편 수 4~6 → 체력 재설정
         int count = Random.Range(4, 7);
@@ -191,9 +227,52 @@ public class Fragment : Virus
     // ─── 헬퍼 ─────────────────────────────────────────────────────
     private void SetSprite(Sprite sp)
     {
-        if (sp == null) return;
-        var sr = GetComponent<SpriteRenderer>();
-        if (sr != null) sr.sprite = sp;
+        if (sp == null || _mainRenderer == null) return;
+        _mainRenderer.sprite = sp;
+    }
+
+    // 파편 수만큼 스프라이트를 겹쳐 표시 (메인 렌더러 1개 + 추가 복제본 (파편수-1)개)
+    private void RefreshStackVisual()
+    {
+        if (!_showStackedSprites || _mainRenderer == null) return;
+
+        // 강화형은 단일 몸체 → 추가 스프라이트 없음
+        int visualCount = (_phase == Phase.Enhanced) ? 1 : Mathf.Max(1, FragmentCount);
+        int extras = visualCount - 1;
+
+        // 필요한 만큼 복제본 확보 (재사용 풀)
+        while (_extraSprites.Count < extras)
+            _extraSprites.Add(CreateExtraSprite(_extraSprites.Count + 1));
+
+        for (int i = 0; i < _extraSprites.Count; i++)
+        {
+            SpriteRenderer sr = _extraSprites[i];
+            if (sr == null) continue;
+
+            bool active = i < extras;
+            if (sr.gameObject.activeSelf != active) sr.gameObject.SetActive(active);
+            if (active)
+            {
+                sr.sprite = _mainRenderer.sprite;
+                sr.color  = _mainRenderer.color;
+            }
+        }
+    }
+
+    private SpriteRenderer CreateExtraSprite(int index)
+    {
+        var go = new GameObject($"FragmentStack_{index}");
+        go.transform.SetParent(transform, false);
+        go.transform.localPosition = _stackOffset * index; // 뒤로 갈수록 오프셋 누적
+        go.transform.localScale = Vector3.one;
+
+        var sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite         = _mainRenderer.sprite;
+        sr.sharedMaterial = _mainRenderer.sharedMaterial;
+        sr.sortingLayerID = _mainRenderer.sortingLayerID;
+        sr.sortingOrder   = _mainRenderer.sortingOrder - index; // 메인보다 뒤에 깔림
+        sr.color          = _mainRenderer.color;
+        return sr;
     }
 
     private IEnumerator CoCustomAttack(int damage)
