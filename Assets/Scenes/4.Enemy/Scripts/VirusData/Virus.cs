@@ -170,28 +170,171 @@ public class Virus : MonoBehaviour
         virusData.DefCnt += def;
     }
 
-    protected IEnumerator CoAttack()
+    private static readonly int AttackTime = Animator.StringToHash("AttackTime");
+    protected virtual string AttackStateName => "Base Layer.BossAttack";
+    protected virtual string IdleStateName => "Base Layer.Idle";
+
+    protected virtual string MotionStateName(string motion) => "Base Layer." + motion;
+
+    // 16프레임 모션은 모두 0.8초이고, 아홉 번째 프레임에서 피해나 효과가 발생한다.
+    protected const float MotionLength = 0.8f;
+    private const float MotionImpact = 0.4f;
+
+    /// <summary>타격 프레임에서 몸 중심부터 손끝이나 뿔 끝까지의 거리. 원본 스프라이트 픽셀(100 PPU) 기준이다.</summary>
+    protected virtual float AttackReachPixels => 68f;
+    private float AttackReach => Mathf.Abs(transform.lossyScale.x) * AttackReachPixels * 0.01f;
+
+    private Animator _motionAnimator;
+    private float _actionReadyTime;
+
+    private bool TryGetMotion(string stateName, out Animator animator) =>
+        TryGetComponent(out animator) && animator.isActiveAndEnabled
+        && animator.runtimeAnimatorController && animator.HasState(0, Animator.StringToHash(stateName));
+
+    /// <summary>아이의 공격을 받았을 때 호출한다. 피격 상태가 없는 적은 아무 동작도 하지 않는다.</summary>
+    public void PlayHitMotion()
     {
-        // ��ǥ: �÷��̾� ��ġ���� ���ٰ� ����
-        Transform playerTr = PlayerManager.instance.transform;
-        if (playerTr == null) yield break;
+        string state = MotionStateName("Hit");
+        if (!TryGetMotion(state, out Animator animator)) return;
+        animator.Play(state, 0, 0f); // 끝나면 컨트롤러가 대기로 되돌린다.
+        HoldAction(MotionLength);
+    }
 
+    /// <summary>지정한 시간 동안 다음 행동을 미룬다.</summary>
+    protected void HoldAction(float seconds) => _actionReadyTime = Mathf.Max(_actionReadyTime, Time.time + seconds);
+
+    /// <summary>특수 행동의 준비 동작을 효과 발생 직전까지 재생한다. 모션이 없으면 바로 끝난다.</summary>
+    protected IEnumerator CoMotionWindup(string motion)
+    {
+        _motionAnimator = null;
+        string state = MotionStateName(motion);
+        if (!TryGetMotion(state, out Animator animator)) yield break;
+
+        _motionAnimator = animator;
+        animator.Play(state, 0, 0f);
+        for (float t = 0f; t < MotionImpact; t += Time.deltaTime)
+        {
+            animator.SetFloat(AttackTime, Mathf.Min(t / MotionLength, 0.499f));
+            yield return null;
+        }
+        animator.SetFloat(AttackTime, MotionImpact / MotionLength);
+    }
+
+    protected bool HasMotion(string motion) => TryGetMotion(MotionStateName(motion), out _);
+
+    /// <summary>모션의 from~to 구간(0~1)을 지정한 시간 동안 재생한다.</summary>
+    protected IEnumerator CoMotionRange(string motion, float from, float to, float duration)
+    {
+        string state = MotionStateName(motion);
+        if (!TryGetMotion(state, out Animator animator)) yield break;
+        animator.Play(state, 0, 0f);
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            animator.SetFloat(AttackTime, Mathf.Lerp(from, to, t / duration));
+            yield return null;
+        }
+        animator.SetFloat(AttackTime, to);
+        if (to >= 1f) animator.Play(IdleStateName, 0, 0f);
+    }
+
+    /// <summary>효과가 발생한 뒤의 동작을 재생한다. 모션이 없으면 기존처럼 0.5초 기다린다.</summary>
+    protected IEnumerator CoMotionRecover(float end = MotionLength)
+    {
+        Animator animator = _motionAnimator;
+        _motionAnimator = null;
+        if (!animator)
+        {
+            yield return new WaitForSeconds(0.5f);
+            yield break;
+        }
+
+        for (float t = MotionImpact; t < end; t += Time.deltaTime)
+        {
+            if (!animator) yield break;
+            animator.SetFloat(AttackTime, t / MotionLength);
+            yield return null;
+        }
+        if (animator && end >= MotionLength) animator.Play(IdleStateName, 0, 0f);
+    }
+
+    private IEnumerator CoDashAttack(PlayerManager player, Animator animator, bool feint)
+    {
+        const float windup = 0.30f;  // 00~05
+        const float dash = 0.08f;    // 06~07, 타격 직전에 도착
+        const float impact = MotionImpact;  // 08
+        const float end = MotionLength;     // 15까지 재생
+
+        Vector3 start = transform.position;
+        try
+        {
+            for (float t = 0f; t < impact; t += Time.deltaTime)
+            {
+                if (!this || !player) yield break;
+                if (animator) animator.SetFloat(AttackTime, Mathf.Min(t / end, 0.499f));
+                if (t >= windup)
+                {
+                    float u = Mathf.Clamp01((t - windup) / dash);
+                    transform.position = Vector3.Lerp(start, InFrontOfPlayer(), 1f - (1f - u) * (1f - u));
+                }
+                yield return null;
+            }
+
+            if (!this || !player) yield break;
+            transform.position = InFrontOfPlayer();
+            if (!feint)
+            {
+                player.TakeDamage(virusData.AtkDmg);
+                if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
+                if (enemyUIController) AttackEdgeGlow.Flash(enemyUIController);
+            }
+
+            // 후속 자세는 아이 앞에서 끝내고, 복귀 이동 없이 원위치로 돌아간다.
+            for (float t = impact; t < end; t += Time.deltaTime)
+            {
+                if (animator) animator.SetFloat(AttackTime, t / end);
+                yield return null;
+            }
+        }
+        finally
+        {
+            if (this) transform.position = start;
+            if (animator && animator.isActiveAndEnabled) animator.Play(IdleStateName, 0, 0f);
+        }
+
+        Vector3 InFrontOfPlayer()
+        {
+            Vector3 front = player.transform.position;
+            // 아이 중심보다 21px 앞에서 손끝이 닿도록 양쪽 스폰 배율을 반영한다.
+            float playerFront = Mathf.Abs(player.transform.lossyScale.x) * 0.21f;
+            front.x = Mathf.MoveTowards(front.x, start.x, AttackReach + playerFront);
+            front.z = start.z;
+            return front;
+        }
+    }
+
+    /// <summary>기본 공격. stateName을 넘기면 같은 이동과 타격에 다른 공격 모션을 쓴다.</summary>
+    /// <param name="feint">참이면 피해와 화면 연출 없이 동작만 보여 준다.</param>
+    protected IEnumerator CoAttack(string stateName = null, bool feint = false)
+    {
+        var player = PlayerManager.instance;
+        if (!player) yield break;
+
+        stateName ??= AttackStateName;
+        if (TryGetMotion(stateName, out Animator animator))
+        {
+            animator.Play(stateName, 0, 0f);
+            yield return CoDashAttack(player, animator, feint);
+            yield break;
+        }
+
+        // 공격 상태가 없는 일반 적과 루트킷은 기존 이동을 유지한다.
         Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-
-        // 2D Ⱦ�̵��� ���ϸ� y ����(�ʿ��ϸ� �ּ� ����)
-         target.y = start.y;
-
+        Vector3 target = player.transform.position;
+        target.y = start.y;
         yield return LerpPos(start, target, atkMoveDuration);
-
-        // ���� ������ ����
-        PlayerManager.instance.TakeDamage(virusData.AtkDmg);
-
+        if (!feint) player.TakeDamage(virusData.AtkDmg);
         if (atkPause > 0f) yield return new WaitForSeconds(atkPause);
-
         yield return LerpPos(target, start, atkMoveDuration);
-
-        // ������ �׻� ���� ����
         transform.position = start;
     }
 
@@ -232,7 +375,6 @@ public class Virus : MonoBehaviour
 
         while (t < 1f)
         {
-            Debug.Log($"pos now: {transform.position}");
             t += Time.deltaTime / dur;
             float easedT = Mathf.SmoothStep(0f, 1f, t);
             transform.position = Vector3.Lerp(start, target, easedT);
@@ -258,6 +400,9 @@ public class Virus : MonoBehaviour
     {
 
         // �ൿ ����
+        // 피격 모션이 끝난 뒤 행동한다.
+        while (Time.time < _actionReadyTime) yield return null;
+
         yield return CoRunStateAction(NextAction);
     }
 

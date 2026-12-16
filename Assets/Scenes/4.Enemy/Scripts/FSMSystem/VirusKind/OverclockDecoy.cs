@@ -116,19 +116,23 @@ public class OverclockDecoy : Virus
     // 오버클럭-열기 +1 부여
     private IEnumerator CoApplyHeat()
     {
+        yield return CoMotionWindup("Heat");
         if (PlayerManager.instance != null)
             PlayerManager.instance.heatStacks++;
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // 5턴 자폭: 플레이어에게 10 피해, 본체에 자폭 알림
     private IEnumerator CoSelfDestruct()
     {
-        yield return new WaitForSeconds(0.3f);
+        yield return CoMotionWindup("Explode");
 
         if (PlayerManager.instance != null)
             PlayerManager.instance.TakeDamage(10);
+
+        // 폭발이 가장 크게 퍼진 뒤 사라진다.
+        yield return CoMotionRecover(0.6f);
 
         _boss?.OnDecoyExpired(selfDestructed: true);
 

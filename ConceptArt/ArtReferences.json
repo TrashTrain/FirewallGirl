@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "project": "FirewallGirl",
+  "purpose": "이 프로젝트에서 앞으로 이미지와 애니메이션을 제작할 때 적용할 기본 원화. 캐릭터별 파일과 실루엣, 색상, 소품을 먼저 확인한다.",
+  "style": "가는 남색 윤곽선과 평면적인 셀 채색. 전투용 도트는 같은 색과 특징을 유지한다. 언렌더드 네 형태는 검은 가면, 보라색 회로와 메시가 드러나는 신체 일부를 공유한다.",
+  "references": [
+    {
+      "id": "Archive",
+      "name": "아카이브",
+      "role": "administrator",
+      "stage": 1,
+      "visual": "하늘색 장발, 맨발, 흰 드레스, HDD 고리와 폴더",
+      "file": "ConceptArt/Administrators/01-HDD-Archive.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "c7a203ef6126c360128ab351a6cbb4f0e6e1c269e63d1467086e7bc715ce7d86"
+    },
+    {
+      "id": "Flash",
+      "name": "플래시",
+      "role": "administrator",
+      "stage": 2,
+      "visual": "고글과 갈색 머리, 검붉은 레이싱 슈트와 SSD",
+      "file": "ConceptArt/Administrators/02-SSD-Flash.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "03ca8257c31bc6bc05339c194dc56d63512c4d37b6eea93d81e6cd76a5ca926e"
+    },
+    {
+      "id": "Tempo",
+      "name": "템포",
+      "role": "administrator",
+      "stage": 3,
+      "visual": "은발, 남색 코트, 장갑과 서류철",
+      "file": "ConceptArt/Administrators/03-RAM-Tempo.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "3784c3309c44fb4bb83f3851f3cd6fa6371a95128463023b1a8641e3cd888b0f"
+    },
+    {
+      "id": "Render",
+      "name": "렌더",
+      "role": "administrator",
+      "stage": 4,
+      "visual": "검은 곱슬머리와 가면, 보라색 회로 후드, 태블릿",
+      "file": "ConceptArt/Administrators/04-GPU-Render.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "d37953b268a15ce698825dcd0d0bee3f00b8e8a5571e1d551c4e6deffce8f2c5"
+    },
+    {
+      "id": "Core",
+      "name": "코어",
+      "role": "administrator",
+      "stage": 5,
+      "visual": "금발, 황금색 정장과 흰 망토, 청록색 칩",
+      "file": "ConceptArt/Administrators/05-CPU-Core.png",
+      "width": 1024,
+      "height": 1536,
+      "sha256": "be3a98ea2513e26942854c229d1ec1cec721b09c154b30ff48162c0fc135fa9c"
+    },
+    {
+      "id": "Zipp",
+      "name": "집행자.ZIP",
+      "role": "boss",
+      "stage": 1,
+      "visual": "노란 폴더 재킷과 지퍼, 검은 본체와 폴더",
+      "file": "ConceptArt/Bosses/01-HDD-ZIPP.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "7a703b3ed100dc2c94248727c9abf3eac70aec6cecedd69935be72cc1c50c51e"
+    },
+    {
+      "id": "Null",
+      "name": "망각.NULL",
+      "role": "boss",
+      "stage": 2,
+      "visual": "검붉은 흉부 소용돌이, 낫 모양 팔과 데이터 파편",
+      "file": "ConceptArt/Bosses/02-SSD-Null.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "78edfb8fea0383d6153259efc44767fa3ebcb136ee7dc17d8ec7d26421b8ec75"
+    },
+    {
+      "id": "Overclock",
+      "name": "오버클럭.BIOS",
+      "role": "boss",
+      "stage": 3,
+      "visual": "잠식된 템포, 주황색 파형과 불길, RAM 계기판, 서류철",
+      "file": "ConceptArt/Bosses/03-RAM-Overclock.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "c052b1187a77fa91622e00e311bd3f3a5469809464530343cf411d3106f94296"
+    },
+    {
+      "id": "UnrenderedRender",
+      "name": "언렌더드.RAW 인간형",
+      "role": "boss",
+      "stage": 4,
+      "visual": "수정된 손, 검은 곱슬머리와 가면, 한쪽 팔과 머리카락의 와이어프레임",
+      "file": "ConceptArt/Bosses/Unrendered/01-Render-v2.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "914120f109c202945bd109cae2a1a42b8442e71810281e85f9c2924ec28d4b4f"
+    },
+    {
+      "id": "UnrenderedRhino",
+      "name": "언렌더드.RAW 코뿔소형",
+      "role": "boss",
+      "stage": 4,
+      "visual": "가면, 큰 뿔과 어깨, 뒷부분의 와이어프레임",
+      "file": "ConceptArt/Bosses/Unrendered/02-Rhinoceros.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "2b3dcf24f2d3fea60a913a0c10398ec2db744c4cf804a14be41dd4e4e7e5a157"
+    },
+    {
+      "id": "UnrenderedTiger",
+      "name": "언렌더드.RAW 호랑이형",
+      "role": "boss",
+      "stage": 4,
+      "visual": "가면, 보라색 줄무늬, 앞다리와 꼬리의 와이어프레임",
+      "file": "ConceptArt/Bosses/Unrendered/03-Tiger.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "49d8a2620fe5e6020c968537d85856a05302fb1dd864d6cd863941f79810bc62"
+    },
+    {
+      "id": "UnrenderedGorilla",
+      "name": "언렌더드.RAW 고릴라형",
+      "role": "boss",
+      "stage": 4,
+      "visual": "가면과 회로, 거대한 주먹, 어깨의 와이어프레임",
+      "file": "ConceptArt/Bosses/04-GPU-Unrendered.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "1d48ee5bbc84a167baf2ef2c0a45d167659974087117d0ed7befbe60c1eedbb7"
+    },
+    {
+      "id": "RootkitZero",
+      "name": "루트킷.ZERO",
+      "role": "boss",
+      "stage": 5,
+      "visual": "얼굴의 붉은 0, CPU 왕관과 칩, 손끝의 네 상징과 회로 뿌리",
+      "file": "ConceptArt/Bosses/05-CPU-Rootkit-Zero.png",
+      "width": 1254,
+      "height": 1254,
+      "sha256": "f39be128071a1fa5c69230281d28d44a541a3b459572154ba5ef5759f3b46119"
+    }
+  ]
+}

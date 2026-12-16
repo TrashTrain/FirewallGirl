@@ -493,7 +493,8 @@ public class BossOverclock : Virus
 
         if (_action == OverclockAction.Stunned)
         {
-            yield return new WaitForSeconds(0.5f);
+            yield return CoMotionWindup("Stun");
+            yield return CoMotionRecover();
             yield break;
         }
 
@@ -539,10 +540,11 @@ public class BossOverclock : Virus
                 break;
 
             case OverclockAction.Debuf:
+                yield return CoMotionWindup("Heat");
                 PlayerManager.instance.heatStacks++;
                 PlayerManager.instance.UpdateUI();
                 Debug.Log("[BossOverclock] 오버클럭-열기 +1");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 break;
         }
     }
@@ -555,12 +557,13 @@ public class BossOverclock : Virus
             yield break;
         }
 
+        yield return CoMotionWindup("Summon");
         VirusSpawn.instance.SpawnVirus(1, _decoyPrefab);
         _decoyRef = VirusSpawn.instance.spawns[1].GetComponentInChildren<OverclockDecoy>();
         VirusSpawn.instance.virusCnt++;
 
         Debug.Log("[BossOverclock] 오버클럭-디코이 소환");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     public void OnDecoyExpired(bool selfDestructed)
@@ -596,10 +599,11 @@ public class BossOverclock : Virus
         switch (_action)
         {
             case OverclockAction.Enhance:
+                yield return CoMotionWindup("Enhance");
                 _phase2EnhanceBuff = 20;
                 _nextMustDirectAtk = true;
                 Debug.Log("[BossOverclock] 향상: ATK+20 예약, 다음 행동 직접공격 고정");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 break;
 
             case OverclockAction.DirectAtk:
@@ -639,6 +643,7 @@ public class BossOverclock : Virus
 
     private IEnumerator CoOverheat()
     {
+        yield return CoMotionWindup("Overheat");
         int selfDmg = Mathf.Max(0, _fireAtkBonus);
         if (selfDmg > 0)
         {
@@ -650,7 +655,7 @@ public class BossOverclock : Virus
         _overheatStunTurns = 2;
         _overheatDamageReceived = 0;
         Debug.Log("[BossOverclock] 초과열: 2턴 스턴 돌입");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ─── 3페이즈 행동 코루틴 ──────────────────────────────────────
@@ -663,6 +668,7 @@ public class BossOverclock : Virus
         switch (_action)
         {
             case OverclockAction.Explode:
+                yield return CoMotionWindup("Explode");
                 ApplyDamageToSelf(20);
                 if (virusData.CurHpCnt <= 0) yield break;
                 PlayerManager.instance.TakeDamage(20);
@@ -670,6 +676,7 @@ public class BossOverclock : Virus
                 break;
 
             case OverclockAction.Rampage:
+                yield return CoMotionWindup("Rampage");
                 if (roots > 0)
                     Debug.Log("[BossOverclock] 발악 실패 (루트 사용됨)");
                 else
@@ -680,6 +687,7 @@ public class BossOverclock : Virus
                 break;
 
             case OverclockAction.Reignite:
+                yield return CoMotionWindup("Reignite");
                 if (patches > 0)
                     Debug.Log("[BossOverclock] 재발화 실패 (패치 사용됨)");
                 else
@@ -690,7 +698,7 @@ public class BossOverclock : Virus
                 break;
         }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ══════════════════════════════════════════════════════════════

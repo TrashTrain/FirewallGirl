@@ -115,7 +115,6 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
-    private Vector3 _originPos;
 
     public HealthBar hpBar;
     public PowerUI powerUI;
@@ -165,6 +164,8 @@ public class PlayerManager : MonoBehaviour
         }
         else
         {
+            // 씬에 배치한 시작점을 유지 중인 아이에게 적용한다.
+            instance.transform.position = transform.position;
             Destroy(gameObject);
             return;
         }
@@ -185,8 +186,6 @@ public class PlayerManager : MonoBehaviour
 
         ResetTurnDeltaStats();
         UpdateUI();
-
-        _originPos = transform.position;
     }
     
     public void SetSceneReferences(Transform container)
@@ -666,6 +665,7 @@ public class PlayerManager : MonoBehaviour
                 else
                 {
                     currentHP = Mathf.Max(0, currentHP + value);
+                    if (value < 0) PlayHitMotion();
                 }
                 break;
 
@@ -715,6 +715,7 @@ public class PlayerManager : MonoBehaviour
                 else
                 {
                     currentHP = Mathf.Max(0, currentHP + amount);
+                    if (amount < 0) PlayHitMotion();
                 }
                 break;
 
@@ -757,6 +758,7 @@ public class PlayerManager : MonoBehaviour
 
         // 4. 남은 데미지만큼 체력 차감
         currentHP = Mathf.Max(0, currentHP - finalDamage);
+        if (finalDamage > 0) PlayHitMotion();
 
         Debug.Log($"적 공격: {damage} / 방어됨: {blockedDamage} / 실제 받은 데미지: {finalDamage} / 남은 체력: {currentHP}");
 
@@ -1025,8 +1027,11 @@ public class PlayerManager : MonoBehaviour
                 if (enemy == null) continue;
                 if (enemy.virusData.CurHpCnt <= 0) continue;
 
-                yield return StartCoroutine(CoAttack(enemy));
+                yield return CoShoot();
+                // 발사하는 동안 사라진 적은 건너뛴다.
+                if (enemy == null) continue;
                 remainingDamage = enemy.ApplyDamage(remainingDamage);
+                if (enemy != null) enemy.PlayHitMotion();
             }
         }
         else
@@ -1053,33 +1058,34 @@ public class PlayerManager : MonoBehaviour
         Debug.Log("플레이어 턴 종료");
     }
 
-    protected IEnumerator CoAttack(Virus enemy)
+    private static readonly int ShotState = Animator.StringToHash("Base Layer.Attack");
+    private static readonly int HitState = Animator.StringToHash("Base Layer.Hit");
+    private const float ShotLength = 0.8f;
+    private const float ShotImpact = 0.4f; // 아홉 번째 프레임의 총구 화염
+    private float _shotEndTime;
+
+    /// <summary>제자리에서 조준하고 발사 순간까지 기다린다. 반동과 대기 복귀는 컨트롤러가 이어서 재생한다.</summary>
+    private IEnumerator CoShoot()
     {
-        Transform enemyTr = enemy.transform;
-        if (enemyTr == null) yield break;
+        // 적이 여럿이면 앞선 사격의 반동이 끝난 뒤 다음 적을 조준한다.
+        while (Time.time < _shotEndTime) yield return null;
 
-        Vector3 start = _originPos;
-        Vector3 target = enemyTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        yield return new WaitForSeconds(0.1f);
-        transform.position = start;
+        _shotEndTime = Time.time + ShotLength;
+        PlayMotion(ShotState);
+        yield return new WaitForSeconds(ShotImpact);
     }
 
-    private IEnumerator LerpPos(Vector3 start, Vector3 target, float dur)
+    /// <summary>체력이 줄었을 때 움츠리는 모션을 재생한다. 조준 중에는 발사할 때까지 사격 모션을 유지한다.</summary>
+    public void PlayHitMotion()
     {
-        float t = 0f;
-        dur = Mathf.Max(0.0001f, dur);
+        if (Time.time >= _shotEndTime - ShotLength + ShotImpact) PlayMotion(HitState);
+    }
 
-        while (t < 1f)
-        {
-            t += Time.deltaTime / dur;
-            float easedT = Mathf.SmoothStep(0f, 1f, t);
-            transform.position = Vector3.Lerp(start, target, easedT);
-            yield return null;
-        }
-        transform.position = target;
+    private void PlayMotion(int state)
+    {
+        if (TryGetComponent(out Animator animator) && animator.isActiveAndEnabled
+            && animator.runtimeAnimatorController && animator.HasState(0, state))
+            animator.Play(state, 0, 0f);
     }
 
     public void UpdateUI()

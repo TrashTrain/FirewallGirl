@@ -1,0 +1,451 @@
+{
+  "source": "ConceptArt/ArtReferences.json",
+  "direction": "left",
+  "columns": 4,
+  "rows": 4,
+  "cell": [
+    160,
+    160
+  ],
+  "frameCount": 16,
+  "fps": 10,
+  "loop": true,
+  "seconds": 1.6,
+  "order": "top-left, row-major",
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "pixelsPerUnit": 100,
+  "assets": [
+    {
+      "id": "Zipp",
+      "name": "집행자.ZIP",
+      "stage": 1,
+      "art": "ConceptArt/Bosses/01-HDD-ZIPP.png",
+      "master": "ConceptArt/BattleSprites/Masters/Zipp.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/Zipp_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/Zipp_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/Zipp_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Zipp_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Hit.gif"
+        },
+        "Summon": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Summon.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Summon.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Zipp_Summon.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Summon.gif"
+        },
+        "Compress": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Compress.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Compress.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Zipp_Compress.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Compress.gif"
+        },
+        "Reform": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Reform.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Reform.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Zipp_Reform.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Reform.gif"
+        },
+        "Drain": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Drain.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Zipp_Drain.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Zipp_Drain.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Zipp_Drain.gif"
+        }
+      }
+    },
+    {
+      "id": "Null",
+      "name": "망각.NULL",
+      "stage": 2,
+      "art": "ConceptArt/Bosses/02-SSD-Null.png",
+      "master": "ConceptArt/BattleSprites/Masters/Null.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/Null_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/Null_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/Null_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Hit.gif"
+        },
+        "Guard": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Guard.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Guard.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Guard.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Guard.gif"
+        },
+        "Wave": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Wave.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Wave.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Wave.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Wave.gif"
+        },
+        "Absorb": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Absorb.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Absorb.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Absorb.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Absorb.gif"
+        },
+        "Desperate": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Desperate.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Desperate.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Desperate.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Desperate.gif"
+        },
+        "Destruct": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Destruct.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Null_Destruct.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Null_Destruct.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Null_Destruct.gif"
+        }
+      }
+    },
+    {
+      "id": "Overclock",
+      "name": "오버클럭.BIOS",
+      "stage": 3,
+      "art": "ConceptArt/Bosses/03-RAM-Overclock.png",
+      "master": "ConceptArt/BattleSprites/Masters/Overclock.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/Overclock_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/Overclock_Attack.png",
+      "attackSettings": {
+        "columns": 8,
+        "rows": 2,
+        "cell": [
+          208,
+          160
+        ],
+        "frameCount": 16,
+        "fps": 20,
+        "loop": false,
+        "seconds": 0.8,
+        "impactFrameIndex": 8,
+        "preview": "ConceptArt/BattleSprites/Preview/Overclock_Attack.gif"
+      },
+      "motions": {
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Hit.gif"
+        },
+        "Summon": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Summon.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Summon.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Summon.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Summon.gif"
+        },
+        "Heat": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Heat.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Heat.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Heat.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Heat.gif"
+        },
+        "Stun": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Stun.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Stun.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Stun.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Stun.gif"
+        },
+        "Enhance": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Enhance.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Enhance.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Enhance.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Enhance.gif"
+        },
+        "Overheat": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Overheat.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Overheat.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Overheat.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Overheat.gif"
+        },
+        "Explode": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Explode.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Explode.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Explode.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Explode.gif"
+        },
+        "Rampage": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Rampage.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Rampage.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Rampage.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Rampage.gif"
+        },
+        "Reignite": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Reignite.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/Overclock_Reignite.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/Overclock_Reignite.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/Overclock_Reignite.gif"
+        }
+      }
+    },
+    {
+      "id": "UnrenderedRender",
+      "name": "언렌더드.RAW 인간형",
+      "stage": 4,
+      "art": "ConceptArt/Bosses/Unrendered/01-Render-v2.png",
+      "master": "ConceptArt/BattleSprites/Masters/UnrenderedRender.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/UnrenderedRender_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedRender_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedRender_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRender_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRender_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRender_Hit.gif"
+        },
+        "Chaos": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Chaos.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Chaos.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRender_Chaos.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRender_Chaos.gif"
+        },
+        "Collapse": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Collapse.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Collapse.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRender_Collapse.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRender_Collapse.gif"
+        },
+        "Copy": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Copy.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRender_Copy.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRender_Copy.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRender_Copy.gif"
+        }
+      }
+    },
+    {
+      "id": "UnrenderedRhino",
+      "name": "언렌더드.RAW 코뿔소형",
+      "stage": 4,
+      "art": "ConceptArt/Bosses/Unrendered/02-Rhinoceros.png",
+      "master": "ConceptArt/BattleSprites/Masters/UnrenderedRhino.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/UnrenderedRhino_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedRhino_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedRhino_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRhino_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRhino_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRhino_Hit.gif"
+        },
+        "Overheat": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Overheat.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Overheat.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRhino_Overheat.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRhino_Overheat.gif"
+        },
+        "Cooling": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Cooling.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Cooling.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRhino_Cooling.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRhino_Cooling.gif"
+        },
+        "Layer": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Layer.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedRhino_Layer.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedRhino_Layer.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedRhino_Layer.gif"
+        }
+      }
+    },
+    {
+      "id": "UnrenderedTiger",
+      "name": "언렌더드.RAW 호랑이형",
+      "stage": 4,
+      "art": "ConceptArt/Bosses/Unrendered/03-Tiger.png",
+      "master": "ConceptArt/BattleSprites/Masters/UnrenderedTiger.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/UnrenderedTiger_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedTiger_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedTiger_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedTiger_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Hit.gif"
+        },
+        "Bluescreen": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Bluescreen.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Bluescreen.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedTiger_Bluescreen.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Bluescreen.gif"
+        },
+        "Restore": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Restore.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Restore.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedTiger_Restore.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Restore.gif"
+        },
+        "Fake": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Fake.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Fake.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedTiger_Fake.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Fake.gif"
+        },
+        "Fall": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Fall.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedTiger_Fall.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedTiger_Fall.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedTiger_Fall.gif"
+        }
+      }
+    },
+    {
+      "id": "UnrenderedGorilla",
+      "name": "언렌더드.RAW 고릴라형",
+      "stage": 4,
+      "art": "ConceptArt/Bosses/04-GPU-Unrendered.png",
+      "master": "ConceptArt/BattleSprites/Masters/UnrenderedGorilla.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/UnrenderedGorilla_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Idle.anim",
+      "attack": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Attack.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Attack.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedGorilla_Attack.png",
+      "motions": {
+        "Attack": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Attack.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Attack.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/UnrenderedGorilla_Attack.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedGorilla_Attack.gif"
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Hit.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedGorilla_Hit.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedGorilla_Hit.gif"
+        },
+        "Recover": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Recover.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Recover.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedGorilla_Recover.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedGorilla_Recover.gif"
+        },
+        "Stun": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Stun.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Stun.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedGorilla_Stun.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedGorilla_Stun.gif"
+        },
+        "Fall": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Fall.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/UnrenderedGorilla_Fall.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Motion/UnrenderedGorilla_Fall.png",
+          "preview": "ConceptArt/BattleSprites/Preview/Motion/UnrenderedGorilla_Fall.gif"
+        }
+      }
+    },
+    {
+      "id": "RootkitZero",
+      "name": "루트킷.ZERO",
+      "stage": 5,
+      "art": "ConceptArt/Bosses/05-CPU-Rootkit-Zero.png",
+      "master": "ConceptArt/BattleSprites/Masters/RootkitZero.png",
+      "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/RootkitZero_Left.png",
+      "idle": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Idle.png",
+      "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Idle.anim"
+    }
+  ],
+  "attack": {
+    "columns": 8,
+    "rows": 2,
+    "cell": [
+      256,
+      160
+    ],
+    "frameCount": 16,
+    "fps": 20,
+    "loop": false,
+    "seconds": 0.8,
+    "impactFrameIndex": 8
+  },
+  "motionSettings": {
+    "columns": 8,
+    "rows": 2,
+    "cell": [
+      256,
+      160
+    ],
+    "frameCount": 16,
+    "fps": 20,
+    "loop": false,
+    "seconds": 0.8,
+    "effectFrameIndex": 8
+  },
+  "ai": {
+    "motions": {
+      "Attack": {
+        "sheet": "Assets/Scenes/Character/Animation/Ai_Attack.png",
+        "clip": "Assets/Scenes/Character/Animation/Ai_Attack.anim",
+        "master": "ConceptArt/BattleSprites/Masters/Attack/Ai_Attack.png",
+        "preview": "ConceptArt/BattleSprites/Preview/Motion/Ai_Attack.gif"
+      },
+      "Hit": {
+        "sheet": "Assets/Scenes/Character/Animation/Ai_Hit.png",
+        "clip": "Assets/Scenes/Character/Animation/Ai_Hit.anim",
+        "master": "ConceptArt/BattleSprites/Masters/Motion/Ai_Hit.png",
+        "preview": "ConceptArt/BattleSprites/Preview/Motion/Ai_Hit.gif"
+      }
+    }
+  }
+}

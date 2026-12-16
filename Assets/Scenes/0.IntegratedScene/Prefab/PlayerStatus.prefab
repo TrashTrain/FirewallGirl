@@ -2289,6 +2289,7 @@ GameObject:
   - component: {fileID: 1967024868554645380}
   - component: {fileID: 4774212508579886716}
   - component: {fileID: 2963882148795292291}
+  - component: {fileID: 7705031847200513256}
   m_Layer: 5
   m_Name: PlayerStatus
   m_TagString: Untagged
@@ -2764,3 +2765,24 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 9014636401281109776, guid: 019cba7c74b54fb449ad9c819feca8ba, type: 3}
   m_PrefabInstance: {fileID: 2219276912407118242}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7705031847200513256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8395139514264665259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c568bd8d87284caba92d11b950ec3ab8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  statsOffset: {x: 0, y: -12}
+  actionOffset: {x: 0, y: 36}
+  followPlayer: 1
+  enemyPanel: {fileID: 0}
+  health: {fileID: 6775846056747067862}
+  attack: {fileID: 1509581331903457814}
+  defense: {fileID: 922384334828636377}
+  actionIcon: {fileID: 0}
+  actionTooltip: {fileID: 0}

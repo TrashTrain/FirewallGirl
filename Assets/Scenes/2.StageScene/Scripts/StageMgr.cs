@@ -37,7 +37,7 @@ public class StageMgr : MonoBehaviour
         "Stage2BossScene", // F2
         "Stage3BossScene", // F3
         "Stage4BossScene", // F4
-        "Stage5BossScene", // F5
+        "Stage5BossScene_Temp", // F5
     };
 
     private void Update()

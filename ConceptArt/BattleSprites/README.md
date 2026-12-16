@@ -1,0 +1,60 @@
+# 방화벽 소녀 보스 전투 도트
+
+[8종 대기 동작 미리 보기](Preview/BossIdle.gif) · [7종 기본 공격 미리 보기](Preview/BossAttack.gif) · [모션별 미리 보기](Preview/Motion) · [결정 사항](Decisions.md) · [작업 정리와 이어하기](Handoff.md)
+
+- 기준 원화는 `ConceptArt/ArtReferences.json`에 등록되어 있다. `BossSprites.json`은 기준 원화와 파생 파일을 연결한다. 경로는 프로젝트 루트 기준이다.
+- `Masters`에는 내장 이미지 생성 도구로 그린 좌향 도트를 원본 해상도로 보관한다. 전투용 기본 이미지는 [Enemy/Image/Boss](../../Assets/Scenes/4.Enemy/Enemy/Image/Boss)에, 대기 시트와 클립은 [Animation/Boss](../../Assets/Scenes/4.Enemy/Animation/Boss)에 있다.
+- `*_Left.png`는 투명 배경의 160×160 스프라이트다. `*_Idle.png`는 640×640 시트다. 왼쪽 위부터 오른쪽으로 한 줄씩 00~15를 읽는다.
+- 대기 클립은 10fps로 1.6초 동안 반복한다. 모든 셀의 피벗은 정중앙이다. Unity 임포트 설정은 100 PPU, Point, Full Rect, 압축과 밉맵 끄기다.
+- `*_Idle.anim`은 Animator가 있는 오브젝트 자체의 SpriteRenderer에 적용된다. 보스 5종과 분신 2종의 프리팹에 연결했다. 언렌더드는 페이즈별로 대기 클립이 바뀐다. [씬 구성과 배경](../Stages/README.md)에서 적용 범위를 확인할 수 있다.
+- 다른 Unity 프로젝트로 옮길 때는 위 두 `Boss` 폴더와 각 폴더 및 파일의 `.meta`를 함께 복사한다. 미리 보기 GIF의 배경색은 PNG에 포함되지 않는다.
+
+| 구역 | 파일 접두어 | 대기 동작 |
+|---|---|---|
+| HDD | Zipp | 부유하는 폴더와 늘어진 팔, 두 갈래 지퍼 자락 |
+| SSD | Null | 소용돌이와 데이터 흡수, 양팔 움직임 |
+| RAM | Overclock | 불씨 상승, RAM 계기판 점등, 코트 자락 |
+| GPU | UnrenderedRender | 곱슬머리와 한쪽 팔의 흔들림, 픽셀 파편 |
+| GPU | UnrenderedRhino | 발을 고정한 채 숨을 쉬고 뿔과 꼬리를 움직임 |
+| GPU | UnrenderedTiger | 낮은 자세로 호흡하며 꼬리를 흔듦 |
+| GPU | UnrenderedGorilla | 주먹으로 몸을 지탱하고 어깨를 들썩임 |
+| CPU | RootkitZero | 네 상징과 망토, 케이블의 흔들림 |
+
+Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이스와 클립의 SpriteRenderer 참조를 검사했다. 각 클립을 Animator와 AnimationClipPlayable로 두 주기 재생해 총 256개 시점에서 표시된 스프라이트를 확인했다.
+
+## 공격, 피격, 행동 모션
+
+모든 모션은 16프레임, 20fps, 0.8초이며 한 번만 재생한다. 피해나 효과는 9번째 프레임(08), 재생 후 0.4초에 발생한다.
+
+| 시트 | 크기 | 셀 | 배열 |
+|---|---|---|---|
+| 새 모션 45종 | 2048×320 | 256×160 | 8열 2행 |
+| `Overclock_Attack` | 1664×320 | 208×160 | 8열 2행 |
+
+셀 크기가 달라도 높이와 중앙 피벗, 100 PPU가 대기 시트와 같아서 그림 위치는 어긋나지 않는다.
+
+| 대상 | 공격 | 피격 | 행동 |
+|---|---|---|---|
+| 집행자 `Zipp` | Attack | Hit | Summon, Compress, Reform, Drain |
+| 망각 `Null` | Attack | Hit | Guard, Wave, Absorb, Desperate, Destruct |
+| 오버클럭과 분신 `Overclock` | Attack | Hit | Summon, Heat, Stun, Enhance, Overheat, Explode, Rampage, Reignite |
+| 인간형 `UnrenderedRender` | Attack | Hit | Chaos, Collapse, Copy |
+| 코뿔소형 `UnrenderedRhino` | Attack | Hit | Overheat, Cooling, Layer |
+| 호랑이형 `UnrenderedTiger` | Attack | Hit | Bluescreen, Restore, Fake, Fall |
+| 고릴라형 `UnrenderedGorilla` | Attack | Hit | Recover, Stun, Fall |
+| 아이 `Ai` | Attack | Hit | |
+
+어떤 행동에서 어떤 모션이 나오는지는 [보스 행동 목록](BossActions.md)에 있다. 아이의 모션은 [Ai.md](Ai.md)에서 설명한다.
+
+### 재생 방식
+
+- [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 `CoMotionWindup`이 00~08을 재생하고, 효과를 적용한 뒤 `CoMotionRecover`가 나머지를 재생한다.
+- Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 상태가 없으면 이전과 같이 0.5초를 기다리므로 루트킷과 일반 적은 그대로 동작한다.
+- 직접 공격은 제자리 준비 0.30초, 순간 접근 0.08초, 0.40초에 타격 순서다. 남은 동작은 아이 앞에서 재생하고 원래 자리로 즉시 돌아간다.
+- 타격 순간에는 화면 흔들림과 붉은 가장자리가 함께 나온다. 가짜 공격에는 나오지 않는다.
+- 타격 거리는 보스별 `AttackReachPixels`로 조절한다. 값이 클수록 아이에게서 멀리 선다.
+- 피격 모션 중에는 보스의 다음 행동을 미룬다.
+
+### 다시 만들거나 추가하기
+
+원본 시트는 `Masters/Attack`과 `Masters/Motion`, 문구는 [MotionPrompts.md](MotionPrompts.md)에 있다. [Tools](Tools)에는 이번에 쓴 생성(`gen.py`), 변환(`pack.py`), 흔들림 측정과 보정(`stab.py`) 스크립트를 참고용으로 보관했다. 작업 폴더 경로에 맞춰 쓴 것이라 그대로 실행되지는 않는다. [BossSprites.json](BossSprites.json)의 `motions`에는 모션별 파일 경로가 있다.

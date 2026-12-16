@@ -47,6 +47,7 @@ public class Rootkit : Virus
         yield return LerpPos(start, target, 0.3f);
 
         PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - virusData.AtkDmg);
+        PlayerManager.instance.PlayHitMotion();
         PlayerManager.instance.UpdateUI();
 
         if (PlayerManager.instance.currentHP <= 0)

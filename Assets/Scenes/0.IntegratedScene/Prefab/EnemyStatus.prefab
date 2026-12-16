@@ -444,6 +444,7 @@ GameObject:
   - component: {fileID: 1818268608004946036}
   - component: {fileID: 470653124501931558}
   - component: {fileID: 5359804850557491722}
+  - component: {fileID: 7876134988750315651}
   m_Layer: 5
   m_Name: EnemyStatus
   m_TagString: Untagged
@@ -3010,3 +3011,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &7876134988750315651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2474068459571568973}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c568bd8d87284caba92d11b950ec3ab8, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  statsOffset: {x: 0, y: -28}
+  actionOffset: {x: 0, y: 36}
+  followPlayer: 0
+  enemyPanel: {fileID: 8305384115846875450}
+  health: {fileID: 7779904993603432461}
+  attack: {fileID: 6476465644340393522}
+  defense: {fileID: 1340094570262219705}
+  actionIcon: {fileID: 5086787233883629457}
+  actionTooltip: {fileID: 459138810088695979}

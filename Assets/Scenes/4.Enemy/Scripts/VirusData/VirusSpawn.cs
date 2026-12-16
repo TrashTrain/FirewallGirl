@@ -65,6 +65,8 @@ public class VirusSpawn : MonoBehaviour
             enemyUIController[virusIdx].panel.SetActive(true);
             virus.enemyUIController = enemyUIController[virusIdx];
             virus.InitData();
+            if (virus.enemyUIController.TryGetComponent(out BattleStatusFollow status))
+                status.Bind(virus.GetComponent<SpriteRenderer>());
             Debug.LogError("virusHP : " + virus.virusData.HpCnt);
             virus.enemyUIController.healthBar.UpdateHPBar(virus.virusData.HpCnt, virus.virusData.HpCnt);
             virus.enemyUIController.atk.text = virus.virusData.AtkDmg.ToString();
