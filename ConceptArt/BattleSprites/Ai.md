@@ -1,5 +1,7 @@
 # 아이의 전투 동작
 
+> 2026-12-17부터 공격, 피격, 행동은 핵심 포즈 방식으로 재생한다. 현재 시간과 구성은 [Handoff.md](Handoff.md)를 따른다.
+
 [미리 보기](Preview/Ai_Idle.gif) · [기본 자세](../../Assets/Scenes/Character/Image/Ai_Right.png) · [대기 시트](../../Assets/Scenes/Character/Animation/Ai_Idle.png) · [Unity 클립](../../Assets/Scenes/Character/Animation/Ai_Idle.anim)
 
 아이는 오른쪽을 바라보고 두 발을 고정한 채 총구를 낮게 유지한다. 가볍게 숨을 쉬면서 머리카락과 총이 조금 늦게 따라 움직인다. 한 주기에 한 번 눈을 깜빡인다.

@@ -1,5 +1,7 @@
 # 방화벽 소녀 보스 전투 도트
 
+> 2026-12-17부터 공격, 피격, 행동은 핵심 포즈 방식으로 재생한다. 현재 시간과 구성은 [Handoff.md](Handoff.md)를 따른다.
+
 [8종 대기 동작 미리 보기](Preview/BossIdle.gif) · [7종 기본 공격 미리 보기](Preview/BossAttack.gif) · [모션별 미리 보기](Preview/Motion) · [결정 사항](Decisions.md) · [작업 정리와 이어하기](Handoff.md)
 
 - 기준 원화는 `ConceptArt/ArtReferences.json`에 등록되어 있다. `BossSprites.json`은 기준 원화와 파생 파일을 연결한다. 경로는 프로젝트 루트 기준이다.

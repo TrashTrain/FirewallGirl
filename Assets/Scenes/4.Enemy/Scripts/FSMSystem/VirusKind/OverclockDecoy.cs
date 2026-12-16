@@ -79,6 +79,8 @@ public class OverclockDecoy : Virus
 
     // ─── 행동 실행 ────────────────────────────────────────────────
 
+    protected override float AttackReachPixels => 73f;
+
     protected override IEnumerator CoRunStateAction(State s)
     {
         _actedTurns++;

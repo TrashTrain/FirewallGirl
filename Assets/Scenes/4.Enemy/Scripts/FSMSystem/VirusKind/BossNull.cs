@@ -360,7 +360,7 @@ public class BossNull : Virus
     // 행동 실행 (CoRunStateAction)
     // ══════════════════════════════════════════════════════════
 
-    protected override float AttackReachPixels => 100f;
+    protected override float AttackReachPixels => 108f;
 
     protected override IEnumerator CoRunStateAction(State s)
     {

@@ -80,7 +80,7 @@ public class BossUnrendered : Virus
     protected override string AttackStateName => MotionStateName("Attack");
     protected override string MotionStateName(string motion) => IdleStateName + motion;
     // 인간형 주먹, 코뿔소 뿔, 호랑이 앞발, 고릴라 주먹
-    protected override float AttackReachPixels => _currentPhase switch { 1 => 84f, 2 => 84f, 3 => 72f, _ => 100f };
+    protected override float AttackReachPixels => _currentPhase switch { 1 => 80f, 2 => 84f, 3 => 104f, _ => 106f };
 
     // ─── 디코이 상태 ─────────────────────────────────────────────
     private List<UnrenderedDecoy> _activeDecoys = new List<UnrenderedDecoy>();
@@ -1540,7 +1540,7 @@ public class BossUnrendered : Virus
     {
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.color = new Color(1f, 0.3f, 0.3f, 1f);
-        HoldAction(MotionLength);
+        HoldAction(AttackLength);
 
         yield return CoAttack(feint: true);
 
@@ -1556,8 +1556,8 @@ public class BossUnrendered : Virus
         Color dead = new Color(0.45f, 0.45f, 0.45f, 0.75f);
 
         // 일어날 때까지 보스 행동을 미뤄 공격 모션과 겹치지 않게 한다.
-        HoldAction(MotionLength + fall + lie + rise);
-        yield return new WaitForSeconds(MotionLength);
+        HoldAction(HitLength + fall + lie + rise);
+        yield return new WaitForSeconds(HitLength);
 
         StartCoroutine(CoTint(sr, Color.white, dead, fall));
         yield return CoMotionRange("Fall", 0f, 0.55f, fall);

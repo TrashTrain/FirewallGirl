@@ -479,6 +479,8 @@ public class BossOverclock : Virus
     // 행동 실행
     // ══════════════════════════════════════════════════════════════
 
+    protected override float AttackReachPixels => 73f;
+
     protected override IEnumerator CoRunStateAction(State s)
     {
         // 1페이즈 과열 패시브 최초 1회 적용

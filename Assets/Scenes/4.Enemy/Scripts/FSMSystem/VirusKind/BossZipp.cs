@@ -12,7 +12,7 @@ public class BossZipp : Virus
     public Sprite phase2Sprite; // 사람과 비슷한 형태
     public Sprite phase3Sprite; // 지퍼가 열린 검은색 형체
 
-    protected override float AttackReachPixels => 100f;
+    protected override float AttackReachPixels => 98f;
 
     private int _currentPhase = 1;
     private int _turnInPhase = 0; // 현재 페이즈에서 진행된 턴 수

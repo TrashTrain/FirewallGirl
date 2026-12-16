@@ -176,9 +176,10 @@ public class Virus : MonoBehaviour
 
     protected virtual string MotionStateName(string motion) => "Base Layer." + motion;
 
-    // 16프레임 모션은 모두 0.8초이고, 아홉 번째 프레임에서 피해나 효과가 발생한다.
+    // 제자리 행동은 포즈 4장으로 0.8초이고, 세 번째 포즈가 나오는 0.4초에 효과가 발생한다.
     protected const float MotionLength = 0.8f;
     private const float MotionImpact = 0.4f;
+    protected const float HitLength = 0.4f;
 
     /// <summary>타격 프레임에서 몸 중심부터 손끝이나 뿔 끝까지의 거리. 원본 스프라이트 픽셀(100 PPU) 기준이다.</summary>
     protected virtual float AttackReachPixels => 68f;
@@ -197,7 +198,7 @@ public class Virus : MonoBehaviour
         string state = MotionStateName("Hit");
         if (!TryGetMotion(state, out Animator animator)) return;
         animator.Play(state, 0, 0f); // 끝나면 컨트롤러가 대기로 되돌린다.
-        HoldAction(MotionLength);
+        HoldAction(HitLength);
     }
 
     /// <summary>지정한 시간 동안 다음 행동을 미룬다.</summary>
@@ -257,43 +258,33 @@ public class Virus : MonoBehaviour
         if (animator && end >= MotionLength) animator.Play(IdleStateName, 0, 0f);
     }
 
-    private IEnumerator CoDashAttack(PlayerManager player, Animator animator, bool feint)
-    {
-        const float windup = 0.30f;  // 00~05
-        const float dash = 0.08f;    // 06~07, 타격 직전에 도착
-        const float impact = MotionImpact;  // 08
-        const float end = MotionLength;     // 15까지 재생
+    // 준비 0.5초 → 순간이동 → 공격 자세 0.4초(도착 포즈 포함) → 공격 0.1초 → 원상태
+    private const float KeyPoseReady = 0.5f;
+    private const float KeyPoseArrive = 0.05f;
+    private const float KeyPoseStance = 0.4f;
+    private const float KeyPoseStrike = 0.1f;
+    protected const float AttackLength = KeyPoseReady + KeyPoseStance + KeyPoseStrike;
 
+    /// <summary>핵심 포즈 4장(준비, 이동, 공격 자세, 공격)으로 아이 앞에 순간이동해 공격한다.</summary>
+    private IEnumerator CoKeyPoseAttack(PlayerManager player, Animator animator, bool feint)
+    {
         Vector3 start = transform.position;
         try
         {
-            for (float t = 0f; t < impact; t += Time.deltaTime)
-            {
-                if (!this || !player) yield break;
-                if (animator) animator.SetFloat(AttackTime, Mathf.Min(t / end, 0.499f));
-                if (t >= windup)
-                {
-                    float u = Mathf.Clamp01((t - windup) / dash);
-                    transform.position = Vector3.Lerp(start, InFrontOfPlayer(), 1f - (1f - u) * (1f - u));
-                }
-                yield return null;
-            }
+            ShowPose(0);
+            yield return new WaitForSeconds(KeyPoseReady);
+            if (!player) yield break;
 
-            if (!this || !player) yield break;
-            transform.position = InFrontOfPlayer();
-            if (!feint)
-            {
-                player.TakeDamage(virusData.AtkDmg);
-                if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
-                if (enemyUIController) AttackEdgeGlow.Flash(enemyUIController);
-            }
+            transform.position = InFrontOfPlayer(player, start);
+            ShowPose(1);
+            yield return new WaitForSeconds(KeyPoseArrive);
+            ShowPose(2);
+            yield return new WaitForSeconds(KeyPoseStance - KeyPoseArrive);
+            if (!player) yield break;
 
-            // 후속 자세는 아이 앞에서 끝내고, 복귀 이동 없이 원위치로 돌아간다.
-            for (float t = impact; t < end; t += Time.deltaTime)
-            {
-                if (animator) animator.SetFloat(AttackTime, t / end);
-                yield return null;
-            }
+            ShowPose(3);
+            if (!feint) HitPlayer(player);
+            yield return new WaitForSeconds(KeyPoseStrike);
         }
         finally
         {
@@ -301,15 +292,28 @@ public class Virus : MonoBehaviour
             if (animator && animator.isActiveAndEnabled) animator.Play(IdleStateName, 0, 0f);
         }
 
-        Vector3 InFrontOfPlayer()
+        // 클립은 4등분되어 있으므로 각 칸의 가운데 시점을 가리켜 포즈를 고정한다.
+        void ShowPose(int index)
         {
-            Vector3 front = player.transform.position;
-            // 아이 중심보다 21px 앞에서 손끝이 닿도록 양쪽 스폰 배율을 반영한다.
-            float playerFront = Mathf.Abs(player.transform.lossyScale.x) * 0.21f;
-            front.x = Mathf.MoveTowards(front.x, start.x, AttackReach + playerFront);
-            front.z = start.z;
-            return front;
+            if (animator) animator.SetFloat(AttackTime, (index + 0.5f) / 4f);
         }
+    }
+
+    private void HitPlayer(PlayerManager player)
+    {
+        player.TakeDamage(virusData.AtkDmg);
+        if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
+        if (enemyUIController) AttackEdgeGlow.Flash(enemyUIController);
+    }
+
+    private Vector3 InFrontOfPlayer(PlayerManager player, Vector3 start)
+    {
+        Vector3 front = player.transform.position;
+        // 아이 중심보다 21px 앞에서 손끝이 닿도록 양쪽 스폰 배율을 반영한다.
+        float playerFront = Mathf.Abs(player.transform.lossyScale.x) * 0.21f;
+        front.x = Mathf.MoveTowards(front.x, start.x, AttackReach + playerFront);
+        front.z = start.z;
+        return front;
     }
 
     /// <summary>기본 공격. stateName을 넘기면 같은 이동과 타격에 다른 공격 모션을 쓴다.</summary>
@@ -323,7 +327,7 @@ public class Virus : MonoBehaviour
         if (TryGetMotion(stateName, out Animator animator))
         {
             animator.Play(stateName, 0, 0f);
-            yield return CoDashAttack(player, animator, feint);
+            yield return CoKeyPoseAttack(player, animator, feint);
             yield break;
         }
 
