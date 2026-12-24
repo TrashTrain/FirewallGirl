@@ -4886,6 +4886,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbd1661d1397bf44bb1fa090d5b8e3cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  shotEffects: {fileID: 11400000, guid: 1ca142801962d79cacc7291a541c76b4, type: 2}
   maxHP: 100
   currentHP: 100
   currentCost: 5
@@ -4931,7 +4932,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -4.09, y: 2, z: 0}
-  m_LocalScale: {x: 2.65, y: 2.65, z: 1}
+  m_LocalScale: {x: 2.54, y: 2.54, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}

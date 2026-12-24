@@ -176,14 +176,17 @@ public class Virus : MonoBehaviour
 
     protected virtual string MotionStateName(string motion) => "Base Layer." + motion;
 
-    // 제자리 행동은 포즈 4장으로 0.8초이고, 세 번째 포즈가 나오는 0.4초에 효과가 발생한다.
+    // 제자리 행동은 0.8초이며, 0.4초에 효과가 발생한다.
     protected const float MotionLength = 0.8f;
     private const float MotionImpact = 0.4f;
-    protected const float HitLength = 0.4f;
+    protected const float HitLength = 0.3f;
+    protected virtual BossStrike Strike => BossStrike.Zip;
 
-    /// <summary>타격 프레임에서 몸 중심부터 손끝이나 뿔 끝까지의 거리. 원본 스프라이트 픽셀(100 PPU) 기준이다.</summary>
-    protected virtual float AttackReachPixels => 68f;
-    private float AttackReach => Mathf.Abs(transform.lossyScale.x) * AttackReachPixels * 0.01f;
+    // 돌진 중에는 출발 위치의 체력 바와 다음 행동 아이콘을 유지한다.
+    public Bounds? AttackHome { get; private set; }
+
+    // 사격 순간의 몸통 위치를 로컬 좌표로 지정한다.
+    public virtual Vector2 ShotAnchor => new Vector2(-.16f, .12f);
 
     private Animator _motionAnimator;
     private float _actionReadyTime;
@@ -258,67 +261,89 @@ public class Virus : MonoBehaviour
         if (animator && end >= MotionLength) animator.Play(IdleStateName, 0, 0f);
     }
 
-    // 준비 0.5초 → 순간이동 → 공격 자세 0.4초(도착 포즈 포함) → 공격 0.1초 → 원상태
-    private const float KeyPoseReady = 0.5f;
-    private const float KeyPoseArrive = 0.05f;
-    private const float KeyPoseStance = 0.4f;
-    private const float KeyPoseStrike = 0.1f;
-    protected const float AttackLength = KeyPoseReady + KeyPoseStance + KeyPoseStrike;
-
-    /// <summary>핵심 포즈 4장(준비, 이동, 공격 자세, 공격)으로 아이 앞에 순간이동해 공격한다.</summary>
-    private IEnumerator CoKeyPoseAttack(PlayerManager player, Animator animator, bool feint)
+    // 모든 직접 공격 클립은 정규화 시간 0.367부터 돌진하고 0.5에서 타격한다.
+    private IEnumerator CoStrike(PlayerManager player, Animator animator, BossStrike move, bool feint)
     {
-        Vector3 start = transform.position;
+        Vector3 home = transform.position;
+        Vector3 tip = transform.TransformVector(move.Tip);
+        Vector3 contact = player.transform.TransformPoint(.16f, 0f, 0f);
+        contact.y += tip.y;
+        contact.z = home.z;
+        Vector3 front = contact - tip;
+        Vector3 pullback = transform.TransformVector(.085f, 0f, 0f);
+        Vector3 lift = transform.TransformVector(0f, move.Lift, 0f);
+
+        if (TryGetComponent(out SpriteRenderer body)) AttackHome = body.bounds;
+        TryGetComponent(out StrikeEffects effects);
         try
         {
-            ShowPose(0);
-            yield return new WaitForSeconds(KeyPoseReady);
-            if (!player) yield break;
+            // 등 뒤로 무게를 싣고, 돌진 중에만 몸을 뻗은 포즈를 쓴다.
+            float elapsed = 0f;
+            while (elapsed < move.Windup + move.Dash)
+            {
+                if (!player || !animator) yield break;
+                if (elapsed < move.Windup)
+                {
+                    float t = elapsed / move.Windup;
+                    animator.SetFloat(AttackTime, t * .36f);
+                    transform.position = home + pullback * Mathf.SmoothStep(0f, 1f, t);
+                }
+                else
+                {
+                    float t = (elapsed - move.Windup) / move.Dash;
+                    if (effects && !feint) effects.Trail(move.Accent);
+                    animator.SetFloat(AttackTime, Mathf.Lerp(.37f, .495f, t));
+                    transform.position = Vector3.Lerp(home + pullback, front, t * (.6f + .4f * t))
+                                       + lift * (4f * t * (1f - t));
+                }
+                yield return null;
+                elapsed += Time.deltaTime;
+            }
 
-            transform.position = InFrontOfPlayer(player, start);
-            ShowPose(1);
-            yield return new WaitForSeconds(KeyPoseArrive);
-            ShowPose(2);
-            yield return new WaitForSeconds(KeyPoseStance - KeyPoseArrive);
-            if (!player) yield break;
+            if (!player || !animator) yield break;
+            transform.position = front;
+            animator.SetFloat(AttackTime, .5f);
+            if (!feint) HitPlayer(virusData.AtkDmg, contact, move);
 
-            ShowPose(3);
-            if (!feint) HitPlayer(player);
-            yield return new WaitForSeconds(KeyPoseStrike);
+            // 타격 자세만 잠깐 멈춘 뒤 무게가 앞으로 쏠렸다 풀린다. 게임 시간은 건드리지 않는다.
+            for (float t = 0f; t < move.Stop + move.Finish; t += Time.deltaTime)
+            {
+                if (!animator) yield break;
+                float u = Mathf.Clamp01((t - move.Stop) / move.Finish);
+                animator.SetFloat(AttackTime, .5f + .49f * u);
+                transform.position = front + pullback * (u * (2.2f * u - 1.6f));
+                yield return null;
+            }
         }
         finally
         {
-            if (this) transform.position = start;
+            AttackHome = null;
+            if (this) transform.position = home;
             if (animator && animator.isActiveAndEnabled) animator.Play(IdleStateName, 0, 0f);
-        }
-
-        // 클립은 4등분되어 있으므로 각 칸의 가운데 시점을 가리켜 포즈를 고정한다.
-        void ShowPose(int index)
-        {
-            if (animator) animator.SetFloat(AttackTime, (index + 0.5f) / 4f);
         }
     }
 
-    private void HitPlayer(PlayerManager player)
+    // 직접 공격만 화면을 흔든다. 제자리 기술은 아이 쪽에 명중 또는 방어 표시만 남긴다.
+    protected void HitPlayer(int damage, Vector3? contact = null, BossStrike? move = null, Vector3? origin = null)
     {
-        player.TakeDamage(virusData.AtkDmg);
+        var player = PlayerManager.instance;
+        if (!player) return;
+        int before = player.currentHP;
+        Vector3 point = contact ?? player.transform.TransformPoint(.16f, .08f, 0f);
+        player.TakeDamage(damage);
+        if (damage <= 0 || !player) return;
+        bool blocked = player.currentHP >= before;
+        var attack = move ?? Strike;
+        CombatImpact.Play(GetComponent<SpriteRenderer>(), point, attack.Accent, blocked, origin);
+        if (blocked || !contact.HasValue) return;
+        if (TryGetComponent(out StrikeEffects effects)) effects.Ignite(point, attack.BurstIndex);
         if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
         if (enemyUIController) AttackEdgeGlow.Flash(enemyUIController);
     }
 
-    private Vector3 InFrontOfPlayer(PlayerManager player, Vector3 start)
-    {
-        Vector3 front = player.transform.position;
-        // 아이 중심보다 21px 앞에서 손끝이 닿도록 양쪽 스폰 배율을 반영한다.
-        float playerFront = Mathf.Abs(player.transform.lossyScale.x) * 0.21f;
-        front.x = Mathf.MoveTowards(front.x, start.x, AttackReach + playerFront);
-        front.z = start.z;
-        return front;
-    }
-
     /// <summary>기본 공격. stateName을 넘기면 같은 이동과 타격에 다른 공격 모션을 쓴다.</summary>
     /// <param name="feint">참이면 피해와 화면 연출 없이 동작만 보여 준다.</param>
-    protected IEnumerator CoAttack(string stateName = null, bool feint = false)
+    protected IEnumerator CoAttack(string stateName = null, bool feint = false, BossStrike? strike = null)
     {
         var player = PlayerManager.instance;
         if (!player) yield break;
@@ -327,7 +352,7 @@ public class Virus : MonoBehaviour
         if (TryGetMotion(stateName, out Animator animator))
         {
             animator.Play(stateName, 0, 0f);
-            yield return CoKeyPoseAttack(player, animator, feint);
+            yield return CoStrike(player, animator, strike ?? Strike, feint);
             yield break;
         }
 

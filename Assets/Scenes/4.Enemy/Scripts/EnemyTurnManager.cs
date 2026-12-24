@@ -12,6 +12,7 @@ public class EnemyTurnManager : MonoBehaviour
     // 적 턴 종료 후 플레이어 턴 시작 직전에 발행되는 이벤트
     public static event System.Action OnPlayerTurnStarted;
 
+    [SerializeField, Range(1f, 2f)] private float enemyActionDelay = 1.5f;
     private bool _running = false;
 
     private void Awake()
@@ -47,7 +48,17 @@ public class EnemyTurnManager : MonoBehaviour
         OnPlayerTurnEnded?.Invoke();
 
         // 현재 살아있는 Virus들 가져오기
-        Virus[] enemies = FindObjectsOfType<Virus>();
+        if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) yield break;
+        // 플레이어의 마지막 사격 복귀 후 한 번만 쉰다. 연속 타격과 적 사이에는 적용하지 않는다.
+        yield return new WaitForSeconds(enemyActionDelay);
+        if (!PlayerManager.instance || PlayerManager.instance.currentHP <= 0) yield break;
+        var root = BossRootkitZero.Active;
+        if (root)
+        {
+            yield return root.BeforeEnemies();
+            if (root.Finished) yield break;
+        }
+        Virus[] enemies = root && root.TransitionTurn ? System.Array.Empty<Virus>() : FindObjectsOfType<Virus>();
 
         // 왼쪽부터 행동: spawnNum 기준 정렬
         System.Array.Sort(enemies, (a, b) => a.spawnNum.CompareTo(b.spawnNum));
@@ -60,7 +71,10 @@ public class EnemyTurnManager : MonoBehaviour
             if (!e.isActiveAndEnabled) continue;
             if (e.virusData != null && e.virusData.HpCnt <= 0) continue;
 
+            if (root && e.virusData.CurHpCnt <= 0) continue;
             yield return e.CoDoOneAction();
+            if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) yield break;
+            if ((root && root.Finished) || PlayerManager.instance.currentHP <= 0) yield break;
         }
 
         // 2) 모든 몬스터 행동 종료 후, 다음 행동 아이콘을 "한 번에" 갱신
@@ -72,10 +86,16 @@ public class EnemyTurnManager : MonoBehaviour
             if (e.virusData != null && e.virusData.HpCnt <= 0) continue;
 
             // Virus에 public으로 만들어둔 함수
-            e.RollNextActionAndUpdateIcon();
+            if (e != root) e.RollNextActionAndUpdateIcon();
         }
 
         // 3) 플레이어 턴 복귀
+        if (root)
+        {
+            yield return root.AfterWaveActions();
+            if (root.Finished) yield break;
+            root.AfterEnemies();
+        }
         GameManager.PlayerTurn = true;
 
         _running = false;
@@ -87,6 +107,7 @@ public class EnemyTurnManager : MonoBehaviour
         PlayerManager.instance.UpdateUI();
 
         // 플레이어 턴 시작 이벤트 발행 (보스 패시브 등 구독자에게 알림)
+        if (root) root.HandReady();
         OnPlayerTurnStarted?.Invoke();
 
         Debug.Log("적 턴 종료");

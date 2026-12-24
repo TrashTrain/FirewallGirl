@@ -12,13 +12,15 @@
 | 4 GPU | 청록과 보라로 갈라진 다면체 | 왼쪽 숲이 오른쪽으로 갈수록 텍스처를 잃고 와이어프레임으로 변한다. |
 | 5 CPU | 붉은 코어와 금색 파형 | 방열판과 회로가 중앙으로 모이고 과열된 심장부가 드러난다. |
 
+[실제 선택 화면](StageMapPreview.png) · [보스 해금](StageUnlockedPreview.png) · [24개 전투 편성과 진행 규칙](../../STAGE_COMBAT_HANDOFF.md)
+
 ## Unity 연결
 
 - StageScene에서는 기존 버튼과 해금 조건을 유지한다. 배경의 작은 칩은 그림의 일부다. 중앙에 보스 버튼이 나타나면 칩 위에 겹친다.
 - ChapterBackdrop은 저장된 챕터를 복원한 뒤 선택 화면과 IntegratedScene의 배경을 고른다. 튜토리얼은 HDD를, 각 보스전은 해당 지역을 고정해서 쓴다.
 - 아이는 전투용 SpriteRenderer와 기존 스테이지 패널의 UI Image에 맞춰 클립을 구분했다. 패널 자체의 활성화 조건은 변경하지 않았다.
 - 언렌더드는 인간형, 코뿔소, 호랑이, 고릴라 순으로 대기 상태를 전환한다. 다른 보스는 한 가지 기본 외형을 전 페이즈에서 공유한다.
-- Chapter_05가 지정한 Stage5BossScene_Temp를 빌드 목록에 추가했다. BossRootkitZero는 별도의 프리팹과 데이터를 쓰며 임시 씬에 있던 BossZipp의 전투 동작과 능력치는 유지한다.
+- Chapter_05는 일반 스테이지 없이 Stage5BossScene으로 들어간다. [루트킷.ZERO](../BattleSprites/Rootkit.md)는 1차전에 CPU 배경을 청색으로 표시하고 기습 직후 원래의 과열된 CPU로 전환한다.
 
 ## 내장 이미지 생성 도구 프롬프트
 

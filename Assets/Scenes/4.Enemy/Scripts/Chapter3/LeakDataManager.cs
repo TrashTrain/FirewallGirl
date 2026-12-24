@@ -35,6 +35,17 @@ public class LeakDataManager : MonoBehaviour
     }
 
     // ─── [누수] ────────────────────────────────────────────────────
+    public static LeakDataManager Current => _instance;
+    // 기본 능력치와 분리해 챕터 전환과 이어하기에서 중복 적용을 막는다.
+    public int HighestCollection { get; private set; }
+    public int StatBonus(StatType type) => type switch
+    {
+        StatType.Attack when _m1Applied => AttackBonus,
+        StatType.Cost when _m3Applied => CostBonus,
+        _ => 0
+    };
+    public int ExtraDraw => _m4Applied ? DrawBonus : 0;
+
     public const int MaxLeak = 5;
     private const int BlockThreshold = 3; // 카드 사용 불가 임계
     public int LeakStacks { get; private set; }
@@ -144,48 +155,28 @@ public class LeakDataManager : MonoBehaviour
     }
 
     /// <summary>플레이어 턴 시작: 단계 버프(매 턴 방어도/드로우) 적용 + 누수 3스택 카드 차단.</summary>
-    private void HandlePlayerTurnStarted()
+    public void HandlePlayerTurnStarted()
     {
-        if (PlayerManager.instance == null) return;
-
-        // 단계 버프 ②: 매 턴 방어력 +2 (수집 10+)
-        if (CollectStacks >= M2_Defense)
-            PlayerManager.instance.AddTurnStatDelta(StatType.Defense, DefensePerTurn);
-
-        // 단계 버프 ④: 드로우 +1 (수집 20+) — 전투마다 bonusDrawCount가 리셋되므로 보강
-        if (CollectStacks >= M4_Draw && PlayerManager.instance.bonusDrawCount < DrawBonus)
-            PlayerManager.instance.bonusDrawCount = DrawBonus;
-
-        // 누수 3스택: 이번 플레이어 턴 카드 사용 불가
-        if (_blockCardUseNextTurn)
-        {
-            _blockCardUseNextTurn = false;
-            PlayerManager.instance.SetHandCardsInteractable(false);
-            Debug.Log("[Leak] 누수 3스택 — 이번 턴 카드 사용 불가");
-        }
-
+        if (PlayerManager.instance == null || ChapterManager.instance.CurrentChapterId != 3) return;
+        if (_m2Applied) PlayerManager.instance.AddTurnStatDelta(StatType.Defense, DefensePerTurn);
         PlayerManager.instance.UpdateUI();
     }
 
-    /// <summary>손패 드로우 완료 직후: 예약된 카드 봉쇄 적용.</summary>
     private void HandleHandRefreshed()
     {
-        if (_sealCardCountNextTurn <= 0 || PlayerManager.instance == null) return;
-
-        for (int i = 0; i < _sealCardCountNextTurn; i++)
+        if (ChapterManager.instance.CurrentChapterId != 3 || !PlayerManager.instance) return;
+        var hand = new List<PlayerCard>(PlayerManager.instance.Hand);
+        int count = _blockCardUseNextTurn ? hand.Count : Mathf.Min(hand.Count, _sealCardCountNextTurn);
+        for (int i = 0; i < count; i++)
         {
-            PlayerCard card = PlayerManager.instance.GetRandomHandCard();
-            if (card != null) card.SetSealed(true);
+            int index = Random.Range(0, hand.Count);
+            hand[index].SetSealed(true);
+            hand.RemoveAt(index);
         }
-        Debug.Log($"[Leak] 카드 {_sealCardCountNextTurn}장 봉쇄");
         _sealCardCountNextTurn = 0;
+        _blockCardUseNextTurn = false;
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // [누수] 조작
-    // ══════════════════════════════════════════════════════════════
-
-    /// <summary>[누수] 스택을 부여한다. (최대 MaxLeak)</summary>
     public void AddLeak(int amount)
     {
         if (amount <= 0) return;
@@ -239,38 +230,30 @@ public class LeakDataManager : MonoBehaviour
     /// <summary>단계 버프 자동 적용. 각 단계는 한 번만 적용되며 챕터 클리어까지 유지.</summary>
     private void ApplyMilestones()
     {
-        if (PlayerManager.instance == null) return;
-
-        if (!_m1Applied && CollectStacks >= M1_Attack)
-        {
-            _m1Applied = true;
-            PlayerManager.instance.AddPermanentStat(StatType.Attack, AttackBonus);
-            Debug.Log($"[Collect] 단계1(수집 {M1_Attack}) — 공격력 +{AttackBonus}");
-        }
-        if (!_m2Applied && CollectStacks >= M2_Defense)
-        {
-            _m2Applied = true; // 실제 적용은 매 턴 HandlePlayerTurnStarted에서
-            Debug.Log($"[Collect] 단계2(수집 {M2_Defense}) — 매 턴 방어력 +{DefensePerTurn}");
-        }
-        if (!_m3Applied && CollectStacks >= M3_Cost)
-        {
-            _m3Applied = true;
-            PlayerManager.instance.AddPermanentStat(StatType.Cost, CostBonus);
-            Debug.Log($"[Collect] 단계3(수집 {M3_Cost}) — 최대 코스트 +{CostBonus}");
-        }
-        if (!_m4Applied && CollectStacks >= M4_Draw)
-        {
-            _m4Applied = true;
-            PlayerManager.instance.bonusDrawCount += DrawBonus;
-            Debug.Log($"[Collect] 단계4(수집 {M4_Draw}) — 드로우 +{DrawBonus}");
-        }
+        HighestCollection = Mathf.Max(HighestCollection, CollectStacks);
+        _m1Applied = HighestCollection >= M1_Attack;
+        _m2Applied = HighestCollection >= M2_Defense;
+        _m3Applied = HighestCollection >= M3_Cost;
+        _m4Applied = HighestCollection >= M4_Draw;
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // 카드 봉쇄 예약 (외부 — Buffer 과부하/폭발저지)
-    // ══════════════════════════════════════════════════════════════
+    public void Restore(int collection, int highest)
+    {
+        ResetChapter();
+        CollectStacks = Mathf.Max(0, collection);
+        HighestCollection = highest;
+        ApplyMilestones();
+        RaiseChanged();
+    }
 
-    /// <summary>다음 플레이어 턴에 카드 count장을 무작위 봉쇄하도록 예약한다. ([과부하] 등)</summary>
+    public void FinishEncounter()
+    {
+        LeakStacks = 0;
+        _blockCardUseNextTurn = false;
+        _sealCardCountNextTurn = 0;
+        RaiseChanged();
+    }
+
     public void SealRandomCardNextTurn(int count = 1)
     {
         if (count > 0) _sealCardCountNextTurn += count;
@@ -318,7 +301,7 @@ public class LeakDataManager : MonoBehaviour
     public void ResetChapter()
     {
         LeakStacks = 0;
-        CollectStacks = 0;
+        HighestCollection = CollectStacks = 0;
         _m1Applied = _m2Applied = _m3Applied = _m4Applied = false;
         _blockCardUseNextTurn = false;
         _sealCardCountNextTurn = 0;

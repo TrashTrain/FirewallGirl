@@ -1,5 +1,7 @@
 # 보스 행동과 공격 모션 목록
 
+[버프와 디버프 12종](BossStatus.md) · [강화와 회복](Preview/BossBuff.gif) · [약화](Preview/BossDebuff.gif) · [언렌더드](Preview/GPUCast.gif)
+
 실제 보스 씬의 `VirusSpawn.bossPrefab`에서 시작해 프리팹, 스탯 데이터, 행동 선택과 실행 코루틴을 대조했다. 표의 효과는 스크립트 기준이며 모션 열은 처음에 세운 제작 제안이다. 실제로 연결한 모션은 바로 아래 표에 있다. 피해량은 별도 표기가 없으면 방어 처리 전 수치다. P는 페이즈를 뜻한다.
 
 | 스테이지 | 보스 프리팹 | 실행 스크립트 | 시작 HP / 공격력 | 페이즈 진입 조건 | 현재 대기 외형 |
@@ -8,7 +10,7 @@
 | 2 SSD | BossNull | [BossNull.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossNull.cs) | 300 / 3 | HP 70% 이하 → 40% 이하. HP 1~30이면 발악 | 망각 |
 | 3 RAM | BossOverClock | [BossOverclock.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossOverclock.cs) | 400 / 5 | HP 60% 이하 → 30% 이하 | 오버클럭 |
 | 4 GPU | BossUnrendered | [BossUnrendered.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossUnrendered.cs) | 400 / 5 | HP 80% 이하 → 50% 이하 → 100 이하 | 인간 → 코뿔소 → 호랑이 → 고릴라 |
-| 5 CPU | BossRootkitZero | [BossZipp.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossZipp.cs) | 100 / 10 | 집행자와 동일 | 루트킷 |
+| 5 CPU | BossRootkitZero | [BossRootkitZero.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossRootkitZero.cs) | 100 / 10 | 1차 60%, 30% 이하 → 4웨이브 → 2차 체력 4회 | 루트킷 |
 
 ## 연결된 모션
 
@@ -22,13 +24,13 @@
 | 코뿔소형 | 렌더 펀치 → Attack / 과열 → Overheat / 냉각 → Cooling / 레이어 분리, 그래픽 혼란 → Layer |
 | 호랑이형 | 렌더 펀치, 일격 → Attack / 블루스크린 → Bluescreen / 복원 → Restore / 시스템 페이크 → Fake / 가짜 사망 → Fall |
 | 고릴라형 | 박살 → Attack 2회 / 리소스 회수 → Recover / 행동 불능 → Stun / 가짜 사망 → Fall |
-| 루트킷 | 기획 확정 전이라 제외. 기존 이동 공격과 대기 유지 |
+| 루트킷 | [루트킷 전용 전투](Rootkit.md). 연산 공격 → BossAttack(Claw) / 강공 → Crush / 원거리 → Infect / 조종 → Puppet / 역연산 → Guard / 피격 → Hit |
 
-가짜 공격은 각 형태의 Attack을 피해 없이 재생한다. 모든 보스는 아이에게 공격받으면 Hit를 재생한다.
+표의 Attack은 오버클럭 본체와 분신은 [Flare](OverclockFlare.md), 집행자와 망각, 언렌더드는 형태별 [Rush](BossRush.md) 클립으로 재생한다. 가짜 공격은 피해 없이 끝난다. 1~5스테이지 보스는 아이의 사격으로 체력이 줄면 Hit를 재생하고, 피해를 모두 막으면 방어 표시만 띄운다.
 
-## 1 HDD 집행자와 5 CPU 루트킷
+## 1 HDD 집행자
 
-[집행자 행동 선택 및 실행](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossZipp.cs) · [5스테이지 프리팹](../../Assets/Scenes/4.Enemy/Enemy/Boss/BossRootkitZero.prefab)
+[집행자 행동 선택 및 실행](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/BossZipp.cs)
 
 | 구간 | 행동과 실행 지점 | 실제 효과 | 모션 제안 |
 |---|---|---|---|
@@ -39,9 +41,9 @@
 | P3 | 용량 확보 · Debuf / CoCapacitySecure | 현재 HP의 약 10%를 써 공격력 +5, 방어도는 소모량에서 1을 뺀 만큼 증가. HP는 1 이상 유지 | 몸 일부가 분리되어 갑옷으로 재조립 |
 | P3 자동 | 바이러스 침투 · CoRunStateAction 앞부분 | 매 행동 전 피해 1부터 시작해 매번 +1. 실제 HP 피해의 절반 회복 | 본체 이동 없이 검은 입자 흡수 |
 
-P2 대기 이후 직접 공격·소환·회복은 각각 1/3이다. P3은 직접 공격 60%, 용량 확보 40%다. 루트킷은 같은 타이밍을 쓰되 지퍼 대신 코어와 케이블로 표현할 수 있다.
+P2 대기 이후 직접 공격·소환·회복은 각각 1/3이다. P3은 직접 공격 60%, 용량 확보 40%다.
 
-[Rootkit.cs](../../Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/Rootkit.cs)는 현재 5스테이지 보스와 연결되지 않았다. 이 클래스에는 방어도를 무시하고 HP를 직접 줄이는 관통 공격과 방어도 +8을 얻는 은신이 각 50%로 구현돼 있다. 전용 보스 행동으로 확정하기 전에는 별도 후보로 둔다.
+5스테이지의 전용 패턴과 관리자 지원은 [루트킷.ZERO 설계와 구현 기준](Rootkit.md)에 정리했다.
 
 ## 2 SSD 망각
 
@@ -112,7 +114,7 @@ P2의 자아 안정 사이에는 직접 공격과 약공격이 같은 확률로 
 
 | 발동 | 실제 동작 | 제작 시 주의 |
 |---|---|---|
-| P2 이상, 플레이어 턴 시작 시 30% | 가짜 공격 · CoFakeAttack | 붉게 변한 채 기본 공격 모션 0.8초. 피해와 화면 효과 없음 |
+| P2 이상, 플레이어 턴 시작 시 30% | 가짜 공격 · CoFakeAttack | 붉게 변한 채 형태별 기본 공격 모션 재생. 피해와 화면 효과 없음 |
 | P3 이상, 방어 후 남은 피해가 있을 때 30% | 가짜 사망 · CoDeathFake | 피격 모션 0.8초 뒤 0.6초 동안 쓰러지고 0.8초 정지, 0.4초에 일어남. 그동안 보스 행동을 미룸 |
 | P2 이상, 플레이어 턴 종료 | 패치당 HP 10 회복, 3회마다 화면 모자이크 예약 | 본체 회복과 화면 연출을 별도로 처리 |
 | P3 이상 | 5초마다 아이 HP 5 감소, 턴 종료 시 본체 자해 10 및 루트·백신당 추가 10, 3회마다 UI 상하 반전 | 블루스크린 중에는 일반 타이머 대신 강제 턴 종료 타이머 사용 |

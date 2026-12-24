@@ -46,8 +46,15 @@ public class ChapterManager
     }
 
     /// <summary>세이브 복원 시 챕터를 지정한다.</summary>
+    private static void ResetChapterEffects()
+    {
+        if (LeakDataManager.Current) LeakDataManager.Current.ResetChapter();
+        if (GraphicOverloadManager.Current) GraphicOverloadManager.Current.ResetChapter();
+    }
+
     public void SetChapter(int id)
     {
+        if (CurrentChapterId != id) ResetChapterEffects();
         CurrentChapterId = id;
         Debug.Log($"[ChapterManager] 챕터 {id}로 복원");
     }
@@ -55,6 +62,7 @@ public class ChapterManager
     /// <summary>다음 챕터로 이동하며 스테이지 클리어 데이터를 초기화한다.</summary>
     public void AdvanceChapter()
     {
+        ResetChapterEffects();
         CurrentChapterId++;
         StageSaveManager.ResetStage();
         IsChapterTransition = true;
@@ -64,6 +72,7 @@ public class ChapterManager
     /// <summary>새 게임 시작 시 챕터를 1로 초기화한다.</summary>
     public void ResetToChapter1()
     {
+        ResetChapterEffects();
         CurrentChapterId = 1;
         IsChapterTransition = false;
         Debug.Log("[ChapterManager] 새 게임: 챕터 1로 초기화");

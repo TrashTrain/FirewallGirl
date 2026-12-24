@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Chapter_05
   m_EditorClassIdentifier: 
   chapterId: 5
-  normalStageCount: 6
-  bossSceneName: Stage5BossScene_Temp
+  normalStageCount: 0
+  bossSceneName: Stage5BossScene
   isFinalChapter: 1

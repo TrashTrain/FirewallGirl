@@ -525,6 +525,7 @@ GameObject:
   - component: {fileID: 8079713224968087704}
   - component: {fileID: 8516774349045529601}
   - component: {fileID: 511469654727283740}
+  - component: {fileID: 1131255528959578579}
   m_Layer: 0
   m_Name: OverclockDecoy
   m_TagString: Virus
@@ -789,3 +790,22 @@ MonoBehaviour:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
+--- !u!114 &1131255528959578579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7646808828637614592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  burst:
+  - {fileID: 515578938413473584, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}
+  - {fileID: 354179976587866352, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}
+  - {fileID: 157071362643654936, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}
+  - {fileID: 1126978703374486942, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}
+  - {fileID: 869649290929120554, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}
+  - {fileID: 632866965600716367, guid: d8a0a0278355a3461cbdb58ae87636b2, type: 3}

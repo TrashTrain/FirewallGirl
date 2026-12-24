@@ -17,5 +17,5 @@ MonoBehaviour:
   virusName: "\uB79C\uC12C\uC6E8\uC5B4"
   virusAtk: 5
   virusDef: 0
-  virusHp: 50
+  virusHp: 28
   AttackType: 0

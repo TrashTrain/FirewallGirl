@@ -31,33 +31,20 @@ public class StageMgr : MonoBehaviour
     GameObject player;
 
     // ─── 개발자 단축키: F1~F5 → 각 스테이지 보스씬 직행 ────────
-    private static readonly string[] BossSceneNames =
-    {
-        "Stage1BossScene", // F1
-        "Stage2BossScene", // F2
-        "Stage3BossScene", // F3
-        "Stage4BossScene", // F4
-        "Stage5BossScene_Temp", // F5
-    };
+    private bool loading;
 
+#if UNITY_EDITOR
     private void Update()
     {
-        for (int i = 0; i < BossSceneNames.Length; i++)
+        for (int i = 0; i < 5; i++)
         {
-            if (Input.GetKeyDown(KeyCode.F1 + i))
-            {
-                string sceneName = BossSceneNames[i];
-                if (string.IsNullOrEmpty(sceneName))
-                {
-                    Debug.LogWarning($"[Dev] F{i + 1} 보스씬이 아직 등록되지 않았습니다.");
-                    return;
-                }
-                Debug.Log($"[Dev] F{i + 1} → {sceneName}");
-                SceneManager.LoadScene(sceneName);
-                return;
-            }
+            if (!Input.GetKeyDown(KeyCode.F1 + i)) continue;
+            ChapterManager.instance.SetChapter(i + 1);
+            Load(ChapterManager.instance.GetCurrentChapter().bossSceneName);
+            return;
         }
     }
+#endif
 
     void Start()
     {
@@ -75,10 +62,28 @@ public class StageMgr : MonoBehaviour
             PlayerStateSaveManager.instance.IsLoadingFromSave = false;
         }
 
+        if (ChapterManager.instance.GetCurrentChapter()?.normalStageCount == 0)
+        {
+            OnInBossStageButton();
+            return;
+        }
         BuildStageButtons();
+        if (PlayerManager.instance && PlayerManager.instance.TryGetComponent(out SpriteRenderer actor))
+        {
+            mapActor = actor;
+            mapActor.forceRenderingOff = true;
+        }
         OnViewStageIndex();
         SetStageScene();
         OnViewStageCnt();
+    }
+
+    private SpriteRenderer mapActor;
+
+    private void OnDestroy()
+    {
+        if (mapActor) mapActor.forceRenderingOff = false;
+        if (Instance == this) Instance = null;
     }
 
     private void BuildStageButtons()
@@ -111,6 +116,7 @@ public class StageMgr : MonoBehaviour
         ChapterManager.instance.SetChapter(saveData.currentChapterId > 0 ? saveData.currentChapterId : 1);
 
         StageSaveManager.ResetStage();
+        StageSaveManager.CurrentStageIdx = saveData.resumeStageIndex;
         foreach (int stageId in saveData.clearedStageIds)
             StageSaveManager.ClearStage(stageId);
 
@@ -121,9 +127,19 @@ public class StageMgr : MonoBehaviour
     private void OnViewStageCnt()
     {
         stageCnt = StageButtons.Count - clearStageCnt;
-        stageCntTxt.text = "Stage Cnt : " + stageCnt;
-        if (chapterCntTxt != null)
-            chapterCntTxt.text = "Chapter : " + ChapterManager.instance.CurrentChapterId;
+        int chapter = ChapterManager.instance.CurrentChapterId;
+        string device = chapter switch { 1 => "HDD", 2 => "SSD", 3 => "RAM", 4 => "GPU", _ => "CPU" };
+        var bossLabel = bossStageBtn.GetComponentInChildren<TMP_Text>(true);
+        bossLabel.enableAutoSizing = false;
+        bossLabel.fontSize = 46;
+        var font = bossLabel.font;
+        stageCntTxt.enableAutoSizing = chapterCntTxt.enableAutoSizing = false;
+        stageCntTxt.font = chapterCntTxt.font = font;
+        stageCntTxt.fontSize = 30;
+        chapterCntTxt.fontSize = 41;
+        stageCntTxt.color = chapterCntTxt.color = new Color32(22, 37, 65, 255);
+        chapterCntTxt.text = $"CHAPTER  {chapter:00}    /    {device}";
+        stageCntTxt.text = $"클리어   {clearStageCnt} / {StageButtons.Count}";
     }
 
     public void OnResetStageInfo()
@@ -146,46 +162,37 @@ public class StageMgr : MonoBehaviour
     private void SetStageScene()
     {
         clearStageCnt = 0;
-
-        foreach (var stage in StageButtons)
+        foreach (Button stage in StageButtons)
         {
-            if (StageSaveManager.IsStageCleared(stage.GetComponent<NomalStage>().stageIdx))
-            {
-                stage.image.color = Color.blue;
-                clearStageCnt++;
-            }
-            else
-            {
-                stage.image.color = Color.red;
-
-                stage.onClick.RemoveAllListeners();
-                stage.onClick.AddListener(() =>
-                {
-                    StageSaveManager.CurrentStageIdx = stage.GetComponent<NomalStage>().stageIdx;
-                    OnInStageButton();
-                });
-            }
+            int id = stage.GetComponent<NomalStage>().stageIdx;
+            bool cleared = StageSaveManager.IsStageCleared(id);
+            stage.onClick.RemoveAllListeners();
+            stage.interactable = !cleared;
+            stage.GetComponent<NomalStage>().ShowState(cleared, bossStageBtn.GetComponentInChildren<TMP_Text>(true).font);
+            if (cleared) clearStageCnt++;
+            else stage.onClick.AddListener(() => EnterStage(id));
         }
 
-        if (bossStageBtn == null)
-        {
-            Debug.LogError("[StageMgr] 보스 버튼이 할당되지 않았습니다.");
-            return;
-        }
+        bool unlocked = StageSaveManager.CanEnterBossStage();
+        bossStageBtn.onClick.RemoveAllListeners();
+        bossStageBtn.gameObject.SetActive(unlocked);
+        bossStageBtn.interactable = unlocked;
+        bossStageBtn.image.color = new Color32(192, 35, 60, 255);
+        if (unlocked) bossStageBtn.onClick.AddListener(OnInBossStageButton);
+    }
 
-        if (clearStageCnt >= StageButtons.Count)
-        {
-            bossStageBtn.gameObject.SetActive(true);
-            bossStageBtn.interactable = true;
+    private void EnterStage(int id)
+    {
+        if (loading || id < 0 || id >= StageButtons.Count || StageSaveManager.IsStageCleared(id)) return;
+        StageSaveManager.CurrentStageIdx = id;
+        Load("IntegratedScene");
+    }
 
-            bossStageBtn.onClick.RemoveAllListeners();
-            bossStageBtn.onClick.AddListener(() => OnInBossStageButton());
-        }
-        else
-        {
-            bossStageBtn.interactable = false;
-            bossStageBtn.image.color = Color.gray;
-        }
+    private void Load(string scene)
+    {
+        if (loading) return;
+        loading = true;
+        SceneManager.LoadScene(scene);
     }
 
     private void StageChangeBtnClick()
@@ -203,13 +210,13 @@ public class StageMgr : MonoBehaviour
 
     public void OnInStageButton()
     {
-        SceneManager.LoadScene("IntegratedScene");
+        EnterStage(StageSaveManager.CurrentStageIdx);
     }
 
     public void OnInBossStageButton()
     {
         ChapterData chapter = ChapterManager.instance.GetCurrentChapter();
         string bossScene = chapter != null ? chapter.bossSceneName : "Stage1BossScene";
-        SceneManager.LoadScene(bossScene);
+        if (StageSaveManager.CanEnterBossStage()) Load(bossScene);
     }
 }

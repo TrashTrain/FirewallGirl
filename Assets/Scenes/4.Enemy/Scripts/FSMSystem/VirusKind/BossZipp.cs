@@ -12,7 +12,7 @@ public class BossZipp : Virus
     public Sprite phase2Sprite; // 사람과 비슷한 형태
     public Sprite phase3Sprite; // 지퍼가 열린 검은색 형체
 
-    protected override float AttackReachPixels => 98f;
+    protected override BossStrike Strike => BossStrike.Zip;
 
     private int _currentPhase = 1;
     private int _turnInPhase = 0; // 현재 페이즈에서 진행된 턴 수
@@ -127,6 +127,7 @@ public class BossZipp : Virus
                 int healAmount = dotDamageDealt / 2; // 절반 회복 (소수점 버림)
                 if (healAmount > 0)
                 {
+                    if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Drain")) StatusPulse.Heal(this);
                     virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmount);
                     UpdateData();
                     Debug.Log($"[침투 흡혈] 지속 피해의 절반인 {healAmount}만큼 보스가 회복했습니다!");
@@ -154,6 +155,7 @@ public class BossZipp : Virus
                         int healAmount = atkDamageDealt / 2; // 절반 회복
                         if (healAmount > 0)
                         {
+                            if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Drain")) StatusPulse.Heal(this);
                             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmount);
                             UpdateData();
                             Debug.Log($"[공격 흡혈] 입힌 피해({atkDamageDealt})의 절반인 {healAmount}만큼 보스가 회복했습니다!");
@@ -236,6 +238,7 @@ public class BossZipp : Virus
 
         int healAmt = Random.Range(10, 21);
 
+        if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Compress")) StatusPulse.Heal(this);
         virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmt);
 
         Debug.Log($"[보스 패턴] 압축 하기! 체력을 {healAmt} 회복했습니다. (현재 체력: {virusData.CurHpCnt})");
@@ -256,6 +259,7 @@ public class BossZipp : Virus
         virusData.CurHpCnt -= consumeHp;
 
         ChangeAtkValue(5);
+        if (HasMotion("Reform")) StatusPulse.Power(this);
 
         int addDef = Mathf.Max(0, consumeHp - 1);
         if (addDef > 0)

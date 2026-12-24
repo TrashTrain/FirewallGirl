@@ -74,6 +74,7 @@ public class PlayerManager : MonoBehaviour
 
     [Header("Turn Card Tracking")]
     public int turnVaccineCount = 0;
+    public int TurnCostSpent { get; private set; }
     public int turnPatchCount = 0;
     public int turnRootCount = 0;
     public int turnTotalCardCount = 0;
@@ -132,6 +133,8 @@ public class PlayerManager : MonoBehaviour
     public static PlayerManager instance;
 
     private bool _running = false;
+    public IReadOnlyList<PlayerCard> Hand => handCards;
+    public bool ResolvingTurn => _running;
 
     /// <summary>true이면 PreparePlayerTurn에서 드로우를 건너뜀. 튜토리얼 전용.</summary>
     [HideInInspector] public bool isTutorialMode = false;
@@ -197,8 +200,13 @@ public class PlayerManager : MonoBehaviour
     // 프리뷰에 카드를 넣거나 빼는 토글 함수
     public void ToggleCardInPreview(PlayerCard card)
     {
+        var root = BossRootkitZero.Active;
+        if (!card || card.IsSealed || !GameManager.PlayerTurn || _running ||
+            (VirusSpawn.instance && VirusSpawn.instance.VictoryPending)) return;
+        if (root && !card.IsInPreview && !root.CanSelect(card)) return;
         if (card.IsInPreview)
         {
+            if (root) root.Preview(card);
             // 빼기 (취소)
             sequenceQueue.Remove(card);
             card.SetPreviewState(false);
@@ -218,6 +226,7 @@ public class PlayerManager : MonoBehaviour
                 return; 
             }
 
+            if (root) root.Preview(card);
             sequenceQueue.Add(card);
             card.SetPreviewState(true);
             Debug.Log($"[미리보기 등록] {card.cardData.cardName} 추가됨");
@@ -232,14 +241,17 @@ public class PlayerManager : MonoBehaviour
     {
         Dictionary<PlayerCard, float> multipliers = new Dictionary<PlayerCard, float>();
         
+        var root = BossRootkitZero.Active;
         int roots = 0, vaccines = 0, patches = 0, others = 0;
         
         // 1. 속성별 개수 카운트
         foreach (var c in sequenceQueue)
         {
-            if (c.cardData.cardType == CardType.Root) roots++;
-            else if (c.cardData.cardType == CardType.Vaccine) vaccines++;
-            else if (c.cardData.cardType == CardType.Patch) patches++;
+            if (root && root.Cards.Infected(c)) continue;
+            var type = root ? root.Cards.TypeOf(c) : c.cardData.cardType;
+            if (type == CardType.Root) roots++;
+            else if (type == CardType.Vaccine) vaccines++;
+            else if (type == CardType.Patch) patches++;
             else others++;
         }
 
@@ -248,7 +260,12 @@ public class PlayerManager : MonoBehaviour
         // 2. 규칙에 따른 배율 결정
         foreach (var c in sequenceQueue)
         {
-            CardType t = c.cardData.cardType;
+            if (root && root.Cards.Infected(c))
+            {
+                multipliers[c] = 1.2f;
+                continue;
+            }
+            CardType t = root ? root.Cards.TypeOf(c) : c.cardData.cardType;
             float mult = 1.0f;
 
             if (roots == 1 && otherThanRoot > 0) {
@@ -257,7 +274,7 @@ public class PlayerManager : MonoBehaviour
             else if (roots >= 2 && otherThanRoot > 0) {
                 mult = (t == CardType.Root) ? 1.5f : 0.5f; // 루트 2장 + 타 속성
             }
-            else if (roots == sequenceQueue.Count && roots > 0) {
+            else if (otherThanRoot == 0 && roots > 0) {
                 mult = 1.5f; // 루트만 있을 경우
             }
             else if (roots == 0 && vaccines > 0 && patches > 0) {
@@ -274,8 +291,9 @@ public class PlayerManager : MonoBehaviour
     }
     
     // 대기열의 모든 효과를 합산하여 텍스트로 표시하는 함수
-    private void UpdateSequenceSummaryUI()
+    public void UpdateSequenceSummaryUI()
     {
+        var root = BossRootkitZero.Active;
         if (sequenceSummaryText == null) return;
         if (sequenceQueue.Count == 0) 
         { 
@@ -295,13 +313,14 @@ public class PlayerManager : MonoBehaviour
         foreach (var c in sequenceQueue)
         {
             float mult = multipliers[c];
-            string typeName = GetCardTypeNameKorean(c.cardData.cardType);
+            string typeName = GetCardTypeNameKorean(root ? root.Cards.TypeOf(c) : c.cardData.cardType);
             string formattedType = typeName; 
 
             // 배율에 따른 색상 표기
             if (mult == 1.5f) formattedType = $"<color=#55AAFF>{typeName}</color>"; 
             else if (mult == 0.5f) formattedType = $"<color=#FF5555>{typeName}</color>"; 
 
+            if (root && root.Cards.Infected(c)) formattedType = $"<color=#FF7083>{typeName} x1.2</color>";
             typeStrings.Add(formattedType);
 
             // 배율이 적용된 최종 수치 계산
@@ -310,7 +329,7 @@ public class PlayerManager : MonoBehaviour
 
             int finalPos = Mathf.RoundToInt(c.posValue * mult);
             int finalNeg = Mathf.RoundToInt(c.negValue * mult);
-            previewTotalCost += c.cost;
+            if (!root || !root.FreeCost) previewTotalCost += c.cost;
 
             StatType pType = c.cardData.positiveStatType;
             StatType nType = c.cardData.negativeStatType;
@@ -359,8 +378,9 @@ public class PlayerManager : MonoBehaviour
     /// <summary>대기열의 모든 카드 프리뷰 상태를 해제하고 큐를 비웁니다.</summary>
     public void ClearSequenceQueue()
     {
+        BossRootkitZero.Active?.Cards.CancelPreview();
         foreach (var card in sequenceQueue)
-            card.SetPreviewState(false);
+            if (card) card.SetPreviewState(false);
         sequenceQueue.Clear();
         UpdateSequenceSummaryUI();
     }
@@ -368,7 +388,10 @@ public class PlayerManager : MonoBehaviour
     // '효과 적용' 버튼을 눌렀을 때 1회 한정으로 실제 적용하는 함수
     public void ExecuteCombination()
     {
-        if (isCombinationUsedThisTurn || sequenceQueue.Count == 0) return;
+        if (_running || !GameManager.PlayerTurn || isCombinationUsedThisTurn || sequenceQueue.Count == 0) return;
+        var root = BossRootkitZero.Active;
+        if (sequenceQueue.Exists(card => !card || card.IsSealed)) return;
+        if (root && !sequenceQueue.TrueForAll(root.CanSelect)) return;
         if (currentCost < previewTotalCost) return;
 
         isCombinationUsedThisTurn = true; // 턴당 1회 제한 발동
@@ -377,6 +400,7 @@ public class PlayerManager : MonoBehaviour
 
         // 복사본 리스트를 만들어 순회 (OnCardUsed에서 리스트가 파괴될 수 있으므로)
         List<PlayerCard> cardsToExecute = new List<PlayerCard>(sequenceQueue);
+        if (root) root.Combo(cardsToExecute);
 
         // 페이크 카드가 포함되면 이번 조합 전체 효과 무효화
         bool hasFakeCard = cardsToExecute.Exists(c => c.isFakeCard);
@@ -411,7 +435,9 @@ public class PlayerManager : MonoBehaviour
                 AddTurnStatDelta(card.cardData.positiveStatType, finalPos);
                 AddTurnStatDelta(card.cardData.negativeStatType, finalNeg);
 
-                RecordCardUsed(card.cardData.cardType);
+                var type = root ? root.Cards.TypeOf(card) : card.cardData.cardType;
+                RecordCardUsed(type);
+                if (root) root.Cards.Used(card, type == CardType.Patch);
             }
 
             // 카드 소모 처리 (페이크 포함 모든 카드 제거)
@@ -425,6 +451,7 @@ public class PlayerManager : MonoBehaviour
             turnDeltaStats[(int)StatType.Defense] -= DefensePower;
         }
 
+        TurnCostSpent += previewTotalCost;
         currentCost -= previewTotalCost;
         sequenceQueue.Clear();
         UpdateSequenceSummaryUI();
@@ -436,9 +463,10 @@ public class PlayerManager : MonoBehaviour
 
     private void Start()
     {
-        InitializeBattleDeck();
+        // 전투 씬에서는 GameManager가 덱 복원 직후 한 번 초기화한다.
+        if (!GameManager.Instance) InitializeBattleDeck();
     }
-    
+
     public void InitializeBattleDeck()
     {
         // 이전 전투 디버프/상태이상 초기화 (DontDestroyOnLoad로 인해 씬 전환 후에도 유지되는 값들)
@@ -477,6 +505,15 @@ public class PlayerManager : MonoBehaviour
                 Debug.LogWarning("저장된 덱이 비어있습니다. CardDatabaseManager를 확인하세요.");
             }
         }
+#if UNITY_EDITOR
+        else if (GameManager.Instance && TutorialManager.instance == null)
+        {
+            // 에디터에서 덱 빌딩을 건너뛰고 씬만 실행한 경우에 한한다.
+            foreach (var data in Resources.LoadAll<CardObject>("Cards")) masterDeck.Add(Instantiate(data));
+            var editorDeck = new GameObject("Editor Battle Deck").AddComponent<CardDatabaseManager>();
+            editorDeck.SetCurrentDeck(masterDeck);
+        }
+#endif
         else
         {
             Debug.LogError("CardDatabaseManager 인스턴스를 찾을 수 없습니다!");
@@ -578,7 +615,9 @@ public class PlayerManager : MonoBehaviour
             if (mod.statType == type) multiTurnBonus += mod.amount;
         }
 
-        return Mathf.Max(0, baseStats[idx] + turnDeltaStats[idx] + multiTurnBonus);
+        int chapterBonus = LeakDataManager.Current && ChapterManager.instance.CurrentChapterId == 3
+            ? LeakDataManager.Current.StatBonus(type) : 0;
+        return Mathf.Max(0, baseStats[idx] + turnDeltaStats[idx] + multiTurnBonus + chapterBonus);
     }
 
     // [추가] 외부(ErrorVirus 등)에서 다중 턴 디버프를 걸 때 사용합니다.
@@ -813,22 +852,20 @@ public class PlayerManager : MonoBehaviour
         sequenceQueue.Clear();
         UpdateSequenceSummaryUI();
 
-        if (!isTutorialMode)
-        {
-            ClearHand();
-            Shuffle(drawPile);
-            DrawCards(3);
-        }
+        var root = BossRootkitZero.Active;
+        TurnCostSpent = 0;
         turnVaccineCount = 0;
         turnPatchCount = 0;
         turnRootCount = 0;
         turnTotalCardCount = 0;
 
-        ClearHand();
+        ClearHand(root ? root.Cards : null);
         Shuffle(drawPile);
 
-        appliedDrawReduction = reducedDrawCount;
-        int drawCount = Mathf.Max(1, 3 - reducedDrawCount + bonusDrawCount);
+        appliedDrawReduction = root ? root.Cards.Count : reducedDrawCount;
+        int chapterDraw = LeakDataManager.Current && ChapterManager.instance.CurrentChapterId == 3
+            ? LeakDataManager.Current.ExtraDraw : 0;
+        int drawCount = root ? Mathf.Max(0, 3 - handCards.Count) : Mathf.Max(1, 3 - reducedDrawCount + bonusDrawCount + chapterDraw);
         reducedDrawCount = 0;
 
         // 발악 페이즈 등에서 예약된 임시 카드를 ClearHand 이후 지급
@@ -871,6 +908,8 @@ public class PlayerManager : MonoBehaviour
 
     public void StartPlayerTurn()
     {
+        if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) return;
+        if (BossRootkitZero.Active && !BossRootkitZero.Active.InputOpen) return;
         if (_running) return;
         if (!GameManager.PlayerTurn) return;
 
@@ -886,7 +925,7 @@ public class PlayerManager : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             // 뽑을 카드가 없으면 버린 더미를 다시 섞음
-            if (drawPile.Count == 0) return;
+            if (drawPile.Count == 0) break;
 
             // 카드 생성 및 데이터 할당
             CardObject data = drawPile[0];
@@ -939,18 +978,23 @@ public class PlayerManager : MonoBehaviour
         }
     }
 
-    private void ClearHand()
+    private void ClearHand(RootkitHand retained = null)
     {
         for (int i = handCards.Count - 1; i >= 0; i--)
         {
             if (handCards[i] != null)
             {
+                if (retained != null && retained.Keep(handCards[i]))
+                {
+                    handCards[i].SetPreviewState(false);
+                    continue;
+                }
                 if (!handCards[i].isTemporary)
                     drawPile.Add(handCards[i].cardData);
                 Destroy(handCards[i].gameObject);
             }
         }
-        handCards.Clear();
+        handCards.RemoveAll(card => !card || retained == null || !retained.Keep(card));
 
         if (CardDeckController.instance != null)
         {
@@ -1015,6 +1059,7 @@ public class PlayerManager : MonoBehaviour
         if (!BossUnrendered.BluescreenAttackBlocked)
         {
             int remainingDamage = AttackPower;
+            if (BossRootkitZero.Active && BossRootkitZero.Active.FlashActive) remainingDamage *= 2;
 
             Virus[] enemies = FindObjectsOfType<Virus>();
             System.Array.Sort(enemies, (a, b) => a.spawnNum.CompareTo(b.spawnNum));
@@ -1027,11 +1072,20 @@ public class PlayerManager : MonoBehaviour
                 if (enemy == null) continue;
                 if (enemy.virusData.CurHpCnt <= 0) continue;
 
+                // 턴 시작 때 진행 중인 페이크 돌진이 끝난 자리에 조준한다.
+                while (enemy && enemy.AttackHome.HasValue) yield return null;
+                if (!enemy || enemy.virusData.CurHpCnt <= 0) continue;
                 yield return CoShoot();
                 // 발사하는 동안 사라진 적은 건너뛴다.
                 if (enemy == null) continue;
+                int before = enemy.virusData.CurHpCnt;
+                Vector3 target = enemy.transform.TransformPoint(enemy.ShotAnchor);
                 remainingDamage = enemy.ApplyDamage(remainingDamage);
-                if (enemy != null) enemy.PlayHitMotion();
+                bool blocked = enemy && enemy.virusData.CurHpCnt >= before;
+                if (TryGetComponent(out SpriteRenderer body))
+                    CombatImpact.Shot(body, transform.TransformPoint(.65f, 0f, 0f), target, blocked, shotEffects);
+                if (enemy && !blocked) enemy.PlayHitMotion();
+                if (BossRootkitZero.Active && BossRootkitZero.Active.Finished) break;
             }
         }
         else
@@ -1051,6 +1105,8 @@ public class PlayerManager : MonoBehaviour
         if (CardDeckController.instance != null)
             CardDeckController.instance.RefreshHandLayout(handCards);
 
+        // 사격은 피해 시점에 제어를 돌려준다. 마지막 반동과 복귀까지 입력을 잠근다.
+        while (Time.time < _shotEndTime) yield return null;
         _running = false;
         GameManager.PlayerTurn = false;
         OnPlayerTurnEnded?.Invoke();
@@ -1058,10 +1114,11 @@ public class PlayerManager : MonoBehaviour
         Debug.Log("플레이어 턴 종료");
     }
 
+    [SerializeField] private AiShotEffects shotEffects;
     private static readonly int ShotState = Animator.StringToHash("Base Layer.Attack");
     private static readonly int HitState = Animator.StringToHash("Base Layer.Hit");
-    private const float ShotLength = 0.8f;
-    private const float ShotImpact = 0.4f; // 아홉 번째 프레임의 총구 화염
+    private const float ShotLength = .55f;
+    private const float ShotImpact = .2f; // Ai_Pulse_05에서 탄선과 피해를 함께 처리한다.
     private float _shotEndTime;
 
     /// <summary>제자리에서 조준하고 발사 순간까지 기다린다. 반동과 대기 복귀는 컨트롤러가 이어서 재생한다.</summary>
@@ -1072,7 +1129,8 @@ public class PlayerManager : MonoBehaviour
 
         _shotEndTime = Time.time + ShotLength;
         PlayMotion(ShotState);
-        yield return new WaitForSeconds(ShotImpact);
+        // Animator와 같은 시간 간격을 누적한다. 긴 전투에서도 절대 시각의 반올림으로 한 틱 늦어지지 않는다.
+        for (float t = 0f; t < ShotImpact; t += Time.deltaTime) yield return null;
     }
 
     /// <summary>체력이 줄었을 때 움츠리는 모션을 재생한다. 조준 중에는 발사할 때까지 사격 모션을 유지한다.</summary>

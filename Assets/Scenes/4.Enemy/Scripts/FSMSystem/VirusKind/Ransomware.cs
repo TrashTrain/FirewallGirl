@@ -52,10 +52,13 @@ public class Ransomware : Virus
         PlayerManager.instance.RegisterEffect(effect);
         PlayerManager.instance.UpdateUI();
 
+        var affectedPlayer = PlayerManager.instance;
         System.Action handler = null;
         handler = () =>
         {
-            int costSpent = PlayerManager.instance.TotalCost - PlayerManager.instance.currentCost;
+            EnemyTurnManager.OnPlayerTurnEnded -= handler;
+            if (!affectedPlayer || affectedPlayer != PlayerManager.instance) return;
+            int costSpent = affectedPlayer.TurnCostSpent;
 
             if (costSpent < RequiredCost)
             {
@@ -74,7 +77,6 @@ public class Ransomware : Virus
             isDebuffActive = false;
             PlayerManager.instance.UnregisterEffect(effect);
             PlayerManager.instance.UpdateUI();
-            EnemyTurnManager.OnPlayerTurnEnded -= handler;
         };
 
         EnemyTurnManager.OnPlayerTurnEnded += handler;

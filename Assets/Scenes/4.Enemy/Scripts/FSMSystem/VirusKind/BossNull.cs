@@ -360,7 +360,7 @@ public class BossNull : Virus
     // 행동 실행 (CoRunStateAction)
     // ══════════════════════════════════════════════════════════
 
-    protected override float AttackReachPixels => 108f;
+    protected override BossStrike Strike => BossStrike.Null;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -436,6 +436,7 @@ public class BossNull : Virus
             {
                 _costDebuffApplied = true;
                 PlayerManager.instance.AddPermanentStat(StatType.Cost, -1);
+                StatusPulse.Weaken(PlayerManager.instance);
                 Debug.Log("[BossNull] 데이터 억제: 플레이어 최대 코스트 -1");
             }
 
@@ -449,6 +450,7 @@ public class BossNull : Virus
             if (virusData.DefCnt > 0)
             {
                 // 자아안정: 방어도가 있는 동안 매 턴 5 회복
+                if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
                 virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + 5);
                 UpdateData();
                 Debug.Log("[BossNull] 자아안정: 5 회복");
@@ -491,6 +493,7 @@ public class BossNull : Virus
         yield return CoMotionWindup("Guard");
         // 덧씌우기: 매 턴 방어도 +5 획득 유지
         virusData.DefCnt += 5;
+        StatusPulse.Guard(this);
         UpdateData();
         Debug.Log("[BossNull] 덧씌우기: 방어도 +5");
         yield return CoMotionRecover();
@@ -510,6 +513,7 @@ public class BossNull : Virus
                 yield return CoMotionWindup("Guard");
                 // 자아안정: 방어도 +10, 쿨다운 3턴
                 virusData.DefCnt += 10;
+                StatusPulse.Guard(this);
                 UpdateData();
                 _selfStabilizeCooldown = 3;
                 Debug.Log("[BossNull] 자아안정: 방어도 +10 (쿨다운 3턴)");
@@ -532,6 +536,7 @@ public class BossNull : Virus
         if (penetrated > 0)
         {
             PlayerManager.instance.reducedDrawCount++;
+            StatusPulse.Weaken(PlayerManager.instance);
             PlayerManager.instance.UpdateUI(); // 디버프 아이콘 즉시 갱신
             Debug.Log("[BossNull] 패킷손실: 다음 턴 드로우 -1");
         }
@@ -541,10 +546,12 @@ public class BossNull : Virus
     private IEnumerator CoPhase2DebufAttack()
     {
         yield return CoMotionWindup("Wave");
-        PlayerManager.instance.TakeDamage(1);
+        HitPlayer(1);
         // 다음 적 턴 종료 시 1 감소하므로 2로 설정해야 1 플레이어 턴에 효과 유지
         PlayerManager.instance.cannotGainDefenseTurns = 2;
         ChangeAtkValue(2);
+        StatusPulse.Weaken(PlayerManager.instance);
+        StatusPulse.Power(this);
         UpdateData();
         Debug.Log("[BossNull] 약공격: 플레이어 1 피해 + 방어도 획득 불가 + 자신 공격력 +2");
         yield return CoMotionRecover();
@@ -582,6 +589,7 @@ public class BossNull : Virus
         if (penetrated > 0)
         {
             ChangeAtkValue(penetrated);
+            StatusPulse.Power(this);
             UpdateData();
             Debug.Log($"[BossNull] 관통 피해 {penetrated} → 자신 공격력 +{penetrated}");
         }
@@ -593,6 +601,7 @@ public class BossNull : Virus
         yield return CoMotionWindup("Guard");
         int shield = virusData.AtkDmg * 2;
         virusData.DefCnt += shield;
+        if (shield > 0) StatusPulse.Guard(this);
 
         virusData.AtkDmg = virusObjectSO.virusAtk; // 기본값 3으로 완전 초기화
         _dataAcquisitionBonus = 0;
@@ -611,6 +620,7 @@ public class BossNull : Virus
         {
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + currentDef);
             ChangeAtkValue(5);
+            StatusPulse.Power(this);
             virusData.DefCnt = 0;
             UpdateData();
             Debug.Log($"[BossNull] 강화된 자아안정: {currentDef} 회복 + 공격력 +5, 방어도 소멸");

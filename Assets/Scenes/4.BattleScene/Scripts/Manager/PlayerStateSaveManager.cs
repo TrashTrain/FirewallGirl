@@ -109,7 +109,17 @@ public class PlayerStateSaveManager
         }
 
         // 카드 덱 수집 (PlayerManager.masterDeck의 현재 스탯)
-        foreach (var card in pm.masterDeck)
+        if (data.currentChapterId == 3 && LeakDataManager.Current)
+        {
+            data.collectedData = LeakDataManager.Current.CollectStacks;
+            data.highestCollection = LeakDataManager.Current.HighestCollection;
+        }
+        if (data.currentChapterId == 4 && GraphicOverloadManager.Current)
+            data.frameDropStacks = GraphicOverloadManager.Current.FrameDropStacks;
+
+        // 증강체가 변경한 덱은 전투 진입 때 만든 복사본보다 최신이다.
+        var deck = CardDatabaseManager.instance ? CardDatabaseManager.instance.GetCurrentDeck() : pm.masterDeck;
+        foreach (var card in deck)
         {
             data.deck.Add(new CardSaveData
             {

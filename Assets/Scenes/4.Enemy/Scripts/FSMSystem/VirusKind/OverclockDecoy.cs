@@ -79,7 +79,7 @@ public class OverclockDecoy : Virus
 
     // ─── 행동 실행 ────────────────────────────────────────────────
 
-    protected override float AttackReachPixels => 73f;
+    protected override BossStrike Strike => BossStrike.Overclock;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -120,7 +120,10 @@ public class OverclockDecoy : Virus
     {
         yield return CoMotionWindup("Heat");
         if (PlayerManager.instance != null)
+        {
             PlayerManager.instance.heatStacks++;
+            StatusPulse.Weaken(PlayerManager.instance);
+        }
 
         yield return CoMotionRecover();
     }
@@ -130,8 +133,7 @@ public class OverclockDecoy : Virus
     {
         yield return CoMotionWindup("Explode");
 
-        if (PlayerManager.instance != null)
-            PlayerManager.instance.TakeDamage(10);
+        HitPlayer(10);
 
         // 폭발이 가장 크게 퍼진 뒤 사라진다.
         yield return CoMotionRecover(0.6f);

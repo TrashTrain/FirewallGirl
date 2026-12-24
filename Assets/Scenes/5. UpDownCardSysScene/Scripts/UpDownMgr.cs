@@ -271,8 +271,16 @@ public class UpDownMgr : MonoBehaviour
     //     SceneManager.LoadScene("StageScene");
     // }
     
+    private bool rewardClaimed;
+
     void OnCardClicked(int index)
     {
+        if (TutorialManager.instance == null)
+        {
+            if (rewardClaimed || !VirusSpawn.instance || !VirusSpawn.instance.VictoryPending ||
+                PlayerManager.instance.currentHP <= 0) return;
+            rewardClaimed = true;
+        }
         AugmentBase selectedAugment = currentAugmentRewards[index];
         Debug.Log($"선택한 증강체: {selectedAugment.augmentName}");
 

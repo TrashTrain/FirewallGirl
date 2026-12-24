@@ -22,16 +22,24 @@ AnimationClip:
     curve:
     - time: 0
       value: {fileID: 1147408283039226469, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - time: 0.06666667
+      value: {fileID: 165831918131197695, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
     - time: 0.1
       value: {fileID: 538896180413329547, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
-    - time: 0.3
-      value: {fileID: 412229649512937800, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - time: 0.16666667
+      value: {fileID: 337967936121228476, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - time: 0.2
+      value: {fileID: 980736641335372594, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - time: 0.23333333
+      value: {fileID: 922203517664715748, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - time: 0.26666668
+      value: {fileID: 1028360141170792918, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
     flags: 2
-  m_SampleRate: 20
+  m_SampleRate: 60
   m_WrapMode: 0
   m_Bounds:
     m_Center: {x: 0, y: 0, z: 0}
@@ -49,14 +57,18 @@ AnimationClip:
       isSerializeReferenceCurve: 0
     pptrCurveMapping:
     - {fileID: 1147408283039226469, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - {fileID: 165831918131197695, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
     - {fileID: 538896180413329547, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
-    - {fileID: 412229649512937800, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - {fileID: 337967936121228476, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - {fileID: 980736641335372594, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - {fileID: 922203517664715748, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
+    - {fileID: 1028360141170792918, guid: cb531da201f037c1cf0cfb176837e0f5, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
     m_AdditiveReferencePoseTime: 0
     m_StartTime: 0
-    m_StopTime: 0.4
+    m_StopTime: 0.3
     m_OrientationOffsetY: 0
     m_Level: 0
     m_CycleOffset: 0

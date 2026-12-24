@@ -10,6 +10,9 @@ public class VirusSpawn : MonoBehaviour
 
     /// <summary>튜토리얼에서 자동 스폰 없이 TutorialManager가 직접 스폰을 제어할 때 true로 설정.</summary>
     [Header("Tutorial Settings")]
+    [SerializeField] private bool useChapterEncounters;
+    public bool IsNormalStage => useChapterEncounters && !isBossStage;
+    public bool VictoryPending { get; private set; }
     public bool autoSpawnOnStart = true;
 
     /// <summary>true이면 보상(증강체 선택) 패널을 표시하지 않음. 튜토리얼 중간 단계에서 사용.</summary>
@@ -67,7 +70,7 @@ public class VirusSpawn : MonoBehaviour
             virus.InitData();
             if (virus.enemyUIController.TryGetComponent(out BattleStatusFollow status))
                 status.Bind(virus.GetComponent<SpriteRenderer>());
-            Debug.LogError("virusHP : " + virus.virusData.HpCnt);
+            Debug.Log("virusHP : " + virus.virusData.HpCnt);
             virus.enemyUIController.healthBar.UpdateHPBar(virus.virusData.HpCnt, virus.virusData.HpCnt);
             virus.enemyUIController.atk.text = virus.virusData.AtkDmg.ToString();
             virus.enemyUIController.def.text = virus.virusData.DefCnt.ToString();
@@ -96,8 +99,52 @@ public class VirusSpawn : MonoBehaviour
     }
 
     // 필드에 랜덤 몬스터 스폰
+    void SpawnEncounter()
+    {
+        ChapterManager.instance.Initialize();
+        ChapterData chapter = ChapterManager.instance.GetCurrentChapter();
+        int index = StageSaveManager.CurrentStageIdx;
+        var stages = chapter?.encounters;
+        if (stages == null || index < 0 || index >= stages.Length || stages[index]?.enemies == null)
+            throw new InvalidOperationException($"Missing encounter {chapter?.chapterId}-{index + 1}");
+
+        var roster = stages[index].enemies;
+        if (roster.Length == 0 || roster.Length > spawns.Count || roster.Length > enemyUIController.Count)
+            throw new InvalidOperationException($"Invalid encounter size: {roster.Length}");
+
+        foreach (var ui in enemyUIController) ui.panel.SetActive(false);
+        for (int n = 0; n < roster.Length; n++)
+        {
+            var prefab = roster[n];
+            if (!prefab || !prefab.GetComponent<Virus>())
+                throw new InvalidOperationException($"Missing enemy at slot {n} of stage {index + 1}");
+            int slot = roster.Length == 1 ? 1 : n;
+            if (roster.Length == 1)
+            {
+                Vector3 bottom = (spawns[0].localPosition + spawns[2].localPosition) * .5f;
+                spawns[slot].localPosition = Vector3.Lerp(bottom, spawns[slot].localPosition, .52f);
+            }
+            // Fit the whole sprite inside its own slot. Keep the original scene anchors.
+            var art = prefab.GetComponent<Virus>().virusObjectSO.virusImage;
+            if (art)
+            {
+                Vector2 size = Vector2.Scale(art.bounds.size, prefab.transform.localScale);
+                size = Vector2.Scale(size, spawns[slot].parent.lossyScale);
+                float limit = roster.Length == 1 ? 2.9f : 2.18f;
+                spawns[slot].localScale = Vector3.one * (limit / Mathf.Max(size.x, size.y));
+            }
+            SpawnVirus(slot, prefab);
+        }
+        GameManager.Instance.enemyCount = roster.Length;
+    }
+
     public void OnButtonSpawnVirus()
     {
+        if (IsNormalStage)
+        {
+            SpawnEncounter();
+            return;
+        }
         int spawnIdx = spawns.Count;
 
         // =========================================================
@@ -148,6 +195,15 @@ public class VirusSpawn : MonoBehaviour
 
     public IEnumerator GetReward()
     {
+        if (IsNormalStage)
+        {
+            if (VictoryPending) yield break;
+            VictoryPending = true;
+            // Resolve end-of-turn card effects before converting chapter stacks.
+            while (PlayerManager.instance.ResolvingTurn) yield return null;
+            yield return null;
+            if (PlayerManager.instance.currentHP <= 0) yield break;
+        }
         OnAllEnemiesDefeated?.Invoke();
 
         if (suppressReward) yield break;

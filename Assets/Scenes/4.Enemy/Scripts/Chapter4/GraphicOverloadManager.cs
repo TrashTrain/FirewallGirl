@@ -18,6 +18,15 @@ using UnityEngine;
 public class GraphicOverloadManager : MonoBehaviour
 {
     private static GraphicOverloadManager _instance;
+    public static GraphicOverloadManager Current => _instance;
+
+    public void Restore(int frameDrop)
+    {
+        OverloadStacks = 0;
+        FrameDropStacks = Mathf.Max(0, frameDrop);
+        RaiseChanged();
+        RefreshPresentation();
+    }
     public static GraphicOverloadManager Instance
     {
         get
@@ -216,7 +225,10 @@ public class GraphicOverloadManager : MonoBehaviour
     {
         if (_battleCanvas != null && _freezeEffect != null && _noiseEffect != null) return;
 
-        _battleCanvas = FindObjectOfType<Canvas>();
+        var source = VirusSpawn.instance ? VirusSpawn.instance : FindObjectOfType<VirusSpawn>();
+        _battleCanvas = source && source.enemyUIController.Count > 0
+            ? source.enemyUIController[0].GetComponentInParent<Canvas>(true)?.rootCanvas
+            : FindObjectOfType<Canvas>();
         if (_battleCanvas == null)
         {
             Debug.LogWarning("[GraphicOverload] 배틀 Canvas를 찾을 수 없어 프리징/노이즈 연출을 붙일 수 없습니다.");

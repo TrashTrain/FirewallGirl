@@ -39,6 +39,10 @@ public class GameManager : MonoBehaviour
             if (pending != null)
             {
                 // 이어하기 경로: 스탯·증강체·덱 복원
+                if (pending.currentChapterId == 3)
+                    LeakDataManager.Instance.Restore(pending.collectedData, pending.highestCollection);
+                if (pending.currentChapterId == 4)
+                    GraphicOverloadManager.Instance.Restore(pending.frameDropStacks);
                 PlayerManager.instance.RestoreFromSave(pending);
                 PlayerManager.instance.RestoreAugments(pending.augmentIds);
 
@@ -56,6 +60,7 @@ public class GameManager : MonoBehaviour
             // 이어하기/일반 경로 공통: Start()에서 실행하므로 handContainer·PlayerStatusUI 재연결 완료 보장
             PlayerManager.instance.InitializeBattleDeck();
             PlayerManager.instance.OnTurnEndProcess();
+            PlayerManager.instance.currentCost = PlayerManager.instance.TotalCost;
         }
 
         if (EnemyTurnManager.Instance != null)
@@ -67,6 +72,8 @@ public class GameManager : MonoBehaviour
         if (PlayerManager.instance != null && TutorialManager.instance == null)
         {
             PlayerManager.instance.PreparePlayerTurn();
+            ChapterBattleUI.Attach(FindObjectOfType<VirusSpawn>());
+            PlayerManager.instance.UpdateUI();
         }
     }
     public void OnTrunButtonClick()
@@ -215,17 +222,7 @@ public class GameManager : MonoBehaviour
         PlayerSaveData snapshot = PlayerStateSaveManager.instance.StageEntrySnapshot;
         if (snapshot != null)
         {
-            PlayerSaveData quitData = new PlayerSaveData
-            {
-                currentHP       = snapshot.currentHP,
-                fullHP          = snapshot.fullHP,
-                baseStats       = snapshot.baseStats,
-                augmentIds      = new List<string>(snapshot.augmentIds),
-                deck            = new List<CardSaveData>(snapshot.deck),
-                clearedStageIds = new List<int>(snapshot.clearedStageIds),
-                resumeStageIndex = StageSaveManager.CurrentStageIdx
-            };
-            PlayerStateSaveManager.instance.Save(quitData);
+            PlayerStateSaveManager.instance.Save(snapshot);
         }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;

@@ -214,6 +214,7 @@ public class BossOverclock : Virus
             if (total > 0)
             {
                 virusData.DefCnt += total * 3;
+                StatusPulse.Guard(this);
                 UpdateData();
                 Debug.Log($"[BossOverclock] 냉각-템포: 방어도 +{total * 3}");
             }
@@ -225,6 +226,7 @@ public class BossOverclock : Virus
         {
             if (vaccines > 0)
             {
+                if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
                 virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + vaccines * 40);
                 UpdateData();
                 Debug.Log($"[BossOverclock] 소화-템포: 체력 +{vaccines * 40}");
@@ -479,7 +481,7 @@ public class BossOverclock : Virus
     // 행동 실행
     // ══════════════════════════════════════════════════════════════
 
-    protected override float AttackReachPixels => 73f;
+    protected override BossStrike Strike => BossStrike.Overclock;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -537,6 +539,7 @@ public class BossOverclock : Virus
                 _enhanceStack++;
                 ChangeAtkValue(_enhanceStack);
                 virusData.DefCnt += _enhanceStack;
+                StatusPulse.Power(this);
                 UpdateData();
                 yield return CoAttack();
                 break;
@@ -544,6 +547,7 @@ public class BossOverclock : Virus
             case OverclockAction.Debuf:
                 yield return CoMotionWindup("Heat");
                 PlayerManager.instance.heatStacks++;
+                StatusPulse.Weaken(PlayerManager.instance);
                 PlayerManager.instance.UpdateUI();
                 Debug.Log("[BossOverclock] 오버클럭-열기 +1");
                 yield return CoMotionRecover();
@@ -577,6 +581,7 @@ public class BossOverclock : Virus
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + 10);
             virusData.DefCnt += 10;
             ChangeAtkValue(3);
+            StatusPulse.Power(this);
             UpdateData();
             _nextMustSummonDecoy = true;
             Debug.Log("[BossOverclock] 분신 자폭: 체력+10, 방어도+10, ATK+3");
@@ -588,6 +593,7 @@ public class BossOverclock : Virus
             _atkHalveTurns = 2;
             _atkBeforeHalve = virusData.AtkDmg;
             virusData.AtkDmg = Mathf.Max(1, virusData.AtkDmg / 2);
+            StatusPulse.Weaken(this);
             UpdateData();
             _decoySealed = true;
             Debug.Log("[BossOverclock] 분신 처치: 행동불능 1턴, 공격력 반감 2턴, 봉인");
@@ -603,6 +609,7 @@ public class BossOverclock : Virus
             case OverclockAction.Enhance:
                 yield return CoMotionWindup("Enhance");
                 _phase2EnhanceBuff = 20;
+                StatusPulse.Power(this);
                 _nextMustDirectAtk = true;
                 Debug.Log("[BossOverclock] 향상: ATK+20 예약, 다음 행동 직접공격 고정");
                 yield return CoMotionRecover();
@@ -655,6 +662,7 @@ public class BossOverclock : Virus
         }
 
         _overheatStunTurns = 2;
+        StatusPulse.Weaken(this);
         _overheatDamageReceived = 0;
         Debug.Log("[BossOverclock] 초과열: 2턴 스턴 돌입");
         yield return CoMotionRecover();
@@ -673,7 +681,7 @@ public class BossOverclock : Virus
                 yield return CoMotionWindup("Explode");
                 ApplyDamageToSelf(20);
                 if (virusData.CurHpCnt <= 0) yield break;
-                PlayerManager.instance.TakeDamage(20);
+                HitPlayer(20);
                 Debug.Log("[BossOverclock] 폭발: 보스·플레이어 각 20 피해");
                 break;
 
@@ -683,6 +691,7 @@ public class BossOverclock : Virus
                     Debug.Log("[BossOverclock] 발악 실패 (루트 사용됨)");
                 else
                 {
+                    if (_digestAuthStacks > 0) StatusPulse.Weaken(PlayerManager.instance);
                     _digestAuthStacks = Mathf.Max(0, _digestAuthStacks - 1);
                     Debug.Log($"[BossOverclock] 발악: 소화-권한 → {_digestAuthStacks}");
                 }
@@ -695,6 +704,7 @@ public class BossOverclock : Virus
                 else
                 {
                     _reigniteStacks++;
+                    StatusPulse.Weaken(this);
                     Debug.Log($"[BossOverclock] 재발화: DoT 스택 {_reigniteStacks} (×10={_reigniteStacks * 10}/턴)");
                 }
                 break;

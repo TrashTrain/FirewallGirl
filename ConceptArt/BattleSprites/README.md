@@ -1,8 +1,12 @@
 # 방화벽 소녀 보스 전투 도트
 
-> 2026-12-17부터 공격, 피격, 행동은 핵심 포즈 방식으로 재생한다. 현재 시간과 구성은 [Handoff.md](Handoff.md)를 따른다.
+[최신 전투 인수인계](../../STAGE_COMBAT_HANDOFF.md) · [아이와 루트킷](Preview/RootkitPatterns.gif) · [이전 사격](Preview/Ai_Pulse.gif) · [이전 슬로 모션과 방어](Preview/Ai_Pulse_Slow.gif) · [크기 비교](Preview/BossScale.png) · [리소스와 조정 방법](Ai.md)
 
-[8종 대기 동작 미리 보기](Preview/BossIdle.gif) · [7종 기본 공격 미리 보기](Preview/BossAttack.gif) · [모션별 미리 보기](Preview/Motion) · [결정 사항](Decisions.md) · [작업 정리와 이어하기](Handoff.md)
+[버프와 디버프 12종](BossStatus.md) · [강화와 회복](Preview/BossBuff.gif) · [약화](Preview/BossDebuff.gif) · [언렌더드](Preview/GPUCast.gif)
+
+> [집행자·망각·언렌더드](BossRush.md)와 [오버클럭·분신](OverclockFlare.md)의 현재 기본 공격은 전신 12포즈와 명중 효과 6장을 사용한다.
+
+[8종 대기 동작 미리 보기](Preview/BossIdle.gif) · [교체 전 기본 공격](Preview/BossCounters.gif) · [명중과 방어](Preview/CombatImpact.gif) · [이전 모션별 미리 보기](Preview/Motion) · [작업 정리와 이어하기](Handoff.md)
 
 - 기준 원화는 `ConceptArt/ArtReferences.json`에 등록되어 있다. `BossSprites.json`은 기준 원화와 파생 파일을 연결한다. 경로는 프로젝트 루트 기준이다.
 - `Masters`에는 내장 이미지 생성 도구로 그린 좌향 도트를 원본 해상도로 보관한다. 전투용 기본 이미지는 [Enemy/Image/Boss](../../Assets/Scenes/4.Enemy/Enemy/Image/Boss)에, 대기 시트와 클립은 [Animation/Boss](../../Assets/Scenes/4.Enemy/Animation/Boss)에 있다.
@@ -26,7 +30,9 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 
 ## 공격, 피격, 행동 모션
 
-모든 모션은 16프레임, 20fps, 0.8초이며 한 번만 재생한다. 피해나 효과는 9번째 프레임(08), 재생 후 0.4초에 발생한다.
+[집행자와 망각](Preview/DiskRush.gif) · [오버클럭](Preview/Overclock_Flare.gif) · [언렌더드](Preview/UnrenderedRush.gif) · [현재 전투 모션](Handoff.md)
+
+아래 표는 초기 제작 시트의 규격이다. 새 버프와 디버프 12종은 6장씩 재생한다. 나머지 제자리 행동과 피격은 기존 시트에서 포즈를 골라 재생한다.
 
 | 시트 | 크기 | 셀 | 배열 |
 |---|---|---|---|
@@ -44,17 +50,18 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 | 코뿔소형 `UnrenderedRhino` | Attack | Hit | Overheat, Cooling, Layer |
 | 호랑이형 `UnrenderedTiger` | Attack | Hit | Bluescreen, Restore, Fake, Fall |
 | 고릴라형 `UnrenderedGorilla` | Attack | Hit | Recover, Stun, Fall |
+| 루트킷과 분신 `RootkitZero` | Claw, Crush, Infect | Hit | Puppet, Guard |
 | 아이 `Ai` | Attack | Hit | |
 
 어떤 행동에서 어떤 모션이 나오는지는 [보스 행동 목록](BossActions.md)에 있다. 아이의 모션은 [Ai.md](Ai.md)에서 설명한다.
 
 ### 재생 방식
 
-- [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 `CoMotionWindup`이 00~08을 재생하고, 효과를 적용한 뒤 `CoMotionRecover`가 나머지를 재생한다.
-- Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 상태가 없으면 이전과 같이 0.5초를 기다리므로 루트킷과 일반 적은 그대로 동작한다.
-- 직접 공격은 제자리 준비 0.30초, 순간 접근 0.08초, 0.40초에 타격 순서다. 남은 동작은 아이 앞에서 재생하고 원래 자리로 즉시 돌아간다.
-- 타격 순간에는 화면 흔들림과 붉은 가장자리가 함께 나온다. 가짜 공격에는 나오지 않는다.
-- 타격 거리는 보스별 `AttackReachPixels`로 조절한다. 값이 클수록 아이에게서 멀리 선다.
+- [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 `CoMotionWindup`이 제자리 행동의 전반부를 재생하고, 효과를 적용한 뒤 `CoMotionRecover`가 나머지를 재생한다.
+- Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 루트킷은 BossAttack에 Claw 클립을 연결하며 Crush, Infect, Puppet, Guard, Hit는 해당 이름의 상태를 사용한다.
+- 직접 공격은 제자리 준비 0.22~0.37초 후 0.08~0.13초 동안 돌진한다. 타격 후 아이 앞에서 동작을 마무리하고 원래 자리로 즉시 돌아간다.
+- 직접 공격으로 체력이 줄면 화면 흔들림과 붉은 가장자리가 함께 나온다. 가짜 공격에는 나오지 않는다.
+- 타격 거리와 궤적은 [BossStrike.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)에서 형태별로 조절한다.
 - 피격 모션 중에는 보스의 다음 행동을 미룬다.
 
 ### 다시 만들거나 추가하기

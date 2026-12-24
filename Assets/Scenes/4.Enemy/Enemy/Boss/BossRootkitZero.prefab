@@ -89,8 +89,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 6962346124102853295}
   - component: {fileID: 5475475581245915417}
   - component: {fileID: 3697770146349244996}
+  - component: {fileID: 416854722270814862}
   m_Layer: 0
   m_Name: BossRootkitZero
   m_TagString: Virus
@@ -285,8 +286,8 @@ Transform:
   m_GameObject: {fileID: 7002412005030281641}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
+  m_LocalPosition: {x: 0, y: 0.15, z: 0}
+  m_LocalScale: {x: 1.54, y: 1.54, z: 1.54}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 412852870350836504}
@@ -355,23 +356,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 7002412005030281641}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7283ef094aa388942a2169b7158ca452, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Script: {fileID: 11500000, guid: c778545277944fc0b00aec219b738250, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
   virusObjectSO: {fileID: 11400000, guid: 57b7aea191ae785459bd0c565eb390fd, type: 2}
   image: {fileID: 0}
   RandState: 0
   spawnNum: 0
   virusState: 0
   enemyUIController: {fileID: 0}
-  randomVirusPrefabs:
+  echoPrefab: {fileID: 7002412005030281641, guid: 746c9fdcdd44463dbdb8a975e5a65c68, type: 3}
+  waveEnemies:
   - {fileID: 1786381171166047068, guid: fd7260cb9cc55e446b847d9bc24c923a, type: 3}
   - {fileID: 7422016813165637500, guid: 4b55001154b3bef46a25427179ae0c77, type: 3}
   - {fileID: 5368261607086323737, guid: 8686617d91b6cd94ebe01dd85a1682b3, type: 3}
   - {fileID: 7750796116713643236, guid: ae71dc134fe945b40a5c035a1043964d, type: 3}
-  phase1Sprite: {fileID: 21300000, guid: 4d29248e93e0875cccce9415a8e98431, type: 3}
-  phase2Sprite: {fileID: 21300000, guid: 4d29248e93e0875cccce9415a8e98431, type: 3}
-  phase3Sprite: {fileID: 21300000, guid: 4d29248e93e0875cccce9415a8e98431, type: 3}
+  stableCpu: {fileID: 4800000, guid: 3a33c24bba8941a59df56b643b8e418d, type: 3}
 --- !u!61 &5475475581245915417
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -433,7 +433,7 @@ Animator:
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
-  m_WarningMessage: 
+  m_WarningMessage:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -612,8 +612,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9541d86e2fd84c1d9990edf0852d74ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
@@ -789,8 +789,35 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 75e02bfdb7fa4274891875d688dd0fcf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
+--- !u!114 &416854722270814862
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7002412005030281641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  burst:
+  - {fileID: 607405322375077184, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 559683975057931166, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 550137532693742348, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 708881285562687585, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 749593947655586782, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 606747625873335598, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  variants:
+  - frames:
+    - {fileID: 460681385269849210, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+    - {fileID: 295443386185660995, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+    - {fileID: 862889122334926911, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+    - {fileID: 346666226316418550, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+    - {fileID: 425048323453275228, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+    - {fileID: 900270223437744644, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}

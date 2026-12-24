@@ -29,7 +29,7 @@ public class Fragment : Virus
     [Header("강화형 스프라이트 (선택)")]
     [SerializeField] private Sprite _enhancedSprite;
 
-    [Header("파편 수 표시 (선택 — 미지정 시 EnemyUIController.hp 사용)")]
+    [Header("파편 수 표시 (선택 — 미지정 시 체력 바 아래에 생성)")]
     [SerializeField] private TextMeshProUGUI _fragmentCountText;
 
     [Header("파편 스택 비주얼 (파편 수만큼 스프라이트를 겹쳐 표시)")]
@@ -50,12 +50,26 @@ public class Fragment : Virus
     {
         base.UpdateData();
 
-        string label = GetFragmentLabel();
-        if (_fragmentCountText != null)
-            _fragmentCountText.text = label;
-        else if (enemyUIController != null && enemyUIController.hp != null)
-            enemyUIController.hp.text = label;
-
+        if (!_fragmentCountText && enemyUIController && enemyUIController.healthBar)
+        {
+            // 기존 상태창에서는 hp와 def가 같은 텍스트를 참조한다.
+            var bar = enemyUIController.healthBar;
+            var label = new GameObject("FragmentCount", typeof(RectTransform), typeof(TextMeshProUGUI));
+            label.transform.SetParent(bar.transform, false);
+            _fragmentCountText = label.GetComponent<TextMeshProUGUI>();
+            var rect = _fragmentCountText.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 0);
+            rect.pivot = new Vector2(.5f, 1);
+            rect.anchoredPosition = new Vector2(0, -2);
+            rect.sizeDelta = new Vector2(200, 32);
+            _fragmentCountText.font = bar.hpText.font;
+            _fragmentCountText.fontSize = 22;
+            _fragmentCountText.alignment = TextAlignmentOptions.Center;
+            _fragmentCountText.enableWordWrapping = false;
+            _fragmentCountText.raycastTarget = false;
+            label.AddComponent<UnityEngine.UI.Shadow>();
+        }
+        if (_fragmentCountText) _fragmentCountText.text = GetFragmentLabel();
         RefreshStackVisual();
     }
 

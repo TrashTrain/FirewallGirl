@@ -1,0 +1,202 @@
+# FirewallGirl 스테이지와 전투 인수인계
+
+이 문서는 Unity **2022.3.62f3** 프로젝트의 현재 플레이 경로, 작업 순서, 수정 지점, 검증 범위를 한곳에 정리한다. 1~4챕터에서는 일반 전투를 각각 6번 클리어하고 보스에 도전한다. 5챕터는 곧바로 루트킷 전투로 이어진다. 마지막 사격이 끝난 뒤 적의 첫 행동까지 기본 대기 시간은 **게임 시간 1.5초**다.
+
+[미클리어 지도](ConceptArt/Stages/StageMapPreview.png) · [6곳 완료 지도](ConceptArt/Stages/StageUnlockedPreview.png) · [아이와 루트킷 전투 녹화](ConceptArt/BattleSprites/Preview/RootkitPatterns.gif)
+
+## 목차
+
+1. [프로젝트 구조와 기존 작업](#overview)
+2. [일반 스테이지 선택과 보스 해금](#map)
+3. [24개 전투 편성과 적 생성](#encounters)
+4. [보스전과 공유하는 전투 및 보상 처리](#combat)
+5. [챕터별 특수 규칙](#rules)
+6. [세이브와 챕터 전환](#save)
+7. [플레이어와 적의 행동 간격](#timing)
+8. [아이의 사격과 피격 변경](#ai)
+9. [루트킷의 전투 구조와 16개 기술 연결](#rootkit)
+10. [통합 검사와 추가 수정](#tests)
+11. [후속 작업과 변경 시 주의점](#next)
+
+<a id="overview"></a>
+## 1. 프로젝트 구조와 기존 작업
+
+**방화벽 소녀**는 아이가 카드를 조합한 뒤 턴을 종료해 바이러스와 싸우는 게임이다. 이 문서에서 챕터는 HDD부터 CPU까지의 구역을, 스테이지는 지도에서 선택하는 개별 전투를 뜻한다. 예를 들어 3-2는 RAM의 두 번째 일반 전투다. 파일 경로는 프로젝트 루트를 기준으로 적었다.
+
+### 먼저 구축한 기반
+
+1. 관리자 5명과 보스 외형 8종을 [ArtReferences.json](ConceptArt/ArtReferences.json)에 등록했다. 새 이미지나 애니메이션을 만들 때 해당 목록과 원본 PNG를 먼저 확인한다. 언렌더드 인간형의 기준은 손을 수정한 [01-Render-v2.png](ConceptArt/Bosses/Unrendered/01-Render-v2.png)다. 네 외형은 한 보스의 변신이다.
+2. 왼쪽을 보는 보스와 오른쪽을 보는 아이의 전투 스프라이트, 대기 동작, 아이의 헤일로를 연결했다. 지도는 중앙 칩까지 회로가 이어지는 평면 그림으로, 전투 배경은 각 장치의 내부 공간으로 구성했다. [배경 폴더](Assets/Scenes/2.StageScene/Images/Backgrounds)와 `ChapterBackdrop.cs`를 함께 확인한다.
+3. [BattleStatusFollow.cs](Assets/Scenes/0.IntegratedScene/Script/BattleStatusFollow.cs)가 캐릭터와 적의 화면 위치를 기준으로 상태창을 배치한다. 씬별 위치 차이는 스폰 위치와 오프셋으로 둔다. 공격 중에는 원래 서 있던 곳을 기준으로 표시한다.
+4. 1~4챕터 보스에 준비, 빠른 접근, 타격, 제자리 복귀와 피격, 강화, 약화 동작을 적용했다. 오버클럭은 공격하는 팔과 판을 든 팔을 구분한다. 실제 피해가 들어오면 화면이 흔들리고 가장자리가 붉어진다. 완전 방어는 방어 효과로 구분한다. 인간형은 아이와 비슷한 높이, 괴물형은 더 크게 맞췄다.
+5. 5챕터 전용 전투와 분신, 웨이브, 카드 감염, 관리자 지원을 구현했다. **플레이어 화면에는 ‘1차전’과 ‘2차전’을 표시하지 않는다.** 이후 전개가 미리 노출되지 않도록 개발 문서에서만 구분한다.
+
+| 챕터 | 관리자 | 보스와 프리팹 | 전투의 핵심 |
+|---|---|---|---|
+| 1 HDD | 아카이브 | 집행자.ZIP · BossZipp | 압축과 소환, 체력 50%와 25%에서 변화 |
+| 2 SSD | 플래시 | 망각.NULL · BossNull | 자아 안정과 폭주, 저체력 발악 |
+| 3 RAM | 템포 | 오버클럭.BIOS · BossOverClock | 과열과 분신, 공격과 폭발 |
+| 4 GPU | 렌더 | 언렌더드.RAW · BossUnrendered | 인간, 코뿔소, 호랑이, 고릴라 순서로 변신 |
+| 5 CPU | 코어 | 루트킷.ZERO · BossRootkitZero | 시간 관리, 분신, 방어 웨이브, 감염 |
+
+실제 씬 목록은 [EditorBuildSettings.asset](ProjectSettings/EditorBuildSettings.asset)에서 확인한다. `Assets/Scenes` 아래의 `1.MainScene`, `8. DeckBuildingScene`, `2.StageScene`, `0.IntegratedScene`, `9. PrologueScene`, `10. TutorialScene`이 사용된다. 보스 씬 5개는 [2.StageScene/StageBossScene](Assets/Scenes/2.StageScene/StageBossScene)에 있다. 다른 번호의 폴더에도 위 씬에서 참조하는 전투 코드, UI, 프리팹이 있다.
+
+<a id="map"></a>
+## 2. 일반 스테이지 선택과 보스 해금
+
+기존 [StageScene.unity](Assets/Scenes/2.StageScene/StageScene.unity)와 [Chapter_01~05.asset](Assets/Resources/Chapters)을 확인했다. 1~4챕터에는 버튼 6개와 `normalStageCount = 6`이 있고 5챕터에는 `normalStageCount = 0`이 있다. 이 구성을 유지했다.
+
+1. [StageMgr.cs](Assets/Scenes/2.StageScene/Scripts/StageMgr.cs)가 챕터 정보를 읽고 버튼 컨테이너의 자식 순서대로 `NomalStage.stageIdx`를 지정한다. 내부 인덱스는 0~5, 표시는 1~6이다. `NomalStage`는 프로젝트의 실제 클래스명이다.
+2. 미클리어 버튼은 빨간색으로 표시하며 어느 순서로든 선택할 수 있다. 클릭하면 `StageSaveManager.CurrentStageIdx`에 기록하고 [IntegratedScene.unity](Assets/Scenes/0.IntegratedScene/IntegratedScene.unity)로 이동한다. 씬 이동 중 중복 클릭을 차단한다.
+3. 보상을 선택한 스테이지는 파란색과 완료 문구로 표시하고 비활성화한다. 왼쪽 위에는 챕터와 완료 수를 표시한다.
+4. `StageSaveManager.CanEnterBossStage()`가 모든 인덱스의 완료 여부를 검사한다. 6곳이 완료되면 중앙의 **보스전 진입** 버튼이 열린다. 누르면 챕터 데이터의 `bossSceneName`에 따라 `Stage1BossScene`부터 `Stage4BossScene` 중 하나를 불러온다.
+5. CPU에서는 버튼을 만들기 전에 `Stage5BossScene`을 불러온다. 에디터에서만 지도 화면의 F1~F5로 각 보스 씬에 바로 갈 수 있다. 이 단축키는 정상 진행 검증에 사용하지 않는다.
+
+<a id="encounters"></a>
+## 3. 24개 전투 편성과 적 생성
+
+[ChapterData.cs](Assets/Scenes/2.StageScene/Scripts/ChapterData.cs)에 `Encounter[] encounters`를 추가했다. 각 원소의 `enemies`에는 [Enemy 폴더](Assets/Scenes/4.Enemy/Enemy)의 프리팹을 배치 순서대로 넣는다. 아래 표의 이름은 프리팹 파일명에서 확장자를 뺀 것이다. 같은 이름을 두 번 쓰면 두 마리가 나온다.
+
+| 번호 | 1 HDD | 2 SSD | 3 RAM | 4 GPU |
+|---|---|---|---|---|
+| 1 | TestTroy | Memoryleak | Ramleak ×2 | CoolerFan |
+| 2 | TestWorm + TestTroy | SsdRootkit + TestWorm | Fragment | CoolerFan ×2 |
+| 3 | ErrorVirus + TestWorm | RamsomWare + Memoryleak | BufferOverflow | VramBuffer |
+| 4 | BombVirus + TestTroy | SsdRootkit + RamsomWare | BufferOverflow + Ramleak ×2 | HeatThrottle |
+| 5 | TestTroy + ErrorVirus + TestWorm | Memoryleak ×2 | Fragment ×2 | CoolerFan + HeatThrottle |
+| 6 | BombVirus + ErrorVirus + TestTroy | RamsomWare + Memoryleak + SsdRootkit | Ramleak ×2 + Fragment | VramBuffer + HeatThrottle |
+
+**편성 근거**는 [SSD](Assets/Documents/Stage2_Monster_Design.md), [RAM](Assets/Documents/Stage3_Monster_Design.md), [GPU](Assets/Documents/Stage4_Monster_Design.md) 몬스터 기획이다. 1챕터 전체, 2-5와 2-6, 3-6은 빈 구간을 기존 몬스터로 채운 임시 편성이다. 난이도 검토 후 챕터 에셋에서 조정할 수 있다.
+
+- [VirusSpawn.cs](Assets/Scenes/4.Enemy/Scripts/VirusData/VirusSpawn.cs)의 `useChapterEncounters`를 일반 전투 씬에서 켰다. 선택한 편성이 없거나 적 수가 슬롯을 넘거나 프리팹에 `Virus`가 없으면 오류로 위치를 알린다.
+- 1마리는 중앙 슬롯, 2~3마리는 배열 순서대로 배치한다. 사용하지 않는 상태창은 숨긴다. 스프라이트 경계와 부모 배율로 크기를 보정한다. 보스는 기존 `bossPrefab`을 사용한다.
+- 2챕터 관통형 일반 몬스터에 `SsdRootkit.prefab`과 `SsdRootkit.asset`을 만들고 `Rootkit.cs`를 연결했다. HP 30, 공격력 6이다. CPU 보스는 별도 클래스인 `BossRootkitZero`다.
+- `Ramleak.prefab`에 잘못 연결된 `BufferOverflow`를 `RamLeak`로 교체했다. 랜섬웨어 데이터 `Ramsomware.asset`의 체력은 50에서 28로 조정했다.
+
+<a id="combat"></a>
+## 4. 보스전과 공유하는 전투 및 보상 처리
+
+일반 씬과 보스 씬은 이미 핵심 전투 클래스를 공유했다. 일반 씬의 적 편성, 첫 손패, UI 참조와 전투 종료 순서를 정리해 같은 턴 처리 경로를 사용한다.
+
+| 순서 | 담당 코드 | 동작 |
+|---|---|---|
+| 1 | [GameManager.Start](Assets/Scenes/3.InGameScene/Scripts/GameManager.cs) | 저장 데이터가 있으면 복원한다. 전투 덱과 코스트, 적의 행동 예고, 첫 손패를 한 번씩 초기화한다. 튜토리얼은 자체 손패 처리를 유지한다. |
+| 2 | [PlayerManager](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerManager.cs) | 카드 조합, 비용 결제, 턴 종료 후 앞쪽 적부터 사격을 담당한다. 적을 쓰러뜨리고 남은 피해가 있으면 다음 적을 조준한다. |
+| 3 | [EnemyTurnManager](Assets/Scenes/4.Enemy/Scripts/EnemyTurnManager.cs) | 턴 종료 효과를 계산하고 한 번 기다린다. 살아 있는 적을 스폰 순서로 실행하고 다음 행동을 정한다. 다음 플레이어 턴에 손패와 코스트를 갱신한다. |
+| 4 | [Virus](Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)와 VirusSpawn | 일반 적 전멸 시 `VictoryPending`을 설정한다. 마지막 사격과 턴 종료 효과가 끝나면 `OnAllEnemiesDefeated`를 발행한다. 승리 후 불필요한 적 행동과 다음 손패 생성을 막는다. |
+| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 하나를 고르면 한 번만 적용하고 선택한 스테이지를 완료 처리한 뒤 저장하고 지도로 돌아간다. |
+
+보상 패널을 여는 것만으로 스테이지가 완료되지는 않는다. 일반 전투는 보상 확정 시점에, 보스전은 `Virus.OnBossDeath`와 `ChapterManager.HandleBossClear()` 경로에서 진행을 갱신한다. 루트킷 전용 웨이브는 일반 보상을 억제한다.
+
+<a id="rules"></a>
+## 5. 챕터별 특수 규칙
+
+[ChapterBattleUI.cs](Assets/Scenes/2.StageScene/Scripts/ChapterBattleUI.cs)는 일반전에서 스테이지와 규칙을 안내하고 RAM과 GPU 보스전에서는 해당 챕터의 누적치를 보여준다. 개별 적의 행동은 [FSMSystem/VirusKind](Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind)에 있다.
+
+### 1 HDD
+
+트로이와 웜의 기본 행동, 에러 바이러스의 약화, 폭탄 바이러스의 준비와 자폭을 이용한다. 이 챕터에 별도 누적 자원은 추가하지 않았다.
+
+### 2 SSD
+
+- 메모리 리크는 공격 후 다음 턴 코스트를 낮추거나 스스로 회복하고 방어한다. 일반 루트킷의 관통 공격은 방어도를 무시한다.
+- 랜섬웨어가 요구를 걸면 다음 플레이어 턴에 비용 3 이상을 사용해야 한다. 미달하면 체력 10을 잃는다. `TurnCostSpent`로 실제 낸 비용을 집계해 코스트 회복 효과가 섞여도 요구를 판정할 수 있다. 이전 플레이어에게 걸린 요구가 새 전투의 플레이어를 공격하지 않도록 검사한다.
+
+### 3 RAM
+
+- [LeakDataManager.cs](Assets/Scenes/4.Enemy/Scripts/Chapter3/LeakDataManager.cs)가 누수, 현재 수집량과 최고 수집량을 관리한다. 백신 사용 수만큼 남은 누수를 데이터로 전환한다. 램리크 처치 시 누수가 사라진다.
+- 누수 3 도달 시 다음 손패 전체를, 5 도달 시 카드 한 장을 봉인 대상으로 예약한다. 무작위 봉인은 같은 카드를 중복 선택하지 않는다. 봉인 카드는 선택과 실행을 모두 막는다.
+- 최고 수집량 5에서 공격 +2, 10에서 매 턴 방어 +2, 15에서 최대 코스트 +1, 20에서 드로우 +1을 얻는다. 수집량을 소비해도 이미 얻은 효과는 해당 챕터 동안 유지한다.
+- 전투 종료 시 누수와 예약된 봉인은 정리한다. 수집 기록은 보스전까지 유지한다. 파편 수는 방어력과 분리해 체력 바 아래에 표시한다.
+
+### 4 GPU
+
+- [GraphicOverloadManager.cs](Assets/Scenes/4.Enemy/Scripts/Chapter4/GraphicOverloadManager.cs)가 적의 공격으로 쌓이는 그래픽 과부하를 관리한다. 백신과 패치 각 1장 이상, 루트 2장 이상, 백신 3장 이상, 패치 3장 이상 중 하나라도 충족하면 턴 종료 시 과부하가 2 감소한다.
+- 승리 시 남은 과부하를 프레임 드랍으로 전환한다. 5부터 화면 정지 연출을 시작하고 10에서 강화한다. 15에서 노이즈를 더하고 20에서 최대 강도가 된다. 누적치는 GPU 보스전까지 이어진다.
+
+<a id="save"></a>
+## 6. 세이브와 챕터 전환
+
+- [StageSaveManager.cs](Assets/Scenes/2.StageScene/Scripts/StageSaveManager.cs)는 현재 지도의 완료 정보를 `Stage_0`부터 `Stage_5`까지 PlayerPrefs에 기록한다. 이 키에는 챕터 번호가 없으므로 새 챕터와 이어하기에서 초기화 순서를 지킨다.
+- [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 완료 ID 목록, 시작 인덱스, 체력, 기본 능력치, 증강과 덱을 저장한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
+- [PlayerSaveData.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSaveData.cs)에 `collectedData`, `highestCollection`, `frameDropStacks`를 추가했다. 이전 세이브에서 없는 정수 필드는 0으로 시작한다.
+- 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 중 종료하는 경로는 전투 진입 당시의 스냅샷을 저장한다.
+- [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
+
+<a id="timing"></a>
+## 7. 플레이어와 적의 행동 간격
+
+**턴 종료 입력 → 조준 → 발사와 피해 → 반동과 자세 복귀 → 기본 1.5초 대기 → 첫 적 행동** 순서로 처리한다.
+
+1. `TurnChanger.OnClickButton`이 `GameManager.OnTrunButtonClick`을 호출한다. `PlayerManager.CoPlayerTurnSequence`가 실행되는 동안 입력을 잠근다.
+2. `CoShoot`에서 사격 시작 시 `_shotEndTime`을 정한다. 0.20초에 피해를 처리한다. 다음 사격은 이전 사격의 0.55초가 지난 뒤 시작한다. 마지막 사격도 반동이 끝날 때까지 기다리고 `GameManager.PlayerTurn`을 내린다.
+3. `EnemyTurnManager.CoEnemyTurnSequence`가 턴 종료 이벤트를 처리한다. 이때 비용 요구나 과열 같은 턴 종료 효과는 계산될 수 있다. 승리가 확정됐다면 적 행동으로 넘어가지 않는다.
+4. **첫 적의 행동 직전 한 번만** `WaitForSeconds(enemyActionDelay)`를 호출한다. 루트킷의 `BeforeEnemies()`도 이 대기 뒤에 실행한다. 적 수나 루트킷의 연속 행동 수만큼 대기가 반복되지 않는다. 사격이 없는 턴에도 기본 대기는 적용된다.
+
+`EnemyTurnManager`의 Inspector에서 **Enemy Action Delay**를 1~2초 사이로 조정한다. 게임 시간 기준이므로 일시정지와 배속을 따른다. 화면에서 보이는 간격에는 프레임 경계와 코루틴 전환 시간이 조금 더해진다.
+
+<a id="ai"></a>
+## 8. 아이의 사격과 피격 변경
+
+기존 전신 시트에서 동작의 차이가 큰 포즈를 골라 클립의 키 시점을 바꿨다. 아래 숫자는 화면 출력 FPS와 구별되는 **포즈 수**다. 대기 모션, 원본 이미지와 클립 GUID는 유지했다.
+
+| 클립 | 변경 | 시트 번호 | 재생 기준 |
+|---|---|---|---|
+| [Ai_Attack.anim](Assets/Scenes/Character/Animation/Ai_Attack.anim) | 12 → 7 | 01, 03, 04, 05, 07, 08, 10 | 0.55초. 05에서 총구 섬광과 피해를 맞추고 반동을 강조한다. |
+| [Ai_Hit.anim](Assets/Scenes/Character/Animation/Ai_Hit.anim) | 6 → 4 | 03, 06, 09, 12 | 0.30초. 충격, 움츠림, 회복을 짧게 구분한다. |
+
+사격의 길이를 바꾸면 `PlayerManager.ShotLength`와 클립 종료 시각을 함께 바꾼다. 발사 포즈의 시각은 `ShotImpact`와 맞춰야 한다. [CombatImpact.cs](Assets/Scenes/MainGameLogic/CombatImpact.cs)와 `Ai_Shot.asset`이 총구와 명중 효과를 담당한다. 이전 사격 GIF는 12포즈 버전이다. 현재 동작은 문서 상단의 루트킷 녹화를 기준으로 한다.
+
+<a id="rootkit"></a>
+## 9. 루트킷의 전투 구조와 16개 기술 연결
+
+[Stage5BossScene](Assets/Scenes/2.StageScene/StageBossScene/Stage5BossScene.unity)의 VirusSpawn이 [본체](Assets/Scenes/4.Enemy/Enemy/Boss/BossRootkitZero.prefab)를 생성한다. [분신](Assets/Scenes/4.Enemy/Enemy/Boss/RootkitEcho.prefab)도 같은 캐릭터 동작을 사용한다. 기획의 상세 수치와 가정은 [Rootkit.md](ConceptArt/BattleSprites/Rootkit.md)에 별도로 기록돼 있다.
+
+### 진행과 책임 분리
+
+- `BossRootkitZero.cs`가 흐름과 지원을 담당한다. 첫 구간은 HP 100, 제한 시간 600초이며 체력 60%와 30%에서 패턴이 바뀐다. 30%에서 분신이 등장한다. 분신을 잡으면 시간이 늘고 본체가 한 턴 멈춘다.
+- 본체의 체력을 소진하면 기습과 배경 변화 후 일반 적 웨이브 4개가 이어진다. 이후 체력 100씩 4단계를 진행한다. 후반에는 감염, 인접 전파, 봉인, 폭탄, 반사와 두 행동 조합이 등장한다. 마지막 체력을 소진해야 최종 클리어가 발생한다.
+- [RootkitPatterns.cs](Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/RootkitPatterns.cs)의 `Plan`이 행동을 정하고 `Execute`가 효과와 동작을 실행한다. 분열 재구성으로 재사용하는 행동은 원래 기술의 모션을 따른다.
+- `RootkitHand.cs`는 후킹과 카드별 감염, 봉인, 폭탄을 관리한다. `RootkitOverlay.cs`는 남은 시간과 코어, 템포, 플래시, 렌더의 지원 버튼을 표시한다. `RootkitEcho.cs`는 분신 공격과 누수 주입을 담당한다.
+
+### 모션 연결표
+
+기준 원화를 바탕으로 새로 그린 [전신 9장 원본](ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png)을 [3×3 전투 시트](Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png)로 정리했다. 한 칸은 256×192픽셀이다. [RootkitZero.controller](Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero.controller)에 기존 Idle과 신규 클립 6개를 연결했다. 16개 기술이 효과와 공격 방식에 따라 아래 모션을 공유한다.
+
+| Animator 상태 | 클립 이름의 끝부분 | 기술 | 화면에서 보이는 동작 |
+|---|---|---|---|
+| BossAttack | Claw | 연산공격 | 빠르게 파고들며 붉은 발톱으로 벤다. |
+| Crush | Crush | 압축해제, 압축해제심화, 연산과부하, 완전장악선언 | 몸을 높인 뒤 내려찍으며 금빛 타격 효과가 발생한다. |
+| Infect | Infect | 동시다발침식, 침투명령, 코어침식 | 제자리에서 아이 쪽으로 붉은 광선을 발사한다. |
+| Puppet | Puppet | 침투코드, 신호교란, 강제동기화, 결함증폭, 권한몰수, 카운트다운폭탄, 최후동기화 | 실을 당기는 자세와 약화 효과로 상태 변화를 알린다. |
+| Guard | Guard | 역연산 | 방어 자세로 반사 준비를 알린다. |
+| Hit | Hit | 체력 피해를 받을 때 | 충격을 받은 뒤 대기 자세로 돌아간다. |
+
+근접 공격은 [BossStrike.cs](Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)의 `RootClaw`와 `RootCrush`가 준비, 접근, 타격 정지, 마무리 시간을 정한다. `Virus.CoStrike`가 클립의 진행 시간을 조절한다. 원거리 공격은 `HitPlayer`에 발사 위치를 전달한다. 분신은 누수량에 따라 발톱과 내려찍기를 구분하고 누수 주입 때 Puppet을 쓴다. 기존 타격 이펙트 리소스를 재사용했다.
+
+<a id="tests"></a>
+## 10. 통합 검사와 추가 수정
+
+Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했다. 테스트 저장 경로와 스테이지 완료 키를 분리했다. 임시 검사용 스크립트와 수치 변경은 실제 게임 에셋에 넣지 않았다.
+
+| 검사 항목 | 방법과 결과 |
+|---|---|
+| 지도와 일반 전투 | 각 챕터에서 3 → 1 → 6 → 2 → 5 → 4 순서로 선택했다. 버튼 중앙의 클릭 대상, 적 종류와 수, 첫 손패, 승리, 보상 3개, 선택 후 저장과 지도 복귀가 **24곳 모두 통과**했다. |
+| 진행 복구와 해금 | 각 챕터에서 3곳을 완료한 뒤 저장 데이터를 다시 읽었다. 완료 버튼 비활성화와 6곳 완료 후 보스 해금, 1~4챕터 보스 씬 진입과 CPU 직접 진입을 확인했다. |
+| 챕터 누적 효과 | RAM 누수 발생과 수집 최고치 20 이후 5 소비, 보스전 4장 드로우를 확인했다. GPU 과부하 6을 추가해 승리 후 프레임 드랍으로 전환되고 보스전까지 유지되는지 확인했다. |
+| 행동 간격 | 30fps, 1배속에서 마지막 사격 포즈가 관측된 시점부터 측정했다. 일반전 1-2에서 발사 포즈 2회 후 남은 적의 첫 이동까지 **1.57초**, 루트킷의 첫 동작까지 **1.60초**였다. |
+| 모션과 피해 | 아이 사격 7포즈와 피격 4포즈, 루트킷 9포즈를 확인했다. 16개 기술을 개별 호출해 대응 상태, 직접 피해 유무, 대기 복귀를 검사했다. 기본 발톱 10, 별도 조건이 없는 압축해제심화 20, 침투명령 10, 분신 기본 공격 10 피해도 확인했다. |
+| 화면과 씬 종료 | 1280×720에서 지도와 전투를 캡처했다. 파편 수가 방어력을 덮는 문제, 보스 버튼 글자가 가장자리에 닿는 문제와 GPU 씬 종료 시 파괴된 BluescreenPanel을 호출하는 예외를 수정했다. 최종 검사에서 컴파일 오류와 실행 예외는 없었다. |
+
+**검사 범위**는 기능 연결과 모션이다. 일반전은 빠른 진행을 위해 테스트용 덱, 체력 1000, 공격력 최대 500과 배속을 사용했다. 챕터 사이에는 테스트 코드로 챕터를 바꿨다. 루트킷 기술별 호출은 모든 패턴의 자연 발생 확률이나 각 페이즈의 난이도를 증명하지 않는다. 기존 `UpDownMgr`의 미사용 애니메이션 변수 2개에 대한 CS0414 경고는 남아 있다.
+
+<a id="next"></a>
+## 11. 후속 작업과 변경 시 주의점
+
+전투 리소스 목록은 [BossSprites.json](ConceptArt/BattleSprites/BossSprites.json)에 있다. `frameCount`는 원본 시트의 그림 수다. 실제로 재생하는 포즈는 아이의 `poseIndices`와 루트킷의 `poseCount`, 각 클립의 키를 확인한다.
+
+1. **실제 난이도**를 확인하려면 메인 화면에서 새 게임을 시작해 기본 덱과 일반 배속으로 진행한다. 저체력 상태에서 보상 선택, 사망, 이어하기, 보스 승리 후 덱 구성과 다음 챕터 진입을 차례로 확인한다. 이번 검사에서 전체 캠페인 연속 클리어와 독립 실행 빌드는 진행하지 않았다.
+2. **일반 몬스터 외형**은 여러 프리팹이 기존 고양이 계열 임시 그림을 공유한다. SSD 일반 루트킷도 기존 후드 그림을 사용한다. 전용 그림으로 교체할 때는 각 `VirusObjectSO.virusImage`와 실제 표시 크기를 함께 확인한다.
+3. **적 편성 변경**은 `Assets/Resources/Chapters/Chapter_0N.asset`에서 진행한다. 버튼 순서, `normalStageCount`, `encounters` 길이를 일치시키고 현재 슬롯 수 3개를 넘기지 않는다. 5챕터의 일반 스테이지 수는 0으로 유지한다.
+4. **연출 회귀 검사**는 1-2에서 연속 사격, 3-2에서 파편 수와 방어력, 4챕터에서 보스 씬 종료, 5챕터에서 분신과 원거리 공격을 우선 확인한다. 일시정지 중 대기 시간이 흐르지 않는지도 확인한다.
+5. **원본 관리**는 `AGENTS.md`에 따른다. 기준 원화와 파생 시트는 분리한다. Unity 리소스를 옮길 때는 참조 GUID가 바뀌지 않도록 `.meta`를 함께 보존한다. 기존 일부 스크립트는 한국어 레거시 인코딩이므로 파일 전체를 재인코딩하지 않도록 주의한다.

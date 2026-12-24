@@ -369,6 +369,7 @@ GameObject:
   - component: {fileID: 7038960168401519921}
   - component: {fileID: 4031188248895569849}
   - component: {fileID: 5965538436554495871}
+  - component: {fileID: 983114819373915301}
   m_Layer: 0
   m_Name: BossUnrendered
   m_TagString: Virus
@@ -797,3 +798,44 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 4141696793070559761}
   m_maskType: 0
+--- !u!114 &983114819373915301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4553170452398991088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  burst:
+  - {fileID: 482962628636271913, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  - {fileID: 682149804724611375, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  - {fileID: 1027078864036012720, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  - {fileID: 624406784643089563, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  - {fileID: 282208779261599915, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  - {fileID: 715768565544286422, guid: 5a912fe08c3834d2087b5587169c8755, type: 3}
+  variants:
+  - frames:
+    - {fileID: 201084325875786179, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+    - {fileID: 752487614508098560, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+    - {fileID: 7906852737184179, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+    - {fileID: 602118191282763190, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+    - {fileID: 179970463309910463, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+    - {fileID: 731808571117214547, guid: d8c68197dbfb414af0c334ea7d887e14, type: 3}
+  - frames:
+    - {fileID: 26252039620081958, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+    - {fileID: 186158204884638426, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+    - {fileID: 316262525224445256, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+    - {fileID: 1083988605734720452, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+    - {fileID: 113311301739874154, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+    - {fileID: 850071601155921923, guid: a92b13af8aada2964f318dbb70490b0f, type: 3}
+  - frames:
+    - {fileID: 1044965336027770037, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}
+    - {fileID: 596370034915734744, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}
+    - {fileID: 390057437794898396, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}
+    - {fileID: 119444827715610299, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}
+    - {fileID: 1043344645067468674, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}
+    - {fileID: 929575741403329388, guid: a2dbc48b5f2015376376ff4a0f2ff33f, type: 3}

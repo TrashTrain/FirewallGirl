@@ -21,6 +21,7 @@ public sealed class BattleStatusFollow : MonoBehaviour
     [SerializeField] private RectTransform actionTooltip;
 
     private SpriteRenderer target;
+    private Virus enemy;
     private Camera worldCamera;
     private Canvas canvas;
     private Vector2 tooltipOffset;
@@ -35,9 +36,12 @@ public sealed class BattleStatusFollow : MonoBehaviour
         defenseSpacing = defense.anchoredPosition - health.anchoredPosition;
     }
 
+    public void SetActionOffset(Vector2 offset) => actionOffset = offset;
+
     public void Bind(SpriteRenderer sprite)
     {
         target = sprite;
+        enemy = sprite ? sprite.GetComponent<Virus>() : null;
     }
 
     private void LateUpdate()
@@ -54,16 +58,22 @@ public sealed class BattleStatusFollow : MonoBehaviour
             canvas = GetComponentInParent<Canvas>()?.rootCanvas;
         if (!worldCamera || !canvas) return;
 
-        Bounds bounds = target.bounds;
-        Vector3 extent = Vector3.up * bounds.extents.y;
-        if (!Project(bounds.center - extent, out Vector2 bottom) ||
-            !Project(bounds.center + extent, out Vector2 top)) return;
+        Bounds bounds = enemy ? enemy.AttackHome ?? target.bounds : target.bounds;
+        float lower = bounds.extents.y, upper = lower;
+        if (enemy is BossUnrendered gpu)
+        {
+            float scale = Mathf.Abs(target.transform.lossyScale.y);
+            lower = .73f * scale;
+            upper = gpu.StatusTop * scale;
+        }
+        if (!Project(bounds.center - Vector3.up * lower, out Vector2 bottom) ||
+            !Project(bounds.center + Vector3.up * upper, out Vector2 top)) return;
 
         // 적은 투명한 클릭 영역까지 따라간다. 플레이어는 코스트가 있는 부모를 움직이지 않는다.
         Vector2 origin = Vector2.zero;
         if (enemyPanel)
         {
-            origin = (bottom + top) * .5f;
+            origin = Vector2.Lerp(bottom, top, lower / Mathf.Max(.001f, lower + upper));
             Place(enemyPanel, origin);
         }
 
@@ -74,6 +84,8 @@ public sealed class BattleStatusFollow : MonoBehaviour
         if (actionIcon)
         {
             Vector2 icon = top + actionOffset;
+            float limit = ((RectTransform)canvas.transform).rect.height * .5f - actionIcon.rect.height * .5f;
+            icon.y = Mathf.Min(icon.y, limit);
             Place(actionIcon, icon - origin);
             if (actionTooltip && actionTooltip.gameObject.activeInHierarchy)
                 FitTooltip(icon);

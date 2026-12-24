@@ -12,6 +12,9 @@ public class PlayerSaveData
     public List<int> clearedStageIds = new List<int>();
     public int resumeStageIndex;
     public int currentChapterId = 1;
+    public int collectedData;
+    public int highestCollection;
+    public int frameDropStacks;
 }
 
 [Serializable]

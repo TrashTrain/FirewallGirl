@@ -269,6 +269,7 @@ GameObject:
   - component: {fileID: 6962346124102853295}
   - component: {fileID: 5475475581245915417}
   - component: {fileID: 3697770146349244996}
+  - component: {fileID: 191247039605636824}
   m_Layer: 0
   m_Name: BossZipp
   m_TagString: Virus
@@ -285,8 +286,8 @@ Transform:
   m_GameObject: {fileID: 7002412005030281641}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
+  m_LocalPosition: {x: 0, y: 0.12, z: 0}
+  m_LocalScale: {x: 1.61, y: 1.61, z: 1.61}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 412852870350836504}
@@ -794,3 +795,22 @@ MonoBehaviour:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
+--- !u!114 &191247039605636824
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7002412005030281641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  burst:
+  - {fileID: 460681385269849210, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+  - {fileID: 295443386185660995, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+  - {fileID: 862889122334926911, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+  - {fileID: 346666226316418550, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+  - {fileID: 425048323453275228, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
+  - {fileID: 900270223437744644, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
