@@ -210,7 +210,10 @@
 
 원고는 [story.py](ConceptArt/Story/story.py) 한 파일에 모았다. 대사를 고친 뒤 프로젝트 루트에서 `python ConceptArt/Story/story.py`를 실행하면 `Assets/Resources/Story`의 CSV가 다시 만들어지고 없는 그림 이름을 알려 준다. CSV를 직접 고치면 다음 실행 때 덮어쓴다. 제작진 명단은 `Assets/Resources/Story/Credits.txt`에서 바꾼다.
 
-- 관리자 5명과 아이의 표정, 이벤트 그림 4장, 복구된 구역 배경 5장, 프롤로그 배경과 이벤트 그림, 엔딩 배경 2장은 등록된 원화를 참조해 Codex로 만들었다. 원본은 `ConceptArt/Story/Masters`에 있다. [pack_story.py](ConceptArt/Story/pack_story.py)가 초상과 배경을 `Assets/Resources`로 옮긴다.
+- 이벤트 그림 4장, 복구된 구역 배경 5장, 프롤로그 배경과 이벤트 그림, 엔딩 배경 2장은 등록된 원화를 참조해 Codex로 만들었다. 원본은 `ConceptArt/Story/Masters`에 있고, [pack_story.py](ConceptArt/Story/pack_story.py)가 배경과 보스 초상을 `Assets/Resources`로 옮긴다.
+- **표정은 원화를 다시 그리지 않는다.** [pack_faces.py](ConceptArt/Story/pack_faces.py)가 원화의 몸, 머리, 얼굴 윤곽을 그대로 두고 눈, 눈썹(관리자는 입까지)만 얹는다. 고친 얼굴 조각은 `ConceptArt/Story/Masters/Expressions`에 있다. 전체를 새로 그리면 표정마다 얼굴형이 달라지므로, 새 표정도 이 방식으로 추가한다.
+- 아이의 표정은 `AI_Default`와 같은 552x480 도트다. 눈썹은 짧은 두 줄, 눈은 세로로 긴 모양에 하늘색 반사광, 눈 밑은 점 네 개로 그린다. 코는 짧은 선 하나이고 입은 옷깃에 가려 그리지 않는다. 고개가 기울어 있어 오른쪽 눈이 왼쪽 눈보다 약 8칸 높다.
+- 시나리오 화면에서는 `StoryPlayer.Portrait`가 아이의 그림을 상반신으로 잘라 쓴다. 프롤로그와 튜토리얼은 원본 전체를 쓴다.
 - 보스 초상은 새로 그리지 않고 `ConceptArt/Bosses`의 원화에서 흰 배경만 지웠다.
 - 글꼴과 대화창 그림은 `Assets/Resources/Story/StoryStyle.asset`에서 한 번에 바꾼다.
 - 기획서의 오탈자는 바로잡았고, 이름 자리 "OOO"는 "사용자"로 정했다. 확인이 필요한 내용은 [STORY_QUESTIONS.md](STORY_QUESTIONS.md)에 모았다.

@@ -104,8 +104,24 @@ public sealed class StoryPlayer : MonoBehaviour
         rect.sizeDelta = size;
     }
 
-    internal static Sprite Portrait(string key) =>
-        string.IsNullOrEmpty(key) || key == "-" ? null : Resources.Load<Sprite>("Characters/" + key);
+    internal static Sprite Portrait(string key)
+    {
+        if (string.IsNullOrEmpty(key) || key == "-") return null;
+        var sprite = Resources.Load<Sprite>("Characters/" + key);
+        // 아이의 표정은 프롤로그, 튜토리얼과 같은 허벅지까지의 그림(552x480)이다. 여기서는 관리자처럼 상반신만 쓴다.
+        if (!sprite || !key.StartsWith("AI_")) return sprite;
+        if (busts.TryGetValue(key, out var bust) && bust) return bust;
+        float unit = sprite.rect.height / 480f;
+        bust = Sprite.Create(sprite.texture, new Rect(105 * unit, 36 * unit, 340 * unit, 400 * unit), new Vector2(.5f, .5f), 100, 0, SpriteMeshType.FullRect);
+        bust.name = sprite.name; // Focus가 이름으로 말하는 사람을 찾는다
+        return busts[key] = bust;
+    }
+
+    // 아이와 관리자는 화면 바닥까지 이어지고, 전신이 나오는 보스는 대화창 뒤에 선다.
+    static (float y, float height) Stand(Image actor) =>
+        actor.sprite && (actor.sprite.name.StartsWith("Boss_") || actor.sprite.name.StartsWith("Rootkit")) ? (150, 860) : (0, 1011);
+
+    static readonly Dictionary<string, Sprite> busts = new();
 
     static void Fill(RectTransform rect)
     {
@@ -186,7 +202,7 @@ public sealed class StoryPlayer : MonoBehaviour
         image.raycastTarget = false;
         image.preserveAspect = true;
         image.rectTransform.pivot = new Vector2(.5f, 0);
-        Place(image.rectTransform, new Vector2(.5f, 0), new Vector2(x, 150), new Vector2(860, 860));
+        Place(image.rectTransform, new Vector2(.5f, 0), new Vector2(x, 0), new Vector2(1011, 1011));
         image.rectTransform.localScale = new Vector3(flip ? -1 : 1, 1, 1);
         image.enabled = false;
         return image;
@@ -239,8 +255,8 @@ public sealed class StoryPlayer : MonoBehaviour
             var clip = Resources.Load<AudioClip>("Sounds/" + sfx);
             if (clip) sound.PlayOneShot(clip);
         }
-        left.rectTransform.localScale = new Vector3(effect == "ZoomL" ? -1.35f : -1, effect == "ZoomL" ? 1.35f : 1, 1);
-        right.rectTransform.localScale = Vector3.one * (effect == "ZoomR" ? 1.35f : 1);
+        Zoom(left, effect == "ZoomL", -1);
+        Zoom(right, effect == "ZoomR", 1);
         if (effect == "Shake") Shake();
         if (effect == "Flash") StartCoroutine(Flash());
         if (effect == "Credits") { yield return Credits(); yield break; }
@@ -279,6 +295,16 @@ public sealed class StoryPlayer : MonoBehaviour
         advance = false;
     }
 
+    // 발밑을 기준으로 커지므로, 머리가 화면 위로 잘리지 않게 그만큼 내린다.
+    static void Zoom(Image actor, bool on, int facing)
+    {
+        float scale = on ? 1.35f : 1;
+        var (y, height) = Stand(actor);
+        var rect = actor.rectTransform;
+        rect.localScale = new Vector3(scale * facing, scale, 1);
+        rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, y - (on ? .28f * height : 0));
+    }
+
     static void SetActor(Image actor, string key)
     {
         if (key.Length == 0) return;
@@ -286,6 +312,8 @@ public sealed class StoryPlayer : MonoBehaviour
         if (!sprite && key != "-") Debug.LogWarning($"[Story] 초상 없음: {key}");
         actor.sprite = sprite;
         actor.enabled = sprite;
+        // 폭이 넓은 그림도 키가 줄지 않게 높이를 기준으로 맞춘다.
+        if (sprite) actor.rectTransform.sizeDelta = new Vector2(sprite.rect.width / sprite.rect.height, 1) * Stand(actor).height;
     }
 
     // 말하는 쪽만 밝게 둔다. 지문과 사용자의 대사에서는 둘 다 밝다.

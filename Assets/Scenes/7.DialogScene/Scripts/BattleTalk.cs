@@ -42,7 +42,7 @@ public sealed class BattleTalk : MonoBehaviour
         if (StoryPlayer.Style) bar.sprite = StoryPlayer.Style.dialogBox;
         StoryPlayer.Place(bar.rectTransform, new Vector2(.5f, 1), new Vector2(90, -224), new Vector2(640, 140));
         talk.face = StoryPlayer.Panel(bar.transform, "Face", Color.white);
-        StoryPlayer.Place(talk.face.rectTransform, new Vector2(0, .5f), new Vector2(-72, 0), new Vector2(150, 150));
+        StoryPlayer.Place(talk.face.rectTransform, new Vector2(0, .5f), new Vector2(-72, 13), new Vector2(176, 176));
         talk.face.preserveAspect = true;
         talk.title = StoryPlayer.Label(bar.transform, 22, TextAlignmentOptions.Left, new Color32(236, 240, 255, 255));
         StoryPlayer.Place(talk.title.rectTransform, new Vector2(.5f, 1), new Vector2(0, -30), new Vector2(580, 28));
