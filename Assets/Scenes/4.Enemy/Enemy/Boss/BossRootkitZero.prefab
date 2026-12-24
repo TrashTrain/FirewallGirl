@@ -269,7 +269,6 @@ GameObject:
   - component: {fileID: 6962346124102853295}
   - component: {fileID: 5475475581245915417}
   - component: {fileID: 3697770146349244996}
-  - component: {fileID: 416854722270814862}
   m_Layer: 0
   m_Name: BossRootkitZero
   m_TagString: Virus
@@ -372,6 +371,23 @@ MonoBehaviour:
   - {fileID: 5368261607086323737, guid: 8686617d91b6cd94ebe01dd85a1682b3, type: 3}
   - {fileID: 7750796116713643236, guid: ae71dc134fe945b40a5c035a1043964d, type: 3}
   stableCpu: {fileID: 4800000, guid: 3a33c24bba8941a59df56b643b8e418d, type: 3}
+  spellArt:
+  - {fileID: 410000000000000001, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000001000004, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000002000007, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000003000010, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000004000013, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000005000016, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000006000019, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000007000022, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000008000025, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000009000028, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000010000031, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000011000034, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000012000037, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000013000040, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000014000043, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
+  - {fileID: 410000000015000046, guid: a9678fcc7f2c4cdeb5ce4b8953e67df6, type: 3}
 --- !u!61 &5475475581245915417
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -794,30 +810,3 @@ MonoBehaviour:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
---- !u!114 &416854722270814862
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7002412005030281641}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
-  burst:
-  - {fileID: 607405322375077184, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  - {fileID: 559683975057931166, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  - {fileID: 550137532693742348, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  - {fileID: 708881285562687585, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  - {fileID: 749593947655586782, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  - {fileID: 606747625873335598, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
-  variants:
-  - frames:
-    - {fileID: 460681385269849210, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
-    - {fileID: 295443386185660995, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
-    - {fileID: 862889122334926911, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
-    - {fileID: 346666226316418550, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
-    - {fileID: 425048323453275228, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}
-    - {fileID: 900270223437744644, guid: 91015a6b03edb8bd139fbed44028332d, type: 3}

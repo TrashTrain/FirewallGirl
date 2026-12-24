@@ -1,9 +1,9 @@
 using System.Collections;
 using UnityEngine;
 
-public sealed class RootkitEcho : Virus
+public sealed class RootkitEcho : RootkitCaster
 {
-    protected override BossStrike Strike => BossStrike.RootClaw;
+    protected override BossStrike Strike => BossStrike.RootSpell;
     BossRootkitZero owner;
     int turn = 1;
 
@@ -29,12 +29,8 @@ public sealed class RootkitEcho : Virus
         if (!owner || owner.Finished) yield break;
         if (state == State.Atk)
         {
-            int attack = virusData.AtkDmg;
             bool heavy = owner.Compressible;
-            virusData.AtkDmg = owner.EchoAttack(attack);
-            if (heavy) yield return CoAttack(MotionStateName("Crush"), strike: BossStrike.RootCrush);
-            else yield return CoAttack();
-            virusData.AtkDmg = attack;
+            yield return CoCast(heavy ? Spell.Cube : Spell.Lance, owner.EchoAttack(virusData.AtkDmg));
         }
         else
         {

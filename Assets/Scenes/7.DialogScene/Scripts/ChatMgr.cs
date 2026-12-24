@@ -101,7 +101,7 @@ public class ChatMgr : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Application.Quit();
+            EndDialogue(); // 프롤로그 건너뛰기
         }
     }
     

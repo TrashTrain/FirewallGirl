@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>CPU 최종전의 수명은 한 프리팹이 소유한다. 마지막 체력만 챕터 클리어를 발행한다.</summary>
-public sealed partial class BossRootkitZero : Virus
+public sealed partial class BossRootkitZero : RootkitCaster
 {
     public enum Round { First, Waves, Final }
     public static BossRootkitZero Active { get; private set; }
@@ -37,7 +37,7 @@ public sealed partial class BossRootkitZero : Virus
     float seconds, coreWait, noiseWait, noise;
     int tempoCD, flashCD, renderCD, silence, skip, reduction, reflect;
     int leak, turn = 1, silenceSteps;
-    bool glitch, locked, depleted, amplify;
+    bool glitch, locked, depleted, amplify, coreUsed, lowTime;
     RootkitEcho echo;
     RootkitOverlay overlay;
     SpriteRenderer backdrop;
@@ -93,6 +93,11 @@ public sealed partial class BossRootkitZero : Virus
             coreWait = Mathf.Max(0, coreWait - dt);
             seconds -= dt;
             if (seconds <= 0) { Defeat(); return; }
+            if (!lowTime && seconds <= coreCost)
+            {
+                lowTime = true;
+                BattleTalk.Say("Core_Weak", "코어", "이제 코어를 사용할 수 없어요. 내 힘도 얼마 남지 않았어. 조금만 서둘러 주세요..!");
+            }
         }
         noise = Mathf.Max(0, noise - dt);
         if (Noisy && (noiseWait -= dt) <= 0)
@@ -135,6 +140,11 @@ public sealed partial class BossRootkitZero : Virus
         {
             float bonus = (pair ? comboSeconds : 0) + (patch && glitch ? cleanseSeconds : 0);
             if (bonus > 0) { seconds += bonus; Say($"코어 유지 시간 +{bonus:0}초"); }
+            if (bonus > 0 && lowTime && seconds > coreCost)
+            {
+                lowTime = false;
+                BattleTalk.Say("Core_Default", "코어", "좋아, 힘이 어느 정도 돌아왔어요. 잘하고 있어요!");
+            }
         }
         if (patch) glitch = false;
     }
@@ -161,6 +171,8 @@ public sealed partial class BossRootkitZero : Virus
             coreWait = coreCooldown;
             Player.AddTurnStatDelta(StatType.Defense, coreDefense);
             skip = 1;
+            if (!coreUsed) BattleTalk.Say("Core_Serious", "코어", "제 코어를 사용했군요! 그만큼 상황이 긴박하다는 뜻이겠죠. 남은 시간을 잘 확인하고 사용해 주세요!");
+            coreUsed = true;
             Say($"코어 지원 / 방어 +{coreDefense} / 루트킷 1턴 정지");
         }
         else if (index == 0)
@@ -168,12 +180,14 @@ public sealed partial class BossRootkitZero : Virus
             tempoCD = 3;
             Player.AddTurnStatDelta(StatType.Defense, tempoDefense);
             reduction = tempoReduction;
+            BattleTalk.Say("Tempo_Default", "템포", "완벽한 타이밍이었습니다.");
             Say($"템포 / 방어 +{tempoDefense} / 이번 턴 보스 공격력 -{tempoReduction}");
         }
         else if (index == 1)
         {
             flashCD = 5;
             FlashActive = true;
+            BattleTalk.Say("Flash_Talk", "플래시", "더 팍팍 가 보자고!");
             Say("플래시 / 이번 턴 공격력 2배 / 본체가 받는 피해 1.5배");
         }
         else
@@ -262,7 +276,9 @@ public sealed partial class BossRootkitZero : Virus
         reflect = 0;
         if (harm > 0)
         {
-            Player.AddTurnStatDelta(StatType.Health, -harm);
+            // 카드 비용과 달리 감염과 폭탄 피해로는 쓰러질 수 있다.
+            Player.currentHP = Mathf.Max(0, Player.currentHP - harm);
+            Player.PlayHitMotion();
             Player.UpdateUI();
             if (Player.currentHP <= 0) { Defeat(); yield break; }
             Say($"감염 및 폭탄 피해 {harm}");
@@ -283,7 +299,13 @@ public sealed partial class BossRootkitZero : Virus
         TransitionTurn = true;
         depleted = false;
         skip = 0;
-        if (Battle == Round.Final) { EnterPhase(Phase + 1); yield return new WaitForSeconds(.7f); yield break; }
+        if (Battle == Round.Final)
+        {
+            EnterPhase(Phase + 1);
+            yield return new WaitForSeconds(.7f);
+            if (Phase == 3) yield return StoryFlow.Co("5_Render");
+            yield break;
+        }
         if (Battle == Round.First)
         {
             Battle = Round.Waves;
@@ -293,6 +315,7 @@ public sealed partial class BossRootkitZero : Virus
             if (backdrop && original) backdrop.sharedMaterial = original;
             GetComponent<SpriteRenderer>().enabled = false;
             enemyUIController.panel.SetActive(false);
+            yield return StoryFlow.Co("5_Ambush");
             Say("루트킷의 기습으로 코어가 쓰러졌습니다. CPU 방어선을 지키세요.", 4);
             yield return new WaitForSeconds(1.3f);
         }
@@ -305,12 +328,13 @@ public sealed partial class BossRootkitZero : Virus
         }
         else
         {
+            yield return StoryFlow.Co("5_Rescue");
             Battle = Round.Final;
             GameManager.Instance.enemyCount = 1;
             GetComponent<SpriteRenderer>().enabled = true;
             enemyUIController.panel.SetActive(true);
             EnterPhase(1);
-            Say("템포와 플래시가 합류했습니다. 마지막 방어선을 돌파하세요.", 4);
+            Say("관리자들이 합류했습니다. 템포와 플래시의 지원을 사용하세요.", 4);
             yield return new WaitForSeconds(1f);
         }
     }

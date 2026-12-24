@@ -301,6 +301,9 @@ public class BossNull : Virus
 
         // 보스 의도 아이콘을 즉시 업데이트하여 첫 발악 공격력(20) 표시
         RollNextActionAndUpdateIcon();
+
+        // 플래시가 방벽을 펼치는 장면. 방어도 5배의 이유를 알려 준다.
+        StoryFlow.Once("2_Desperate");
     }
 
     // ─── 페이즈별 행동 결정 로직 ──────────────────────────────

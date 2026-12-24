@@ -129,7 +129,7 @@ public sealed partial class BossRootkitZero
         plan.Clear();
     }
 
-    protected override BossStrike Strike => BossStrike.RootClaw;
+    protected override BossStrike Strike => BossStrike.RootSpell;
 
     IEnumerator Execute(Skill skill)
     {
@@ -138,8 +138,7 @@ public sealed partial class BossRootkitZero
         Say(skill.ToString());
         bool ranged = skill is Skill.침투명령 or Skill.동시다발침식 or Skill.코어침식;
         bool heavy = skill is Skill.압축해제 or Skill.압축해제심화 or Skill.연산과부하 or Skill.완전장악선언;
-        if (ranged || !IsAttack(skill))
-            yield return CoMotionWindup(ranged ? "Infect" : skill == Skill.역연산 ? "Guard" : "Puppet");
+        if (!IsAttack(skill)) yield return CoMotionWindup(skill == Skill.역연산 ? "Guard" : "Puppet");
         switch (skill)
         {
             case Skill.침투코드:
@@ -191,23 +190,8 @@ public sealed partial class BossRootkitZero
                 cooldowns[skill] = turn + 3;
                 break;
         }
-        if (ranged)
-        {
-            var source = transform.TransformPoint(-.85f, .13f, 0f);
-            var target = Player.transform.TransformPoint(.16f, 0f, 0f);
-            HitPlayer(damage, target, origin: source);
-            yield return CoMotionRecover();
-        }
-        else if (IsAttack(skill))
-        {
-            int originalAttack = virusData.AtkDmg;
-            virusData.AtkDmg = damage;
-            UpdateData();
-            if (heavy) yield return CoAttack(MotionStateName("Crush"), strike: BossStrike.RootCrush);
-            else yield return CoAttack();
-            virusData.AtkDmg = originalAttack;
-            UpdateData();
-        }
+        if (IsAttack(skill))
+            yield return CoCast(heavy ? Spell.Cube : ranged ? Spell.Thorns : Spell.Lance, damage);
         else
         {
             if (skill == Skill.역연산) StatusPulse.Guard(this);

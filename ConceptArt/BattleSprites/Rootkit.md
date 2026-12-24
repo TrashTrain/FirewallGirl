@@ -4,7 +4,7 @@
 
 ## 전투 흐름
 
-[1차전 화면](Preview/RootkitFirst.png) · [5스테이지 씬](../../Assets/Scenes/2.StageScene/StageBossScene/Stage5BossScene.unity) · [본체 프리팹](../../Assets/Scenes/4.Enemy/Enemy/Boss/BossRootkitZero.prefab) · [분신 프리팹](../../Assets/Scenes/4.Enemy/Enemy/Boss/RootkitEcho.prefab)
+[1차전 화면](Preview/RootkitFirst.png), [5스테이지 씬](../../Assets/Scenes/2.StageScene/StageBossScene/Stage5BossScene.unity), [본체 프리팹](../../Assets/Scenes/4.Enemy/Enemy/Boss/BossRootkitZero.prefab), [분신 프리팹](../../Assets/Scenes/4.Enemy/Enemy/Boss/RootkitEcho.prefab)
 
 5챕터 진입 직후 Stage5BossScene에서 CPU의 제어권을 두고 싸운다. 1차전에서는 시간을 늘릴지 코어에게 도움을 받을지 선택한다. 코어가 기습당하면 CPU가 붉게 변하고 네 차례 방어전을 치른다. 2차전에는 감염을 지워 체력을 아낄지, 수치 증가를 이용해 밀어붙일지 선택한다.
 
@@ -57,4 +57,4 @@ Unity 2022.3.62f3 복사본에서 전투 흐름과 챕터 진입을 따로 검�
 
 ## 패턴 모션
 
-대기는 유지했다. 본체와 분신은 [새 전신 9장](../../Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png)을 사용한다. 발톱 돌진, 내려찍기, 원거리 침식, 인형 조종, 방어, 피격을 구분했다. [Unity 녹화](Preview/RootkitPatterns.gif)와 [기술별 연결표](../../STAGE_COMBAT_HANDOFF.md)를 참고한다.
+대기는 유지했다. 본체와 분신은 [새 전신 9장](../../Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png)을 사용한다. 데이터 창 발사, 큐브 낙하, 가시 침식, 인형 조종, 방어, 피격을 구분했고 본체는 이동하지 않는다. 주문 효과는 [별도 시트 16장](../../Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Spells.png)에 있다. [Unity 녹화](Preview/RootkitPatterns.gif)와 [기술별 연결표](../../STAGE_COMBAT_HANDOFF.md)를 참고한다.

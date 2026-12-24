@@ -718,83 +718,13 @@
       "idle": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Idle.png",
       "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Idle.anim",
       "attack": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Claw.anim",
-      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
+      "attackClip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Cast.anim",
+      "attackMaster": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
       "motions": {
         "Attack": {
           "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Claw.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
-          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
-          "columns": 3,
-          "rows": 3,
-          "cell": [
-            256,
-            192
-          ],
-          "frameCount": 9,
-          "poseCount": 7
-        },
-        "Crush": {
-          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Crush.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
-          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
-          "columns": 3,
-          "rows": 3,
-          "cell": [
-            256,
-            192
-          ],
-          "frameCount": 9,
-          "poseCount": 7
-        },
-        "Infect": {
-          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Infect.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
-          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
-          "columns": 3,
-          "rows": 3,
-          "cell": [
-            256,
-            192
-          ],
-          "frameCount": 9,
-          "poseCount": 6
-        },
-        "Puppet": {
-          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Puppet.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
-          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
-          "columns": 3,
-          "rows": 3,
-          "cell": [
-            256,
-            192
-          ],
-          "frameCount": 9,
-          "poseCount": 6
-        },
-        "Guard": {
-          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Guard.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
-          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
-          "columns": 3,
-          "rows": 3,
-          "cell": [
-            256,
-            192
-          ],
-          "frameCount": 9,
-          "poseCount": 5
-        },
-        "Hit": {
-          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
-          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Hit.anim",
-          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Cast.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
           "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
           "columns": 3,
           "rows": 3,
@@ -804,8 +734,80 @@
           ],
           "frameCount": 9,
           "poseCount": 4
+        },
+        "Crush": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Crush.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
+          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
+          "columns": 3,
+          "rows": 3,
+          "cell": [
+            256,
+            192
+          ],
+          "frameCount": 9,
+          "poseCount": 4
+        },
+        "Infect": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Infect.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
+          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
+          "columns": 3,
+          "rows": 3,
+          "cell": [
+            256,
+            192
+          ],
+          "frameCount": 9,
+          "poseCount": 4
+        },
+        "Puppet": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Puppet.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
+          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
+          "columns": 3,
+          "rows": 3,
+          "cell": [
+            256,
+            192
+          ],
+          "frameCount": 9,
+          "poseCount": 4
+        },
+        "Guard": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Guard.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
+          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
+          "columns": 3,
+          "rows": 3,
+          "cell": [
+            256,
+            192
+          ],
+          "frameCount": 9,
+          "poseCount": 3
+        },
+        "Hit": {
+          "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Skills.png",
+          "clip": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Hit.anim",
+          "master": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Cast.png",
+          "preview": "ConceptArt/BattleSprites/Preview/RootkitPatterns.gif",
+          "columns": 3,
+          "rows": 3,
+          "cell": [
+            256,
+            192
+          ],
+          "frameCount": 9,
+          "poseCount": 2
         }
-      }
+      },
+      "spells": "Assets/Scenes/4.Enemy/Animation/Boss/RootkitZero_Spells.png",
+      "spellMaster": "ConceptArt/BattleSprites/Masters/Attack/RootkitZero_Spells.png"
     }
   ],
   "attack": {

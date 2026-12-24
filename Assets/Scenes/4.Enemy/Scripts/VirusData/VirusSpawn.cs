@@ -208,6 +208,13 @@ public class VirusSpawn : MonoBehaviour
 
         if (suppressReward) yield break;
 
+        // 보스를 먼저 잡고 소환체가 마지막에 쓰러진 경우에도 일반 보상 대신 보스 클리어로 처리한다.
+        if (!IsNormalStage && TutorialManager.instance == null)
+        {
+            ChapterManager.instance.HandleBossClear();
+            yield break;
+        }
+
         yield return new WaitForSeconds(1f);
         UIManager.Ins.choicePanel.ShowPanel();
     }

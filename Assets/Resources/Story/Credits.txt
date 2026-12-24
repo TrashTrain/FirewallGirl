@@ -1,0 +1,45 @@
+<size=84>방화벽 소녀</size>
+FIREWALL GIRL
+
+
+
+
+<size=30><color=#8FE0FF>등장인물</color></size>
+
+아이
+주인공
+
+아카이브   HDD 관리자
+플래시   SSD 관리자
+템포   RAM 관리자
+렌더   GPU 관리자
+코어   CPU 관리자
+
+
+<size=30><color=#FF8A9B>바이러스</color></size>
+
+집행자.ZIP
+망각.NULL
+오버클럭.BIOS
+언렌더드.RAW
+루트킷.ZERO
+
+
+
+
+<size=30><color=#8FE0FF>제작</color></size>
+
+FirewallGirl 팀
+
+
+
+
+
+
+모든 노력은 가치 있고
+보답받을 순간이 존재해요.
+
+
+
+
+<size=60>플레이해 주셔서 감사합니다</size>

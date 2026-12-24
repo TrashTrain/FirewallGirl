@@ -452,6 +452,7 @@ public class BossOverclock : Virus
         UpdateData();
         PlayerManager.instance.UpdateUI();
         enemyUIController?.state.OverrideDescriptions(Phase2Descriptions());
+        BattleTalk.Say("Tempo_Hurt", "템포", "이걸...! 받으시ㅈ...");
         Debug.Log("[BossOverclock] 2페이즈 진입");
     }
 
@@ -474,6 +475,7 @@ public class BossOverclock : Virus
         UpdateData();
         PlayerManager.instance.UpdateUI();
         enemyUIController?.state.OverrideDescriptions(Phase3Descriptions());
+        BattleTalk.Say("Tempo_Hurt", "템포", "여러분께... 맡기겠습니다...");
         Debug.Log("[BossOverclock] 3페이즈 진입");
     }
 

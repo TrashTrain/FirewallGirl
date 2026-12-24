@@ -32,7 +32,9 @@ public class MainScreenBG : MonoBehaviour
         ChapterManager.instance.ResetToChapter1();
         PlayerStateSaveManager.instance.Delete();
         StageSaveManager.ResetStage();
-        SceneLoader.LoadDeckBuildingScene();
+        // 처음 시작하는 플레이어는 프롤로그와 튜토리얼을 거친다.
+        if (StoryFlow.PrologueDone) SceneLoader.LoadDeckBuildingScene();
+        else UnityEngine.SceneManagement.SceneManager.LoadScene("PrologueScene");
     }
 
     public void ResumeButton()

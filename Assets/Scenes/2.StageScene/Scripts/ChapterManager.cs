@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -75,11 +76,34 @@ public class ChapterManager
         ResetChapterEffects();
         CurrentChapterId = 1;
         IsChapterTransition = false;
+        StoryFlow.ResetProgress();
         Debug.Log("[ChapterManager] 새 게임: 챕터 1로 초기화");
     }
 
-    /// <summary>보스 클리어 후 최종 챕터이면 게임 클리어, 아니면 다음 챕터 덱 편집으로 이동한다.</summary>
+    // 연속 사격의 남은 탄이 클리어를 다시 부르는 것을 막는다.
+    // 전투 씬마다 새로 생기는 GameManager를 기억하므로 재시도하면 저절로 풀린다.
+    private GameManager _clearedBattle;
+
+    /// <summary>보스 처치 후 결말 장면을 보여 주고, 장면이 끝난 뒤에만 진행을 확정한다.</summary>
     public void HandleBossClear()
+    {
+        if (_clearedBattle && _clearedBattle == GameManager.Instance) return;
+        _clearedBattle = GameManager.Instance;
+        if (GameManager.Instance) GameManager.Instance.StartCoroutine(CoBossClear());
+        else FinishBossClear();
+    }
+
+    private IEnumerator CoBossClear()
+    {
+        yield return new WaitForSeconds(0.8f); // 마지막 타격을 보여 준다.
+        if (PlayerManager.instance && PlayerManager.instance.currentHP <= 0) yield break;
+        ChapterData current = GetCurrentChapter();
+        if (current != null && current.isFinalChapter) StoryPlayer.Play("5_Ending", FinishBossClear);
+        else StoryFlow.Once($"{CurrentChapterId}_Clear", FinishBossClear);
+    }
+
+    /// <summary>최종 챕터이면 게임 클리어, 아니면 다음 챕터 덱 편집으로 이동한다.</summary>
+    private void FinishBossClear()
     {
         ChapterData current = GetCurrentChapter();
         if (current != null && current.isFinalChapter)

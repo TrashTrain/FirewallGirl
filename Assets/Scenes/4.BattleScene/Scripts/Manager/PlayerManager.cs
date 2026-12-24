@@ -271,9 +271,14 @@ public class PlayerManager : MonoBehaviour
     {
         if (card == null || card.cardData == null || effect == null) return;
         if (card.currentCoolTime > 0) return;
-        if (currentCost < card.cost) return;
+        if (card.IsSealed || !GameManager.PlayerTurn || _running ||
+            (VirusSpawn.instance && VirusSpawn.instance.VictoryPending)) return;
+        var root = BossRootkitZero.Active;
+        if (root && !root.CanSelect(card)) return;
+        int price = root && root.FreeCost ? 0 : card.cost;
+        if (currentCost < price) return;
 
-        currentCost -= card.cost;
+        currentCost -= price;
         effect.ApplyEffect(this);
 
         card.currentCoolTime = card.cardData.coolTime;

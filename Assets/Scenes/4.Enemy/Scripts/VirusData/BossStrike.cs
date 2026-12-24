@@ -25,8 +25,9 @@ public readonly struct BossStrike
     private static readonly Color Violet = new Color32(177, 82, 255, 255);
 
     //                     손끝 X, Y, 준비, 돌진, 도약 높이, 멈춤, 여운, 타격색
-    public static readonly BossStrike RootClaw = new(91, 10, .24f, .105f, 5, .08f, .24f, new Color32(255, 32, 89, 255));
-    public static readonly BossStrike RootCrush = new(66, -19, .38f, .14f, 23, .115f, .31f, new Color32(255, 178, 36, 255), 1);
+    // 루트킷은 이동하지 않으므로 명중 색만 쓴다.
+    public static readonly BossStrike RootSpell = new(0, 0, 0, 0, 0, 0, 0, new Color32(255, 32, 89, 255));
+    public static readonly BossStrike RootCube = new(0, 0, 0, 0, 0, 0, 0, new Color32(255, 178, 36, 255));
     public static readonly BossStrike Zip = new(86, -10, .27f, .10f, 8, .07f, .23f, new Color32(255, 184, 35, 255));
     public static readonly BossStrike Null = new(107, -9, .33f, .11f, -6, .08f, .26f, new Color32(255, 33, 104, 255));
     public static readonly BossStrike Overclock = new(72, 10, .32f, .12f, 7, .09f, .26f, new Color32(255, 83, 18, 255));

@@ -50,7 +50,7 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 | 코뿔소형 `UnrenderedRhino` | Attack | Hit | Overheat, Cooling, Layer |
 | 호랑이형 `UnrenderedTiger` | Attack | Hit | Bluescreen, Restore, Fake, Fall |
 | 고릴라형 `UnrenderedGorilla` | Attack | Hit | Recover, Stun, Fall |
-| 루트킷과 분신 `RootkitZero` | Claw, Crush, Infect | Hit | Puppet, Guard |
+| 루트킷과 분신 `RootkitZero` | Cast, Crush, Infect (제자리 시전) | Hit | Puppet, Guard |
 | 아이 `Ai` | Attack | Hit | |
 
 어떤 행동에서 어떤 모션이 나오는지는 [보스 행동 목록](BossActions.md)에 있다. 아이의 모션은 [Ai.md](Ai.md)에서 설명한다.
@@ -58,7 +58,7 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 ### 재생 방식
 
 - [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 `CoMotionWindup`이 제자리 행동의 전반부를 재생하고, 효과를 적용한 뒤 `CoMotionRecover`가 나머지를 재생한다.
-- Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 루트킷은 BossAttack에 Claw 클립을 연결하며 Crush, Infect, Puppet, Guard, Hit는 해당 이름의 상태를 사용한다.
+- Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 루트킷은 BossAttack에 Cast 클립을 연결하며 Crush, Infect, Puppet, Guard, Hit는 해당 이름의 상태를 사용한다.
 - 직접 공격은 제자리 준비 0.22~0.37초 후 0.08~0.13초 동안 돌진한다. 타격 후 아이 앞에서 동작을 마무리하고 원래 자리로 즉시 돌아간다.
 - 직접 공격으로 체력이 줄면 화면 흔들림과 붉은 가장자리가 함께 나온다. 가짜 공격에는 나오지 않는다.
 - 타격 거리와 궤적은 [BossStrike.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)에서 형태별로 조절한다.

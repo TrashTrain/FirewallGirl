@@ -821,6 +821,8 @@ public class BossUnrendered : Virus
         }
         enemyUIController?.state.OverrideDescriptions(Phase4Descriptions());
 
+        BattleTalk.Say("Render_Default", "렌더", "바, 바이러스가 제 권한을 포, 포기한 것 같아요..!");
+        BattleTalk.Say("Render_Smile", "렌더", "드, 드디어 권한이 돌아왔어요..! 조, 조금만 더 힘내세요..!");
         Debug.Log("[BossUnrendered] 4페이즈 진입 → 공격력 +20, 모든 기존 현상 해제");
     }
 
@@ -1499,7 +1501,7 @@ public class BossUnrendered : Virus
         {
             Debug.Log("[BossUnrendered] 체력 0 → 플레이어 승리!");
             CleanupEffects();
-            GameManager.Instance.GameClear();
+            InvokeOnDeathBoss();
         }
     }
 
@@ -1551,7 +1553,7 @@ public class BossUnrendered : Virus
         VirusSpawn.instance.SetDiscountVirusCount();
 
         if (VirusSpawn.instance.virusCnt <= 0)
-            GameManager.Instance.GameClear();
+            InvokeOnDeathBoss();
 
         if (enemyUIController != null) enemyUIController.panel.SetActive(false);
         Destroy(gameObject);

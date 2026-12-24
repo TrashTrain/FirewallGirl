@@ -24,7 +24,7 @@
 | 코뿔소형 | 렌더 펀치 → Attack / 과열 → Overheat / 냉각 → Cooling / 레이어 분리, 그래픽 혼란 → Layer |
 | 호랑이형 | 렌더 펀치, 일격 → Attack / 블루스크린 → Bluescreen / 복원 → Restore / 시스템 페이크 → Fake / 가짜 사망 → Fall |
 | 고릴라형 | 박살 → Attack 2회 / 리소스 회수 → Recover / 행동 불능 → Stun / 가짜 사망 → Fall |
-| 루트킷 | [루트킷 전용 전투](Rootkit.md). 연산 공격 → BossAttack(Claw) / 강공 → Crush / 원거리 → Infect / 조종 → Puppet / 역연산 → Guard / 피격 → Hit |
+| 루트킷 | [루트킷 전용 전투](Rootkit.md). 연산 공격 → BossAttack(Cast) / 강공 → Crush / 침식 → Infect / 조종 → Puppet / 역연산 → Guard / 피격 → Hit |
 
 표의 Attack은 오버클럭 본체와 분신은 [Flare](OverclockFlare.md), 집행자와 망각, 언렌더드는 형태별 [Rush](BossRush.md) 클립으로 재생한다. 가짜 공격은 피해 없이 끝난다. 1~5스테이지 보스는 아이의 사격으로 체력이 줄면 Hit를 재생하고, 피해를 모두 막으면 방어 표시만 띄운다.
 

@@ -673,7 +673,14 @@ public class TutorialManager : MonoBehaviour
         // ═══════════════════════════════════════
         // 완료 → 덱 빌딩 씬으로 이동
         // ═══════════════════════════════════════
+        Complete();
+    }
+
+    /// <summary>튜토리얼을 마치거나 건너뛸 때 덱 구성으로 넘어간다.</summary>
+    private void Complete()
+    {
         _currentPhase = TutorialPhase.Complete;
+        StoryFlow.PrologueDone = true;
         if (PlayerManager.instance != null)
         {
             PlayerManager.instance.isTutorialMode = false;

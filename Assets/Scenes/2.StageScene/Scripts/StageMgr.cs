@@ -64,7 +64,7 @@ public class StageMgr : MonoBehaviour
 
         if (ChapterManager.instance.GetCurrentChapter()?.normalStageCount == 0)
         {
-            OnInBossStageButton();
+            StoryFlow.Once($"{ChapterManager.instance.CurrentChapterId}_Enter", OnInBossStageButton);
             return;
         }
         BuildStageButtons();
@@ -76,6 +76,7 @@ public class StageMgr : MonoBehaviour
         OnViewStageIndex();
         SetStageScene();
         OnViewStageCnt();
+        StoryFlow.OnMap(ChapterManager.instance.CurrentChapterId, clearStageCnt);
     }
 
     private SpriteRenderer mapActor;
@@ -217,6 +218,7 @@ public class StageMgr : MonoBehaviour
     {
         ChapterData chapter = ChapterManager.instance.GetCurrentChapter();
         string bossScene = chapter != null ? chapter.bossSceneName : "Stage1BossScene";
-        if (StageSaveManager.CanEnterBossStage()) Load(bossScene);
+        if (loading || !StageSaveManager.CanEnterBossStage()) return;
+        StoryFlow.Once($"{ChapterManager.instance.CurrentChapterId}_Boss", () => Load(bossScene));
     }
 }

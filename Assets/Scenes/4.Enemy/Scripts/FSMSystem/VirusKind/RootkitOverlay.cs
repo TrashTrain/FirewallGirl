@@ -109,7 +109,7 @@ public sealed partial class BossRootkitZero
                 noise ? "///  신호 교란    명령어 후킹 확률 상승  ///" : status + "     다음 행동   " + r.Intent();
             feedback.text = notice ?? (r.locked ? "렌더의 반동으로 카드를 쓸 수 없습니다. 턴을 종료하세요." :
                 first ? "같은 속성 조합, 글리치 정화, 분신 제거로 시간 연장" :
-                waves ? "방어선을 지키면 템포와 플래시가 합류합니다." : "패치로 감염 정화   /   남은 감염 카드마다 턴 종료 피해");
+                waves ? "방어선을 지키세요." : "패치로 감염 정화   /   남은 감염 카드마다 턴 종료 피해");
             for (int i = 0; i < 3; i++)
             {
                 bool show = !waves && (!first || i == 0);

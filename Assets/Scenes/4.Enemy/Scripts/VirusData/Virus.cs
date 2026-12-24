@@ -493,21 +493,15 @@ public class Virus : MonoBehaviour
     }
 
     // 방어력을 무시하고 체력만 직접 감소시키는 고정 피해 (바이러스 박멸 등)
+    // 피해 처리는 각 적의 ApplyDamage에 맡겨 무적, 페이즈 전환, 보스 처치 규칙을 그대로 지킨다.
     public virtual void ApplyTrueDamage(int damage)
     {
-        if (virusData.CurHpCnt > 0)
-        {
-            virusData.CurHpCnt = Mathf.Max(0, virusData.CurHpCnt - damage);
-        }
-
+        int armor = virusData.DefCnt;
+        virusData.DefCnt = 0;
+        ApplyDamage(damage);
+        if (virusData.CurHpCnt <= 0) return;
+        virusData.DefCnt += armor;
         UpdateData();
-
-        Debug.Log($"[Enemy] 방어 무시 피해: {damage}, 현재 체력: {virusData.CurHpCnt}");
-
-        if (virusData.CurHpCnt <= 0)
-        {
-            OnDeath();
-        }
     }
     // ���� ó���� ����ϴ� �Լ� �߰�
     protected virtual void OnDeath()
