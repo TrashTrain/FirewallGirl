@@ -54,9 +54,12 @@ public class Ransomware : Virus
 
         var affectedPlayer = PlayerManager.instance;
         System.Action handler = null;
+        System.Action cleanseHandler = null;
+
         handler = () =>
         {
             EnemyTurnManager.OnPlayerTurnEnded -= handler;
+            if (affectedPlayer) affectedPlayer.OnStatusEffectsCleared -= cleanseHandler;
             if (!affectedPlayer || affectedPlayer != PlayerManager.instance) return;
             int costSpent = affectedPlayer.TurnCostSpent;
 
@@ -79,7 +82,18 @@ public class Ransomware : Virus
             PlayerManager.instance.UpdateUI();
         };
 
+        // 강제 재부팅 등으로 상태 효과가 일괄 정리되면, 이 디버프의 피해 판정도 함께 취소한다.
+        cleanseHandler = () =>
+        {
+            isDebuffActive = false;
+            PlayerManager.instance.UnregisterEffect(effect);
+            PlayerManager.instance.UpdateUI();
+            EnemyTurnManager.OnPlayerTurnEnded -= handler;
+            affectedPlayer.OnStatusEffectsCleared -= cleanseHandler;
+        };
+
         EnemyTurnManager.OnPlayerTurnEnded += handler;
+        affectedPlayer.OnStatusEffectsCleared += cleanseHandler;
 
         yield return new WaitForSeconds(0.5f);
     }
