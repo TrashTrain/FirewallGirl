@@ -15,8 +15,10 @@ public sealed partial class BossRootkitZero : RootkitCaster
     public RootkitHand Cards { get; } = new();
     public bool FlashActive { get; private set; }
     public bool FreeCost { get; private set; }
-    public bool InputOpen => !Finished && GameManager.PlayerTurn && Player && !Player.ResolvingTurn
-                             && Player.currentHP > 0 && Time.timeScale > 0 && !depleted;
+    public bool InputOpen => CanEndTurn && !depleted;
+    // 특수 카드로 플레이어 턴 중에 체력이 바닥나도 턴은 끝낼 수 있어야 다음 구간으로 넘어간다.
+    public bool CanEndTurn => !Finished && GameManager.PlayerTurn && Player && !Player.ResolvingTurn
+                              && Player.currentHP > 0 && Time.timeScale > 0;
     public bool CanSelect(PlayerCard card) => InputOpen && !locked && card && !Cards.Sealed(card);
     static PlayerManager Player => PlayerManager.instance;
     static VirusSpawn Spawn => VirusSpawn.instance;

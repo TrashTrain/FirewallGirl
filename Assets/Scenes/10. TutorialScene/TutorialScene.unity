@@ -7341,9 +7341,9 @@ MonoBehaviour:
   _highlight: {fileID: 73978126}
   augmentOptionsPanel: {fileID: 1311544954}
   tutorialHandCards:
-  - {fileID: 11400000, guid: 39bc58ed24586784da74f61f8a4c2823, type: 2}
-  - {fileID: 11400000, guid: f7e2d055b334d384da13f5775c60bb89, type: 2}
-  - {fileID: 11400000, guid: 317847a647c628e4ca24c2a684e9bb3e, type: 2}
+  - {fileID: 11400000, guid: 8408c963e1ebf3742ba0ca522e85c5a4, type: 2}
+  - {fileID: 11400000, guid: 33541d08e259aed46a142f3b256672d3, type: 2}
+  - {fileID: 11400000, guid: 81037811b8d73c74b9be2c93964289b9, type: 2}
   hpBarTarget: {fileID: 184607964}
   attackPowerUITarget: {fileID: 630457178}
   defensePowerUITarget: {fileID: 282777175}

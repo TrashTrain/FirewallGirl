@@ -22,5 +22,6 @@ public class SequenceUIRegistrar : MonoBehaviour
         // onClick 리스너를 코드로 재등록 (Inspector 할당은 씬 전환 후 끊김)
         executeCombinationBtn.onClick.RemoveAllListeners();
         executeCombinationBtn.onClick.AddListener(PlayerManager.instance.ExecuteCombination);
+        PlayerManager.instance.UpdateSequenceSummaryUI(); // 첫 턴에 기본 문구(New Text)가 보이지 않게 한다.
     }
 }

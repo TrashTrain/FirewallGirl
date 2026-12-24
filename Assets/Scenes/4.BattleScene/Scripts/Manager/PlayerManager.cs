@@ -1015,7 +1015,7 @@ public class PlayerManager : MonoBehaviour
     public void StartPlayerTurn()
     {
         if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) return;
-        if (BossRootkitZero.Active && !BossRootkitZero.Active.InputOpen) return;
+        if (BossRootkitZero.Active && !BossRootkitZero.Active.CanEndTurn) return;
         if (_running) return;
         if (!GameManager.PlayerTurn) return;
 

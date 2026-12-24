@@ -7855,6 +7855,7 @@ GameObject:
   - component: {fileID: 2147289637}
   - component: {fileID: 2147289639}
   - component: {fileID: 2147289638}
+  - component: {fileID: 2147289640}
   m_Layer: 5
   m_Name: SequenceContainer
   m_TagString: Untagged
@@ -7862,6 +7863,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2147289640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2147289636}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0f8a16af31a52745abd1c97ac594751, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  sequenceSummaryText: {fileID: 2106197726}
+  executeCombinationBtn: {fileID: 143173789}
 --- !u!224 &2147289637
 RectTransform:
   m_ObjectHideFlags: 0
