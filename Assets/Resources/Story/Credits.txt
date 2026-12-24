@@ -7,7 +7,7 @@ FIREWALL GIRL
 <size=30><color=#8FE0FF>등장인물</color></size>
 
 아이
-주인공
+사용자
 
 아카이브   HDD 관리자
 플래시   SSD 관리자
@@ -29,7 +29,9 @@ FIREWALL GIRL
 
 <size=30><color=#8FE0FF>제작</color></size>
 
-FirewallGirl 팀
+개발   이재인, 선재영, 박선우
+기획   이재인
+아트   최성희, AI 제작
 
 
 

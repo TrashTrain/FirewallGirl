@@ -37,15 +37,18 @@ public sealed class BattleTalk : MonoBehaviour
         talk.group = canvas.gameObject.AddComponent<CanvasGroup>();
         talk.group.alpha = 0;
         talk.group.blocksRaycasts = talk.group.interactable = false;
-        var bar = StoryPlayer.Panel(canvas.transform, "Bar", new Color32(12, 22, 44, 236));
-        StoryPlayer.Place(bar.rectTransform, new Vector2(.5f, 1), new Vector2(70, -218), new Vector2(680, 118));
+        // 튜토리얼 대화창과 같은 모양. 초상은 상자 왼쪽 바깥에 선다.
+        var bar = StoryPlayer.Panel(canvas.transform, "Bar", Color.white);
+        if (StoryPlayer.Style) bar.sprite = StoryPlayer.Style.dialogBox;
+        StoryPlayer.Place(bar.rectTransform, new Vector2(.5f, 1), new Vector2(90, -224), new Vector2(640, 140));
         talk.face = StoryPlayer.Panel(bar.transform, "Face", Color.white);
-        StoryPlayer.Place(talk.face.rectTransform, new Vector2(0, 0), new Vector2(72, 68), new Vector2(136, 136));
+        StoryPlayer.Place(talk.face.rectTransform, new Vector2(0, .5f), new Vector2(-72, 0), new Vector2(150, 150));
         talk.face.preserveAspect = true;
-        talk.title = StoryPlayer.Label(bar.transform, 25, TextAlignmentOptions.Left, new Color32(141, 224, 255, 255));
-        StoryPlayer.Place(talk.title.rectTransform, new Vector2(0, 1), new Vector2(405, -25), new Vector2(510, 34));
-        talk.body = StoryPlayer.Label(bar.transform, 25, TextAlignmentOptions.TopLeft, Color.white);
-        StoryPlayer.Place(talk.body.rectTransform, new Vector2(0, 1), new Vector2(405, -78), new Vector2(510, 70));
+        talk.title = StoryPlayer.Label(bar.transform, 22, TextAlignmentOptions.Left, new Color32(236, 240, 255, 255));
+        StoryPlayer.Place(talk.title.rectTransform, new Vector2(.5f, 1), new Vector2(0, -30), new Vector2(580, 28));
+        talk.body = StoryPlayer.Label(bar.transform, 29, TextAlignmentOptions.TopLeft, Color.white);
+        StoryPlayer.Place(talk.body.rectTransform, new Vector2(.5f, 1), new Vector2(0, -85), new Vector2(580, 78));
+        if (StoryPlayer.Style && StoryPlayer.Style.talkFont) talk.title.font = talk.body.font = StoryPlayer.Style.talkFont;
         foreach (var graphic in canvas.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
         return talk;
     }
