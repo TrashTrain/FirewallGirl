@@ -5,5 +5,6 @@ using UnityEngine;
 public sealed class StoryStyle : ScriptableObject
 {
     public TMP_FontAsset font, talkFont; // 장면은 프롤로그, 전투 중 대사는 튜토리얼 글꼴
-    public Sprite dialogBox, nameBox;
+    public Sprite dialogBox, nameBox, nextMark; // 상자 둘은 9분할 그림
+    public Color ink = new Color32(24, 32, 66, 255);
 }

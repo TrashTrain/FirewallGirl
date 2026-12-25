@@ -37,18 +37,17 @@ public sealed class BattleTalk : MonoBehaviour
         talk.group = canvas.gameObject.AddComponent<CanvasGroup>();
         talk.group.alpha = 0;
         talk.group.blocksRaycasts = talk.group.interactable = false;
-        // 튜토리얼 대화창과 같은 모양. 초상은 상자 왼쪽 바깥에 선다.
-        var bar = StoryPlayer.Panel(canvas.transform, "Bar", Color.white);
-        if (StoryPlayer.Style) bar.sprite = StoryPlayer.Style.dialogBox;
+        // 튜토리얼 대화창과 같은 모양. 이름은 창의 제목 줄에 쓴다. 초상은 상자 왼쪽 바깥에 선다.
+        var bar = StoryPlayer.Window(canvas.transform, "Bar", StoryPlayer.Style.dialogBox);
         StoryPlayer.Place(bar.rectTransform, new Vector2(.5f, 1), new Vector2(90, -224), new Vector2(640, 140));
         talk.face = StoryPlayer.Panel(bar.transform, "Face", Color.white);
         StoryPlayer.Place(talk.face.rectTransform, new Vector2(0, .5f), new Vector2(-72, 13), new Vector2(176, 176));
         talk.face.preserveAspect = true;
         talk.title = StoryPlayer.Label(bar.transform, 22, TextAlignmentOptions.Left, new Color32(236, 240, 255, 255));
-        StoryPlayer.Place(talk.title.rectTransform, new Vector2(.5f, 1), new Vector2(0, -30), new Vector2(580, 28));
-        talk.body = StoryPlayer.Label(bar.transform, 29, TextAlignmentOptions.TopLeft, Color.white);
-        StoryPlayer.Place(talk.body.rectTransform, new Vector2(.5f, 1), new Vector2(0, -85), new Vector2(580, 78));
-        if (StoryPlayer.Style && StoryPlayer.Style.talkFont) talk.title.font = talk.body.font = StoryPlayer.Style.talkFont;
+        StoryPlayer.Place(talk.title.rectTransform, new Vector2(.5f, 1), new Vector2(-40, -18), new Vector2(500, 28));
+        talk.body = StoryPlayer.Label(bar.transform, 29, TextAlignmentOptions.TopLeft, StoryPlayer.Style.ink);
+        StoryPlayer.Place(talk.body.rectTransform, new Vector2(.5f, 1), new Vector2(0, -83), new Vector2(580, 80));
+        if (StoryPlayer.Style.talkFont) talk.title.font = talk.body.font = StoryPlayer.Style.talkFont;
         foreach (var graphic in canvas.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
         return talk;
     }

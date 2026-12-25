@@ -18,6 +18,8 @@ public sealed class StoryPlayer : MonoBehaviour
     static StoryStyle style;
     internal static StoryStyle Style => style ? style : style = Resources.Load<StoryStyle>("Story/StoryStyle");
 
+    /// <summary>플레이어 자신. 대사에 이름 칸을 띄우지 않는다.</summary>
+    internal const string User = "사용자";
     const float LetterTime = .035f, FadeTime = .3f;
     static readonly Dictionary<string, string> Faces = new()
     {
@@ -31,7 +33,7 @@ public sealed class StoryPlayer : MonoBehaviour
     bool advance, skipping, waitingButton;
     Image back, backNext, left, right, flash;
     RectTransform stage, box;
-    GameObject namePlate;
+    GameObject namePlate, nextMark;
     TextMeshProUGUI speaker, words;
     Button special;
     TextMeshProUGUI specialTitle, specialBody;
@@ -80,6 +82,15 @@ public sealed class StoryPlayer : MonoBehaviour
         var image = new GameObject(label, typeof(RectTransform)).AddComponent<Image>();
         image.transform.SetParent(parent, false);
         image.color = color;
+        return image;
+    }
+
+    /// <summary>모서리를 유지한 채 늘어나는 창 그림.</summary>
+    internal static Image Window(Transform parent, string label, Sprite sprite)
+    {
+        var image = Panel(parent, label, Color.white);
+        image.sprite = sprite;
+        image.type = Image.Type.Sliced;
         return image;
     }
 
@@ -148,19 +159,21 @@ public sealed class StoryPlayer : MonoBehaviour
         // 프롤로그(Dialog.prefab)와 같은 자리, 크기, 글꼴을 쓴다. 이름표는 상자 뒤에 깔린다.
         box = new GameObject("Dialog", typeof(RectTransform)).GetComponent<RectTransform>();
         box.SetParent(transform, false);
-        Place(box, new Vector2(.5f, 0), new Vector2(0, 220), new Vector2(1600, 320));
-        var plate = Panel(box, "Name", Color.white);
-        plate.sprite = Style ? Style.nameBox : null;
-        Place(plate.rectTransform, new Vector2(.5f, .5f), new Vector2(-573.4f, 229.9f), new Vector2(450, 150));
+        Place(box, new Vector2(.5f, 0), new Vector2(0, 145), new Vector2(1240, 210));
+        var plate = Window(box, "Name", Style.nameBox);
+        Place(plate.rectTransform, new Vector2(.5f, .5f), new Vector2(-505, 124), new Vector2(190, 46));
         namePlate = plate.gameObject;
-        speaker = Label(plate.transform, 60, TextAlignmentOptions.Center, Color.white);
-        Place(speaker.rectTransform, new Vector2(.5f, .5f), new Vector2(0, -8), new Vector2(400, 120));
-        var frame = Panel(box, "Frame", Color.white);
-        frame.sprite = Style ? Style.dialogBox : null;
-        Fill(frame.rectTransform);
-        words = Label(box, 40.6f, TextAlignmentOptions.TopLeft, Color.white);
-        Place(words.rectTransform, new Vector2(.5f, .5f), new Vector2(0, -13), new Vector2(1505, 273));
+        speaker = Label(plate.transform, 28, TextAlignmentOptions.Center, Style.ink);
+        Place(speaker.rectTransform, new Vector2(.5f, .5f), new Vector2(5, 0), new Vector2(164, 38));
+        Fill(Window(box, "Frame", Style.dialogBox).rectTransform);
+        words = Label(box, 32, TextAlignmentOptions.TopLeft, Style.ink);
+        Place(words.rectTransform, new Vector2(.5f, .5f), new Vector2(0, -11), new Vector2(1152, 144));
+        var mark = Panel(box, "Next", Color.white);
+        mark.sprite = Style.nextMark;
+        Place(mark.rectTransform, new Vector2(1, 0), new Vector2(-50, 35), new Vector2(26, 16));
+        nextMark = mark.gameObject;
 
+        speaker.fontStyle = words.fontStyle = FontStyles.Bold; // 획이 가는 글꼴이라 밝은 창에서 흐려 보인다
         box.gameObject.SetActive(false);
 
         special = Panel(transform, "Special", new Color32(245, 249, 255, 250)).gameObject.AddComponent<Button>();
@@ -176,11 +189,11 @@ public sealed class StoryPlayer : MonoBehaviour
         flash.raycastTarget = false;
         Fill(flash.rectTransform);
 
-        var skip = Panel(transform, "Skip", Color.white).gameObject.AddComponent<Button>();
-        skip.image.sprite = Style ? Style.dialogBox : null;
-        Place((RectTransform)skip.transform, new Vector2(1, 1), new Vector2(-132, -52), new Vector2(208, 64));
-        var skipText = Label(skip.transform, 28, TextAlignmentOptions.Center, Color.white);
+        var skip = Window(transform, "Skip", Style.nameBox).gameObject.AddComponent<Button>();
+        Place((RectTransform)skip.transform, new Vector2(1, 1), new Vector2(-112, -46), new Vector2(168, 48));
+        var skipText = Label(skip.transform, 26, TextAlignmentOptions.Center, Style.ink);
         skipText.text = "건너뛰기";
+        skipText.fontStyle = FontStyles.Bold;
         Fill(skipText.rectTransform);
         skip.onClick.AddListener(() => skipping = true);
     }
@@ -269,7 +282,8 @@ public sealed class StoryPlayer : MonoBehaviour
             yield return Wait(.7f);
             yield break;
         }
-        namePlate.SetActive(name.Length > 0);
+        namePlate.SetActive(name.Length > 0 && name != User);
+        nextMark.SetActive(false);
         speaker.text = name;
         words.text = text;
         words.maxVisibleCharacters = 0;
@@ -282,6 +296,7 @@ public sealed class StoryPlayer : MonoBehaviour
             yield return null;
         }
         words.maxVisibleCharacters = int.MaxValue;
+        nextMark.SetActive(true);
         advance = false;
         yield return null;
         while (!advance && !skipping) yield return null;

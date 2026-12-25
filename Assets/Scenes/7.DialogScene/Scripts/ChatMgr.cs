@@ -120,7 +120,7 @@ public class ChatMgr : MonoBehaviour
 
         // --- 1. 이름 설정 ---
         string nName = row.ContainsKey("Name_Character") ? row["Name_Character"].ToString() : "";
-        if (string.IsNullOrEmpty(nName))
+        if (string.IsNullOrEmpty(nName) || nName == StoryPlayer.User)
         {
             NameGameObject.SetActive(false);
         }

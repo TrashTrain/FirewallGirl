@@ -6,7 +6,8 @@ M = 'ConceptArt/Monsters/Masters/'; E = 'Assets/Scenes/4.Enemy/Enemy/'; O = E + 
 SIZE = 160
 # 이름: (데이터 에셋, 그림이 차지할 최대 변, 예전 임시 그림의 최대 변 픽셀)
 # 예전 그림과 같은 월드 크기가 되도록 PPU를 정한다. 전투 씬이 그림 크기로 배율을 맞추므로 이 값을 바꾸면 공격 이동과 이펙트 크기도 달라진다.
-MOBS = {'MemoryLeak': ('MemoryLeak', 156, 531), 'SsdRootkit': ('SsdRootkit', 156, 524), 'Ransomware': ('Ramsomware', 156, 1024),
+MOBS = {'Troy': ('TestTroy1', 156, 805), 'Worm': ('TestWorm1', 156, 600), 'BombVirus': ('BombVirus', 156, 519), 'ErrorVirus': ('DebuffVirus', 156, 524),
+        'MemoryLeak': ('MemoryLeak', 156, 531), 'SsdRootkit': ('SsdRootkit', 156, 524), 'Ransomware': ('Ramsomware', 156, 1024),
         'RamLeak': ('RamLeak', 156, 1024), 'Fragment': ('Fragment', 92, 1024), 'FragmentEnhanced': (None, 156, 1024),
         'BufferOverflow': ('BufferOverflow', 156, 1024), 'CoolerFan': ('CoolerFan', 156, 1024),
         'VramBuffer': ('VramBuffer', 156, 1024), 'HeatThrottle': ('HeatThrottle', 156, 1024)}
