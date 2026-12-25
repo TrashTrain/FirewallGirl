@@ -463,7 +463,8 @@ public sealed class StageBoard : MonoBehaviour
     private static string Reward(int room)
     {
         var parts = new List<string>();
-        if (Map.rooms[room].kind != RoomKind.Repair) parts.Add($"증강 {Map.Picks(room)}개 선택");
+        if (Map.rooms[room].kind != RoomKind.Repair) parts.Add($"카드 1장, 증강 {Map.Picks(room)}개 선택");
+        if (Map.rooms[room].kind == RoomKind.Elite) parts.Add("높은 등급이 더 잘 나옴");
         if (Map.HealPercent(room) > 0) parts.Add($"최대 체력의 {Map.HealPercent(room)}% 회복");
         return string.Join("\n", parts);
     }

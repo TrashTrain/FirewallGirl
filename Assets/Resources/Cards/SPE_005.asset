@@ -27,3 +27,4 @@ MonoBehaviour:
     버프와 디버프를 모두 제거"
   description: "오염된 상태를 지우고 시스템을
     초기화한다."
+  rank: 2

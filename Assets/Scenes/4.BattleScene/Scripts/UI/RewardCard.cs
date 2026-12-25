@@ -29,6 +29,40 @@ public class RewardCard : MonoBehaviour
         Debug.Log($"{gameObject.name} UI ���� �Ϸ�");
     }
     
+    public void SetupCardReward(CardObject card)
+    {
+        string text = string.IsNullOrEmpty(card.summaryDescription) ? card.description : card.summaryDescription;
+        positiveSkillText.text = card.cardName;
+        positiveValueText.text = $"{TypeName(card.cardType)}  비용 {card.cost}\n" + text
+            .Replace("{0}", card.positiveStatValue.ToString("+#;-#;0"))
+            .Replace("{1}", card.negativeStatValue.ToString("+#;-#;0"));
+        positiveIcon.sprite = Resources.Load<Sprite>("CardIllustrations/" + card.cardType);
+        positiveIcon.preserveAspect = true;
+        ShowRank(card.rank);
+    }
+
+    private static string TypeName(CardType type) => type switch
+    {
+        CardType.Vaccine => "백신",
+        CardType.Patch => "패치",
+        CardType.Root => "루트",
+        _ => "특수",
+    };
+
+    private TextMeshProUGUI rankText;
+
+    private void ShowRank(AugmentRank rank)
+    {
+        if (!rankText)
+        {
+            rankText = Instantiate(positiveSkillText, positiveSkillText.transform.parent);
+            rankText.name = "RankText";
+            rankText.rectTransform.anchoredPosition = new Vector2(0, 243);
+            rankText.fontSize = 26;
+        }
+        rankText.text = RewardTable.Label(rank);
+    }
+
     public void SetupAugmentCard(AugmentBase augment)
     {
         // 1. 긍정(Positive) UI 요소들을 증강체용(이름, 설명, 아이콘)으로 재활용합니다.
@@ -40,6 +74,7 @@ public class RewardCard : MonoBehaviour
         if (negativeSkillText != null) negativeSkillText.gameObject.SetActive(false);
         if (negativeValueText != null) negativeValueText.gameObject.SetActive(false);
         if (negativeIcon != null) negativeIcon.gameObject.SetActive(false);
+        ShowRank(augment.rank);
 
         Debug.Log($"{gameObject.name} 증강체 UI 갱신 완료: {augment.augmentName}");
     }

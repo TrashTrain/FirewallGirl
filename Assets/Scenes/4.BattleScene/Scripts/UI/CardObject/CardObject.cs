@@ -24,6 +24,7 @@ public class CardObject : ScriptableObject
     public StatType negativeStatType;
     
     public CardType cardType = CardType.None; // 카드의 속성 (백신, 패치, 루트)
+    public AugmentRank rank; // 보상 등급. 커먼은 처음부터 가지고 있다.
 
     public int positiveStatValue;
     public int negativeStatValue;

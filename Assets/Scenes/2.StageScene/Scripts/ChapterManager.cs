@@ -99,7 +99,28 @@ public class ChapterManager
         if (PlayerManager.instance && PlayerManager.instance.currentHP <= 0) yield break;
         ChapterData current = GetCurrentChapter();
         if (current != null && current.isFinalChapter) StoryPlayer.Play("5_Ending", FinishBossClear);
-        else StoryFlow.Once($"{CurrentChapterId}_Clear", FinishBossClear);
+        else
+        {
+            yield return CoBossReward();
+            if (PlayerManager.instance && PlayerManager.instance.currentHP <= 0) yield break;
+            StoryFlow.Once($"{CurrentChapterId}_Clear", FinishBossClear);
+        }
+    }
+
+    private static IEnumerator CoBossReward()
+    {
+        CardChoicePanel choice = UIManager.Ins ? UIManager.Ins.choicePanel : null;
+        if (!choice || !VirusSpawn.instance || !choice.panel.TryGetComponent(out UpDownMgr reward)) yield break;
+
+        VirusSpawn.instance.EndBattle();
+        for (float wait = 0; wait < 5 && PlayerManager.instance.ResolvingTurn; wait += Time.deltaTime) yield return null;
+        if (PlayerManager.instance.currentHP <= 0) yield break;
+
+        bool done = false;
+        reward.SetBossReward(() => done = true);
+        choice.ShowPanel();
+        while (!done) yield return null;
+        choice.panel.SetActive(false);
     }
 
     /// <summary>최종 챕터이면 게임 클리어, 아니면 다음 챕터 덱 편집으로 이동한다.</summary>

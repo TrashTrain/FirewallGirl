@@ -67,20 +67,96 @@ public class UpDownMgr : MonoBehaviour
 
 
 
+    // 남은 보상 단계. true는 카드, false는 증강.
+    private readonly Queue<bool> steps = new();
+    private RewardSource source;
+    private Action bossDone;
+    private List<CardObject> cardRewards;
+    private float lockedUntil;
+
+    /// <summary>보스를 쓰러뜨린 뒤의 보상. 창을 열기 전에 부른다.</summary>
+    public void SetBossReward(Action done) => bossDone = done;
+
     void Start()
     {
-        // 1. 카드가 할당되었는지 확인
         if (Card == null || Card.Length == 0)
         {
             Debug.LogError("UpDownMgr: Card 배열이 비어있습니다! 인스펙터에서 버튼들을 넣어주세요.");
             return;
         }
 
-        CardSystem();
+        bool lesson = TutorialManager.instance != null;
+        int augments = 1;
+        if (bossDone != null)
+        {
+            source = RewardSource.Boss;
+            // 보스에게서 나올 수 있는 등급의 증강이 세 칸을 채울 만큼 있을 때만 증강도 고른다.
+            int high = 0;
+            foreach (AugmentBase augment in Resources.LoadAll<AugmentBase>("Augments"))
+                if (RewardTable.Allows(source, augment.rank)) high++;
+            augments = high >= Card.Length ? 1 : 0;
+        }
+        else if (!lesson)
+        {
+            int room = StageSaveManager.CurrentStageIdx;
+            source = StageSaveManager.Map.rooms[room].kind == RoomKind.Elite ? RewardSource.Elite : RewardSource.Normal;
+            augments = StageSaveManager.Map.Picks(room);
+        }
 
+        if (!lesson) steps.Enqueue(true);
+        for (int i = 0; i < augments; i++) steps.Enqueue(false);
+        NextStep();
     }
 
-    // 증감 구조체 
+    private void NextStep()
+    {
+        bool card = steps.Dequeue();
+        cardRewards = null;
+        if (card) ShowCards();
+        else CardSystem();
+
+        // 앞 단계를 누른 손이 다음 보상까지 고르지 않게 잠깐 막는다.
+        lockedUntil = Time.unscaledTime + .8f;
+        if (TutorialManager.instance == null)
+            Title().text = card ? "덱에 넣을 카드를 선택하세요." : "적용할 증강체를 선택하세요.";
+    }
+
+    private TextMeshProUGUI title;
+
+    // 보스 씬의 선택 창에는 제목 칸이 없어 카드의 글자를 본떠 만든다.
+    private TextMeshProUGUI Title()
+    {
+        if (title) return title;
+        Transform made = transform.Find("ExplainPanel/Text");
+        if (made) return title = made.GetComponent<TextMeshProUGUI>();
+        title = Instantiate(Card[0].GetComponent<RewardCard>().positiveSkillText, transform);
+        title.name = "Title";
+        title.color = Color.white;
+        title.fontSize = 42;
+        title.fontStyle = FontStyles.Normal;
+        title.rectTransform.sizeDelta = new Vector2(900, 60);
+        title.rectTransform.anchoredPosition = new Vector2(0, 390);
+        return title;
+    }
+
+    private void ShowCards()
+    {
+        cardRewards = RewardTable.Draw(CardDatabaseManager.instance.GetAllCards(), card => card.rank, source, Card.Length);
+        for (int i = 0; i < Card.Length; i++)
+        {
+            Card[i].gameObject.SetActive(i < cardRewards.Count);
+            if (i >= cardRewards.Count) continue;
+            Card[i].GetComponent<RewardCard>().SetupCardReward(cardRewards[i]);
+            Listen(i);
+        }
+    }
+
+    private void Listen(int index)
+    {
+        if (!Card[index].TryGetComponent(out UpDownCardClickHandler handler)) handler = Card[index].gameObject.AddComponent<UpDownCardClickHandler>();
+        handler.Init(index, OnCardClicked);
+    }
+
     public struct GenerateCard
     {
         public StatType stat; // 속성
@@ -175,140 +251,67 @@ public class UpDownMgr : MonoBehaviour
     
     public void CardSystem()
     {
-        Debug.Log("증강체 보상 시스템 시작");
         currentAugmentRewards.Clear();
-
-        // 1. Resources/Augments 폴더에 있는 모든 증강체(ScriptableObject)를 불러옵니다.
-        // 주의: 파일들이 반드시 Assets/Resources/Augments 경로 안에 있어야 합니다!
-        AugmentBase[] loadedAugments = Resources.LoadAll<AugmentBase>("Augments");
-        List<AugmentBase> augmentPool = new List<AugmentBase>(loadedAugments);
-
-        if (augmentPool.Count == 0)
-        {
-            Debug.LogError("Resources/Augments 경로에 증강체 데이터가 없습니다!");
-            return;
-        }
-        
-        // ✅ 2. 가중치 풀(Pool) 생성 로직
-        foreach (var aug in loadedAugments)
-        {
-            if (aug is PlayerStatRandomizeAugment)
-            {
-                // 랜덤 스탯 증강체는 확률을 대폭 높이기 위해 통에 4개를 넣습니다. 
-                // (선택지에 2개 이상 중복 등장 가능)
-                for (int j = 0; j < 5; j++) augmentPool.Add(aug);
-            }
-            else
-            {
-                // 다른 일반 증강체는 1개씩만 넣습니다.
-                augmentPool.Add(aug);
-            }
-        }
+        // 패치는 뽑을 때마다 내용이 달라지므로 한 화면에 여러 개 나올 수 있다.
+        var drawn = RewardTable.Draw(Resources.LoadAll<AugmentBase>("Augments"), augment => augment.rank, source, Card.Length,
+            augment => augment is PlayerStatRandomizeAugment);
 
         for (int i = 0; i < Card.Length; i++)
         {
-            if (Card[i] == null) continue;
+            Card[i].gameObject.SetActive(i < drawn.Count);
+            if (i >= drawn.Count) continue;
 
-            Card[i].gameObject.SetActive(true);
-
-            if (augmentPool.Count == 0) 
-            {
-                Debug.LogWarning("더 이상 뽑을 증강체가 없습니다!");
-                break;
-            }
-
-            // ✅ 3. 추첨 및 중복 방지 로직
-            int randomIndex = UnityEngine.Random.Range(0, augmentPool.Count);
-            AugmentBase originalAugment = augmentPool[randomIndex];
-            
-            if (originalAugment is PlayerStatRandomizeAugment)
-            {
-                // 뽑힌 랜덤 증강체 딱 1개만 제거 (통에 여러 개가 남았으므로 다음 칸에 또 나올 수 있음)
-                augmentPool.RemoveAt(randomIndex);
-            }
-            else
-            {
-                // 일반 증강체라면, 다른 칸에 또 나오는 것을 막기 위해 통에서 완전히 제거
-                augmentPool.RemoveAll(a => a == originalAugment);
-            }
-
-            // ✅ 4. 핵심: 클론 생성(Instantiate) 및 초기화(Initialize)
-            // 이렇게 해야 원본 ScriptableObject가 오염되지 않고, 
-            // 랜덤 증강체가 2개 떴을 때 각각 다른 스탯과 수치를 가지게 됩니다.
-            AugmentBase clonedAugment = Instantiate(originalAugment);
-            clonedAugment.Initialize(); 
-
-            // 클릭 시 데이터를 넘겨주기 위해 '클론'을 저장
-            currentAugmentRewards.Add(clonedAugment);
-
-            // 5. UI 갱신
-            RewardCard rewardCardScript = Card[i].GetComponent<RewardCard>();
-            if (rewardCardScript != null)
-            {
-                rewardCardScript.SetupAugmentCard(clonedAugment);
-            }
-
-            // 6. 클릭 이벤트 연결
-            int index = i;
-            UpDownCardClickHandler clickHandler = Card[i].GetComponent<UpDownCardClickHandler>();
-            if (clickHandler == null)
-            {
-                clickHandler = Card[index].gameObject.AddComponent<UpDownCardClickHandler>();
-            }
-
-            clickHandler.Init(index, OnCardClicked);
+            // 원본 대신 복사본에 값을 정해, 같은 증강이 두 칸에 나와도 따로 움직이게 한다.
+            AugmentBase augment = Instantiate(drawn[i]);
+            augment.Initialize();
+            currentAugmentRewards.Add(augment);
+            Card[i].GetComponent<RewardCard>().SetupAugmentCard(augment);
+            Listen(i);
         }
     }
 
-    //카드를 선택한 경우 스테이지 씬으로
-    // void OnCardClicked(int index)
-    // {
-    //     // 1. 선택한 카드의 데이터를 PlayerManager에 적용
-    //     var selected = currentCardsInfo[index];
-    //     PlayerManager.instance.ApplyCardStats(selected.pos, selected.neg);
-    //     StageSaveManager.ClearStage(StageSaveManager.CurrentStageIdx);
-    //
-    //     SceneManager.LoadScene("StageScene");
-    // }
-    
     private bool rewardClaimed;
-    private int picked;
 
     void OnCardClicked(int index)
     {
         if (TutorialManager.instance == null)
         {
-            if (rewardClaimed || !VirusSpawn.instance || !VirusSpawn.instance.VictoryPending ||
-                PlayerManager.instance.currentHP <= 0) return;
+            if (rewardClaimed || Time.unscaledTime < lockedUntil || !VirusSpawn.instance ||
+                !VirusSpawn.instance.VictoryPending || PlayerManager.instance.currentHP <= 0) return;
             rewardClaimed = true;
         }
-        AugmentBase selectedAugment = currentAugmentRewards[index];
-        Debug.Log($"선택한 증강체: {selectedAugment.augmentName}");
 
-        PlayerManager.instance.AcquireAugment(selectedAugment);
+        if (cardRewards != null) CardDatabaseManager.instance.AddCard(cardRewards[index]);
+        else
+        {
+            PlayerManager.instance.AcquireAugment(currentAugmentRewards[index]);
+            OnAugmentSelected?.Invoke();
+        }
 
-        OnAugmentSelected?.Invoke();
-
-        // 튜토리얼 씬에서는 TutorialManager가 씬 전환을 담당
+        // 튜토리얼 중에는 TutorialManager가 다음 단계를 맡는다.
         if (TutorialManager.instance != null) return;
 
-        // 정예나 위험한 칸을 깨면 증강을 더 고른다.
-        int room = StageSaveManager.CurrentStageIdx;
-        if (++picked < StageSaveManager.Map.Picks(room))
+        if (steps.Count > 0)
         {
-            CardSystem();
+            NextStep();
+            UIManager.Ins.choicePanel.ShowPanel();
             rewardClaimed = false;
             return;
         }
-        StageRewards.Heal(StageSaveManager.Map.HealPercent(room));
 
-        // 보스 클리어는 Virus.OnBossDeath 이벤트 → GameManager.HandleBossDeathEvent()로 처리
+        if (bossDone != null)
+        {
+            bossDone();
+            return;
+        }
+
+        int room = StageSaveManager.CurrentStageIdx;
+        StageRewards.Heal(StageSaveManager.Map.HealPercent(room));
         StageSaveManager.ClearStage(room);
         StageRewards.SaveProgress();
         SceneManager.LoadScene("StageScene");
     }
 
-    // 스프라이트 매칭 
     Sprite GetSprite(StatType stat, ValueType value)
     {
         return stat switch

@@ -229,7 +229,7 @@ public class StageMap
     public float HealthScale(int room) => rooms[room].kind == RoomKind.Elite ? 1.5f : 1;
 
     /// <summary>이겼을 때 고르는 증강의 수.</summary>
-    public int Picks(int room) => 1 + (rooms[room].kind == RoomKind.Elite ? 1 : 0) + (chapter <= 2 && rooms[room].level == 2 ? 1 : 0);
+    public int Picks(int room) => 1 + (chapter <= 2 && rooms[room].level == 2 ? 1 : 0);
 
     /// <summary>끝낸 뒤 회복하는 최대 체력의 비율(%).</summary>
     public int HealPercent(int room) => rooms[room].kind == RoomKind.Repair ? 30 : chapter <= 2 && rooms[room].level == 1 ? 10 : 0;

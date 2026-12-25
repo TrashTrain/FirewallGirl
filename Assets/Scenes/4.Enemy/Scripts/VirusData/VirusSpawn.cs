@@ -205,6 +205,9 @@ public class VirusSpawn : MonoBehaviour
     /// <summary>virusCnt를 0으로 리셋. 튜토리얼에서 적을 교체할 때 사용.</summary>
     public void ResetVirusCount() => virusCnt = 0;
 
+    /// <summary>보스를 쓰러뜨려 전투가 끝났음을 알린다. 보상을 고르는 동안 남은 적과 카드가 움직이지 않는다.</summary>
+    public void EndBattle() => VictoryPending = true;
+
     public IEnumerator GetReward()
     {
         if (IsNormalStage)

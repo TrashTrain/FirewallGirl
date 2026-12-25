@@ -113,18 +113,19 @@ public class PlayerStateSaveManager
 
         // 증강체가 변경한 덱은 전투 진입 때 만든 복사본보다 최신이다.
         var deck = CardDatabaseManager.instance ? CardDatabaseManager.instance.GetCurrentDeck() : pm.masterDeck;
-        foreach (var card in deck)
-        {
-            data.deck.Add(new CardSaveData
-            {
-                cardIndex = card.cardIndex,
-                positiveStatValue = card.positiveStatValue,
-                negativeStatValue = card.negativeStatValue,
-                cost = card.cost,
-                coolTime = card.coolTime
-            });
-        }
+        foreach (var card in deck) data.deck.Add(ToSave(card));
+        if (CardDatabaseManager.instance)
+            foreach (var card in CardDatabaseManager.instance.bench) data.bench.Add(ToSave(card));
 
         return data;
     }
+
+    private static CardSaveData ToSave(CardObject card) => new CardSaveData
+    {
+        cardIndex = card.cardIndex,
+        positiveStatValue = card.positiveStatValue,
+        negativeStatValue = card.negativeStatValue,
+        cost = card.cost,
+        coolTime = card.coolTime
+    };
 }

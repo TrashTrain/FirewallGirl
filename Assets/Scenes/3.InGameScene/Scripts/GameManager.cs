@@ -53,7 +53,7 @@ public class GameManager : MonoBehaviour
                     var go = new GameObject("CardDatabaseManager");
                     go.AddComponent<CardDatabaseManager>();
                 }
-                CardDatabaseManager.instance.RestoreDeckFromSave(pending.deck);
+                CardDatabaseManager.instance.RestoreDeckFromSave(pending.deck, pending.bench);
                 PlayerStateSaveManager.instance.ClearPendingRestore();
             }
 

@@ -5346,11 +5346,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1353824412}
   m_CullTransparentMesh: 1
---- !u!224 &1355728973 stripped
-RectTransform:
-  m_CorrespondingSourceObject: {fileID: 491479344313090326, guid: db2b80a1d11b0d04985c7bebaabb3900, type: 3}
-  m_PrefabInstance: {fileID: 8325040727610720487}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1404310722 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 9065347953965607284, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
@@ -6431,8 +6426,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffIcon: {fileID: 957151029}
   debuffIcon: {fileID: 430151087}
-  popupContainer: {fileID: 1355728973}
-  popupPrefab: {fileID: 5141959999217119891, guid: acc96f9b24ee51a41a1f8423d07e4ef2, type: 3}
   defaultBuffIconSprite: {fileID: 21300000, guid: 8073e423cfb531a429e653bc058adba8, type: 3}
   defaultDebuffIconSprite: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
   iconDefenseBan: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
@@ -7321,9 +7314,9 @@ RectTransform:
   - {fileID: 678049685}
   - {fileID: 1207680869}
   - {fileID: 1663036512}
+  - {fileID: 678177351}
   - {fileID: 658299192}
   - {fileID: 710939167}
-  - {fileID: 678177351}
   - {fileID: 1353824413}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
