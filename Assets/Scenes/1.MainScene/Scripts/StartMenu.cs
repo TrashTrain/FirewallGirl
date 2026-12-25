@@ -1,0 +1,86 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+
+/// <summary>첫 화면을 누르면 올라오는 작업 표시줄과 시작 메뉴.</summary>
+public sealed class StartMenu : MonoBehaviour
+{
+    [SerializeField] private RectTransform taskbar, menu;
+    [SerializeField] private CanvasGroup menuGroup;
+    [SerializeField] private TextMeshProUGUI continueNote, clock;
+    [SerializeField] private float slideTime = .25f;
+
+    private Vector2 menuHome;
+    private bool open;
+    private Coroutine sliding;
+
+    private void Awake() => menuHome = menu.anchoredPosition;
+
+    private void OnEnable()
+    {
+        open = false;
+        menuGroup.alpha = 0;
+        menuGroup.blocksRaycasts = false;
+        InvokeRepeating(nameof(ShowTime), 0, 1);
+        StartCoroutine(Enter());
+    }
+
+    private void OnDisable() => CancelInvoke();
+
+    private void ShowTime()
+    {
+        DateTime now = DateTime.Now;
+        clock.text = $"{(now.Hour < 12 ? "오전" : "오후")} {(now.Hour + 11) % 12 + 1}:{now.Minute:00}";
+    }
+
+    /// <summary>이어하기 줄에 저장된 위치를 적는다. 저장이 없으면 null.</summary>
+    public void ShowSave(PlayerSaveData save)
+    {
+        if (save == null) { continueNote.text = "저장된 게임이 없습니다"; return; }
+        int chapter = Mathf.Max(1, save.currentChapterId);
+        string device = chapter switch { 1 => "HDD", 2 => "SSD", 3 => "RAM", 4 => "GPU", _ => "CPU" };
+        continueNote.text = $"CHAPTER {chapter:00} / {device}";
+    }
+
+    private IEnumerator Enter()
+    {
+        Vector2 home = Vector2.zero, hidden = new(0, -taskbar.rect.height);
+        for (float t = 0; t < slideTime; t += Time.unscaledDeltaTime)
+        {
+            taskbar.anchoredPosition = Vector2.Lerp(hidden, home, Ease(t / slideTime));
+            yield return null;
+        }
+        taskbar.anchoredPosition = home;
+        ToggleMenu();
+    }
+
+    /// <summary>작업 표시줄의 시작 버튼.</summary>
+    public void ToggleMenu()
+    {
+        open = !open;
+        menuGroup.blocksRaycasts = open;
+        if (sliding != null) StopCoroutine(sliding);
+        sliding = StartCoroutine(Slide(open ? 1 : 0));
+    }
+
+    private IEnumerator Slide(float goal)
+    {
+        float from = menuGroup.alpha;
+        for (float t = 0; t < slideTime; t += Time.unscaledDeltaTime)
+        {
+            Show(Mathf.Lerp(from, goal, Ease(t / slideTime)));
+            yield return null;
+        }
+        Show(goal);
+        sliding = null;
+    }
+
+    private void Show(float amount)
+    {
+        menuGroup.alpha = amount;
+        menu.anchoredPosition = menuHome + Vector2.down * (60 * (1 - amount));
+    }
+
+    private static float Ease(float t) => 1 - (1 - t) * (1 - t);
+}

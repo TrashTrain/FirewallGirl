@@ -58,9 +58,16 @@ public class DeckManager : MonoBehaviour
             Debug.Log($"[DeckManager] DB에서 {cardsToLoad.Count}장의 카드를 성공적으로 불러왔습니다.");
         }
 
-        foreach (CardObject cardData in cardsToLoad)
+        // 챕터를 넘어올 때는 증강이 바꾼 카드를 원본 대신 보여 주어 효과를 이어 간다.
+        var owned = new Dictionary<int, CardObject>();
+        if (ChapterManager.instance.IsChapterTransition && CardDatabaseManager.instance != null)
+            foreach (CardObject card in CardDatabaseManager.instance.GetCurrentDeck())
+                if (card) owned[card.cardIndex] = card;
+
+        foreach (CardObject original in cardsToLoad)
         {
-            if (cardData == null) continue;
+            if (original == null) continue;
+            CardObject cardData = owned.TryGetValue(original.cardIndex, out CardObject mine) ? mine : original;
 
             GameObject cardObj = Instantiate(cardPrefab, collectionContainer);
             cardObj.transform.localScale = Vector3.one * collectionScale;

@@ -10,16 +10,14 @@ public class MainScreenBG : MonoBehaviour
 
     [SerializeField] private Button resumeBtn;
 
-    private static readonly Color ResumeBtnActive   = new Color(255f/255f, 255f/255f, 255f/255f, 200f/255f);
-    private static readonly Color ResumeBtnInactive = new Color( 75f/255f,  75f/255f,  75f/255f, 203f/255f);
+    [SerializeField] private StartMenu startMenu;
 
     private void Start()
     {
-        if (resumeBtn == null) return;
-
-        bool hasSave = PlayerStateSaveManager.instance.Exists();
-        resumeBtn.interactable = hasSave;
-        resumeBtn.image.color  = hasSave ? ResumeBtnActive : ResumeBtnInactive;
+        // 읽을 수 없는 저장은 없는 것으로 본다.
+        PlayerSaveData save = PlayerStateSaveManager.instance.Load();
+        resumeBtn.interactable = save != null;
+        startMenu.ShowSave(save);
     }
 
     public void LoadStageScene()
@@ -32,6 +30,8 @@ public class MainScreenBG : MonoBehaviour
         ChapterManager.instance.ResetToChapter1();
         PlayerStateSaveManager.instance.Delete();
         StageSaveManager.ResetStage();
+        // 씬을 넘어 남아 있는 아이가 지난 게임의 체력, 능력치, 증강을 새 게임으로 가져가지 않게 한다.
+        if (PlayerManager.instance) Destroy(PlayerManager.instance.gameObject);
         // 처음 시작하는 플레이어는 프롤로그와 튜토리얼을 거친다.
         if (StoryFlow.PrologueDone) SceneLoader.LoadDeckBuildingScene();
         else UnityEngine.SceneManagement.SceneManager.LoadScene("PrologueScene");

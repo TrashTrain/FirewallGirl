@@ -279,6 +279,7 @@ public class PlayerManager : MonoBehaviour
         if (currentCost < price) return;
 
         currentCost -= price;
+        TurnCostSpent += price;
         effect.ApplyEffect(this);
 
         card.currentCoolTime = card.cardData.coolTime;
