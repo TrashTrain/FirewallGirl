@@ -161,7 +161,7 @@ public class DeckManager : MonoBehaviour
         // Image detailIconImg = FindChild<Image>(cardObj.transform, "Content");
         // if (detailIconImg != null) detailIconImg.sprite = data.cardImage;
         
-        string posStatName = GetStatNameKorean(data.positiveStatType);
+        string posStatName = data.PositiveName;
         
         TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(cardObj.transform, "PositiveStat/Text");
         if (detailPosText != null)
@@ -172,7 +172,7 @@ public class DeckManager : MonoBehaviour
         Image detailPosIcon = FindChild<Image>(cardObj.transform, "PositiveStat");
         if (detailPosIcon != null) detailPosIcon.sprite = GetStatIcon(data.positiveStatType);
         
-        string negStatName = GetStatNameKorean(data.negativeStatType);
+        string negStatName = data.NegativeName;
     
         TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(cardObj.transform, "NegativeStat/Text");
         if (detailNegText != null)
@@ -189,7 +189,7 @@ public class DeckManager : MonoBehaviour
         TextMeshProUGUI detailDescText = FindChild<TextMeshProUGUI>(cardObj.transform, "Description");
         if (detailDescText != null)
         {
-            string dynamicDesc = data.description
+            string dynamicDesc = data.DetailText
                 .Replace("{0}", data.positiveStatValue.ToString("+#;-#;0"))
                 .Replace("{1}", data.negativeStatValue.ToString("+#;-#;0"));
             detailDescText.text = dynamicDesc;

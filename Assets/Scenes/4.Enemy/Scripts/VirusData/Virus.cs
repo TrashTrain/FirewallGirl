@@ -619,15 +619,94 @@ public class Virus : MonoBehaviour
 
     // 방어력을 무시하고 체력만 직접 감소시키는 고정 피해 (바이러스 박멸 등)
     // 피해 처리는 각 적의 ApplyDamage에 맡겨 무적, 페이즈 전환, 보스 처치 규칙을 그대로 지킨다.
-    public virtual void ApplyTrueDamage(int damage)
+    public virtual void ApplyTrueDamage(int damage) => ApplyPiercing(damage);
+
+    /// <summary>방어력을 무시하고 때린 뒤 남은 피해를 돌려준다.</summary>
+    public int ApplyPiercing(int damage)
     {
         int armor = virusData.DefCnt;
         virusData.DefCnt = 0;
-        ApplyDamage(damage);
-        if (virusData.CurHpCnt <= 0) return;
+        int remaining = ApplyDamage(damage);
+        if (virusData.CurHpCnt <= 0) return remaining;
         virusData.DefCnt += armor;
         UpdateData();
+        return remaining;
     }
+
+    // ─── 카드가 거는 상태 ────────────────────────────────────
+
+    /// <summary>적 턴이 끝날 때마다 이만큼 방어력을 무시한 피해를 받고 1 줄어든다.</summary>
+    public int Quarantine { get; private set; }
+
+    /// <summary>다음 적 턴 동안 공격마다 줄어드는 피해.</summary>
+    public int Weaken { get; private set; }
+
+    private bool statusShown;
+
+    public void AddQuarantine(int amount)
+    {
+        Quarantine += Mathf.Max(0, amount);
+        ShowCardStatus();
+    }
+
+    public void AddWeaken(int amount)
+    {
+        Weaken += Mathf.Max(0, amount);
+        ShowCardStatus();
+    }
+
+    public void TickQuarantine()
+    {
+        int amount = Quarantine;
+        if (amount <= 0 || virusData.CurHpCnt <= 0) return;
+        Quarantine--;
+        HurtByCard(amount);
+    }
+
+    public void Detonate(int rate)
+    {
+        int amount = Quarantine * rate;
+        if (amount <= 0) return;
+        Quarantine = 0;
+        HurtByCard(amount);
+    }
+
+    private void HurtByCard(int amount)
+    {
+        ApplyTrueDamage(amount);
+        if (virusData.CurHpCnt > 0) PlayHitMotion();
+    }
+
+    public void EndWeaken()
+    {
+        if (Weaken == 0) return;
+        Weaken = 0;
+        UpdateData();
+    }
+
+    /// <summary>강제 재부팅이 카드로 건 상태까지 지운다.</summary>
+    public void ClearCardStatus()
+    {
+        Quarantine = Weaken = 0;
+        statusShown = false;
+    }
+
+    private void ShowCardStatus()
+    {
+        if (!enemyUIController) return;
+        var ui = enemyUIController.enemyStatusUI;
+        if (!ui) ui = enemyUIController.enemyStatusUI = EnemyStatusUI.Attach(enemyUIController);
+        if (!statusShown)
+        {
+            statusShown = true;
+            ui.RegisterEffect(new ActiveEffect(null, false, () => this && Quarantine > 0,
+                () => $"검역\n적 턴이 끝날 때 방어를 무시한 피해 {Quarantine}, 매 턴 1 감소", () => Quarantine));
+            ui.RegisterEffect(new ActiveEffect(null, false, () => this && Weaken > 0,
+                () => $"포트 차단\n다음 적 턴에 공격마다 피해 -{Weaken}", () => Weaken));
+        }
+        ui.RefreshStatusUI();
+    }
+
     // ���� ó���� ����ϴ� �Լ� �߰�
     protected virtual void OnDeath()
     {

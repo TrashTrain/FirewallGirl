@@ -9,7 +9,7 @@ public sealed class CombinationPreview
     public struct Row { public int before, after; }
     public readonly List<PlayerCard> cards = new();
     public readonly List<CardType> types = new();
-    public string combo = "";
+    public string combo = "", prompt; // prompt는 특수 카드의 대상을 고르는 동안의 안내
     public Row attack, defense, health, cost;
     public bool hidden, usable, used;
 }
@@ -79,7 +79,7 @@ public sealed class CombinationPanel : MonoBehaviour
             slotNames[i].text = !filled ? "빈 칸" : BossUnrendered.CardInfoHidingActive ? "???" : shown[i].cardData.cardName;
             slotCosts[i].text = filled ? shown[i].cost.ToString() : "";
         }
-        combo.text = p.used ? "이번 턴에는 이미 적용했습니다" : p.cards.Count == 0 ? "카드를 담아 조합하세요" : p.combo;
+        combo.text = p.prompt != null ? $"<color=#FFCE54>{p.prompt}</color>" : p.used ? "이번 턴에는 이미 적용했습니다" : p.cards.Count == 0 ? "카드를 담아 조합하세요" : p.combo;
         Row(0, p.attack, p.hidden);
         Row(1, p.defense, p.hidden);
         Row(2, p.health, p.hidden);

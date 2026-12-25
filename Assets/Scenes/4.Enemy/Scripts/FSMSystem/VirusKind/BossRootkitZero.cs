@@ -289,10 +289,10 @@ public sealed partial class BossRootkitZero : RootkitCaster
         yield return ChangeStage();
     }
 
-    // 마지막 자폭형 적이 자신의 턴에 사라진 경우도 즉시 다음 구간으로 넘어간다.
+    // 마지막 적이 자폭, 검역, 역추적으로 적 턴에 쓰러진 경우도 즉시 다음 구간으로 넘어간다.
     public IEnumerator AfterWaveActions()
     {
-        if (!TransitionTurn && Battle == Round.Waves && Spawn.virusCnt == 1)
+        if (!TransitionTurn && (depleted || Battle == Round.Waves && Spawn.virusCnt == 1))
             yield return ChangeStage();
     }
 

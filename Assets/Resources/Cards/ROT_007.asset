@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: ROT_007
+  m_EditorClassIdentifier: 
+  cardIndex: 39
+  cardName: "\ubc31\ub3c4\uc5b4"
+  cardNameEng: BACKDOOR
+  cardImage: {fileID: 0}
+  positiveStatType: 2
+  negativeStatType: 3
+  cardType: 3
+  skill: 15
+  rank: 0
+  positiveStatValue: 2
+  negativeStatValue: -4
+  cost: 1
+  coolTime: 0
+  summaryDescription: "\ub2e4\uc74c \ud134\uc5d0 \ub354 \ubf51\ub294 \uce74\ub4dc <color=#E24E3A>{0}</color>\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\ubab0\ub798 \ub4dc\ub098\ub4e4 \ub4b7\ubb38\uc744 \uc5f0\ub2e4.\n\uadf8 \ubb38\uc73c\ub85c \ubc14\uc774\ub7ec\uc2a4\ub3c4 \ub4e4\uc5b4\uc628\ub2e4."

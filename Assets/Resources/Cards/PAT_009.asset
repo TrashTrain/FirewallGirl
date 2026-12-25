@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_009
+  m_EditorClassIdentifier: 
+  cardIndex: 32
+  cardName: "\uc774\uc911 \ubc29\ud654\ubcbd"
+  cardNameEng: DOUBLE FIREWALL
+  cardImage: {fileID: 0}
+  positiveStatType: 1
+  negativeStatType: 0
+  cardType: 2
+  skill: 8
+  rank: 1
+  positiveStatValue: 4
+  negativeStatValue: -3
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\ubc29\uc5b4\ub825 <color=#E24E3A>{0}</color>, \ub0a8\uc740 \ubc29\uc5b4\ub825\uc744\n\ub2e4\uc74c \ud134\uae4c\uc9c0 \uc720\uc9c0\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ubc29\ud654\ubcbd\uc744 \ud55c \uacb9 \ub354 \uc138\uc6b4\ub2e4.\n\ub0b4 \uacf5\uaca9\ub3c4 \ub450 \ubc88 \uac78\ub7ec\uc9c4\ub2e4."

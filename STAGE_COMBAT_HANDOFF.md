@@ -74,7 +74,10 @@
 | 정예 | 25% | 40% | 25% | 10% |
 | 보스 | 없음 | 없음 | 70% | 30% |
 
-- 얻은 카드는 바로 덱에 들어가고 같은 카드도 여러 장 가질 수 있다. 챕터를 깨면 가진 카드에서 10장을 다시 고르며, 남은 카드는 `CardDatabaseManager.bench`에 보관하고 저장한다. 새 게임은 커먼 12장으로만 덱을 짠다.
+- 얻은 카드는 바로 덱에 들어가고 같은 카드도 여러 장 가질 수 있다. 챕터를 깨면 가진 카드에서 10장을 다시 고르며, 남은 카드는 `CardDatabaseManager.bench`에 보관하고 저장한다. 새 게임은 커먼 20장으로만 덱을 짠다.
+- 카드는 48장이다. 능력치 변화 말고 하는 일은 에셋의 `skill`로 정하고 [PlayerSkills.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSkills.cs)에서 처리한다. 조합 미리보기와 실제 적용은 `Effect`의 같은 계산을 쓴다. `Copy`부터는 조합하지 않고 누르는 즉시 발동한다.
+- **새 카드에는 반드시 부정 수치(`negativeStatValue`)를 넣는다.** 이 게임의 핵심 규칙이다. 카드의 핵심 능력이 아닌 능력치에서 깎는다. 카드별 수치는 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md#cards)에 있다.
+- 검역 피해와 역추적 피해는 적의 동작이 모두 끝난 뒤에 준다. 동작 도중에 적이 사라지면 적 턴이 멈춘다.
 - 보스 보상은 `ChapterManager.CoBossReward`가 띄운다. 유니크와 에픽 증강이 합쳐서 3개 이상이면 증강도 고른다. 지금은 유니크 하나뿐이라 카드만 나온다.
 - 기본 방어력은 공격을 막으면 영구히 깎인다. 의도한 규칙이다.
 - 1~3챕터는 보스가 열리면 남은 칸을 고를 수 없다.
@@ -312,7 +315,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 <a id="next-todo"></a>
 ### 다음에 이어서 할 작업
 
-**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴), 전투 UI(유리 HUD), 스테이지 방식은 적용했다. 카드와 증강은 사용자의 선택을 기다린다.
+**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴), 전투 UI(유리 HUD), 스테이지 방식은 적용했다. 카드 24장도 적용했다. 증강 후보는 아직 넣지 않았다.
 
 전투 화면의 조합 칸은 [CombinationPanel.cs](Assets/Scenes/4.BattleScene/Scripts/UI/CombinationPanel.cs), 상태 칸은 [StatusChips.cs](Assets/Scenes/4.BattleScene/Scripts/UI/StatusChips.cs)가 그린다. 미리보기 값과 실제 적용은 `PlayerManager.CardDeltas` 하나를 함께 쓴다. 그림은 [hud_sprites.py](ConceptArt/UI/hud_sprites.py)로 만들고, 전투 씬 여섯 개와 튜토리얼이 같은 프리팹을 쓴다.
 

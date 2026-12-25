@@ -23,6 +23,16 @@ public class EnemyStatusUI : MonoBehaviour
     private readonly List<StatusInfo> _states = new List<StatusInfo>();
     private StatusChips _chips;
 
+    /// <summary>상태 칸이 없는 일반 몬스터에게 처음 상태가 걸릴 때 만든다.</summary>
+    public static EnemyStatusUI Attach(EnemyUIController owner)
+    {
+        var ui = owner.gameObject.AddComponent<EnemyStatusUI>();
+        var icons = PlayerStatusUI.instance;
+        ui._chips = StatusChips.Attach(owner.healthBar.transform,
+            icons ? icons.defaultBuffIconSprite : null, icons ? icons.defaultDebuffIconSprite : null);
+        return ui;
+    }
+
     private void Start()
     {
         if (debuffIcon != null) debuffIcon.gameObject.SetActive(false);

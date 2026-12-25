@@ -111,14 +111,17 @@ public class CardDeckController : MonoBehaviour
     {
         currentHandRt.Clear();
         targetPositions = new Vector2[handCards.Count];
+        // 코스트 표시와 겹치지 않도록 7장부터는 줄여서 여섯 장 너비에 맞춘다.
+        float fit = Mathf.Min(1f, 6f / Mathf.Max(1, handCards.Count));
 
         for (int i = 0; i < handCards.Count; i++)
         {
             RectTransform rt = handCards[i].GetComponent<RectTransform>();
             currentHandRt.Add(rt);
+            rt.localScale = Vector3.one * (cardScale * fit);
 
             // [핵심] X좌표 = 여백(시작버튼 피하기) + (순서 * 카드간격)
-            float targetX = startXOffset + (i * cardSpacing);
+            float targetX = startXOffset + ((i + .5f) * fit - .5f) * cardSpacing;
             
             // Y좌표는 컨테이너 기준 중앙(0)으로 유지
             targetPositions[i] = new Vector2(targetX, 0f); 
@@ -173,7 +176,7 @@ public class CardDeckController : MonoBehaviour
         string posDisplay = hideStats ? "???" : shownPosValue.ToString("+#;-#;0");
         string negDisplay = hideStats ? "???" : shownNegValue.ToString("+#;-#;0");
 
-        string nameDisplay    = hideInfo ? "???" : data.cardName;
+        string nameDisplay    = hideInfo ? "???" : pCard && pCard.Reserved ? data.cardName + " (예약)" : data.cardName;
         string nameEngDisplay = hideInfo ? "???" : data.cardNameEng;
 
         // 1. 미니 뷰 (최상위) 업데이트
@@ -182,7 +185,7 @@ public class CardDeckController : MonoBehaviour
 
         // 속성 색 띠와 코스트. 정보가 가려진 동안에는 함께 가린다.
         Transform typeBar = cardObj.transform.Find("TypeBar");
-        if (typeBar != null) typeBar.GetComponent<Image>().color = hideInfo ? Color.gray : CombinationPanel.TypeColor(data.cardType);
+        if (typeBar != null) typeBar.GetComponent<Image>().color = hideInfo ? Color.gray : CombinationPanel.TypeColor(pCard ? pCard.Type : data.cardType);
         Transform costText = cardObj.transform.Find("CostText");
         if (costText != null) costText.GetComponent<TextMeshProUGUI>().text = hideInfo ? "?" : (PlayerManager.instance
             ? PlayerManager.instance.GetEffectiveCardCost(data.cost) : data.cost).ToString();
@@ -225,7 +228,7 @@ public class CardDeckController : MonoBehaviour
             if (detailNameTextBody != null)
                 detailNameTextBody.text = hideInfo ? "???" : $"{data.cardNameEng}\n{data.cardName}";
 
-            string posStatName = hideInfo ? "???" : GetStatNameKorean(shownPosType);
+            string posStatName = hideInfo ? "???" : swapStats ? data.NegativeName : data.PositiveName;
             TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(detailView, "PositiveStat/Text");
             if (detailPosText != null)
                 detailPosText.text = $"{posStatName} <color=#E24E3A>{posDisplay}</color>";
@@ -233,7 +236,7 @@ public class CardDeckController : MonoBehaviour
             Image detailPosIcon = FindChild<Image>(detailView, "PositiveStat");
             if (detailPosIcon != null) detailPosIcon.sprite = hideInfo ? null : GetStatIcon(shownPosType);
 
-            string negStatName = hideInfo ? "???" : GetStatNameKorean(shownNegType);
+            string negStatName = hideInfo ? "???" : swapStats ? data.PositiveName : data.NegativeName;
             TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(detailView, "NegativeStat/Text");
             if (detailNegText != null)
                 detailNegText.text = $"{negStatName} <color=#4152E5>{negDisplay}</color>";
@@ -250,7 +253,7 @@ public class CardDeckController : MonoBehaviour
                 }
                 else
                 {
-                    detailDescText.text = data.description
+                    detailDescText.text = data.DetailText
                         .Replace("{0}", posDisplay)
                         .Replace("{1}", negDisplay);
                 }

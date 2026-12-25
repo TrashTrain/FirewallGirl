@@ -62,6 +62,8 @@ public class PlayerStatusUI : MonoBehaviour
             Add(null, $"비용 절감\n이번 턴 카드 코스트 -{player.activeCardCostDiscount}", true, 1);
 
         // 2. 보스 등이 등록한 효과
+        player.AddSkillStatus((text, isBuff, count) => Add(null, text, isBuff, count));
+
         foreach (var effect in player.RegisteredEffects)
             if (effect.isActive()) Add(effect.icon, effect.getText(), effect.isBuff, effect.getCount?.Invoke() ?? 0);
 

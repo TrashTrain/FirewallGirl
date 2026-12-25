@@ -21,6 +21,28 @@ public class PlayerCard : MonoBehaviour
         }
     }
 
+    // 속성 변환으로 이번 턴만 바뀐 속성. 원본 카드 데이터는 그대로 둔다.
+    private CardType? changedType;
+    public CardType Type => changedType ?? _cardData.cardType;
+    public void SetType(CardType type)
+    {
+        changedType = type;
+        ApplyAttributeVisual();
+        CardDeckController.instance.UpdateCardVisuals(gameObject, _cardData);
+    }
+
+    /// <summary>작업 예약으로 다음 턴까지 손에 남는 카드.</summary>
+    public bool Reserved { get; set; }
+    public void EndReserve()
+    {
+        Reserved = false;
+        changedType = null;
+        cost = PlayerManager.instance.GetEffectiveCardCost(_cardData.cost);
+        ApplyAttributeVisual();
+        SetPreviewState(false);
+        CardDeckController.instance.UpdateCardVisuals(gameObject, _cardData);
+    }
+
     private Image contentImage;
 
     private static Sprite vaccineIllust;
@@ -122,7 +144,7 @@ public class PlayerCard : MonoBehaviour
     {
         if (_cardData == null || contentImage == null) return;
 
-        Sprite illust = GetCardTypeIllust(_cardData.cardType);
+        Sprite illust = GetCardTypeIllust(Type);
         if (illust != null) contentImage.sprite = illust;
     }
 
@@ -177,6 +199,7 @@ public class PlayerCard : MonoBehaviour
         IsInPreview = state;
         string hoverBtnStr = IsInPreview ? "취소" : "적용";
         string detailBtnStr = IsInPreview ? "취소" : $"적용 ({cost})";
+        if (PlayerManager.instance && PlayerManager.instance.CanPick(this)) hoverBtnStr = detailBtnStr = "선택";
 
         if (hoverUseBtnText != null) hoverUseBtnText.text = hoverBtnStr;
         if (detailUseBtnText != null) detailUseBtnText.text = detailBtnStr;
@@ -201,12 +224,17 @@ public class PlayerCard : MonoBehaviour
     public void TogglePreviewState()
     {
         if (PlayerManager.instance == null) return;
+        if (PlayerManager.instance.TryPick(this))
+        {
+            HideDetailView();
+            return;
+        }
 
         // 즉시발동 특수 효과 카드는 대기열을 거치지 않고 버튼 클릭 즉시 효과를 적용한다.
-        if (cardData is ISpecialCardEffect specialEffect)
+        if (cardData.Instant)
         {
             OnUseClicked?.Invoke();
-            PlayerManager.instance.UseInstantCard(this, specialEffect);
+            PlayerManager.instance.UseInstantCard(this, cardData as ISpecialCardEffect);
             HideDetailView();
             return;
         }

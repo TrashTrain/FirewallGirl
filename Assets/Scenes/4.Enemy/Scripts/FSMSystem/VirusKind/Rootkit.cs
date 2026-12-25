@@ -40,7 +40,7 @@ public class Rootkit : Virus
         yield return CoMobStrike(() =>
         {
             var player = PlayerManager.instance;
-            player.currentHP = Mathf.Max(0, player.currentHP - virusData.AtkDmg);
+            player.currentHP = Mathf.Max(0, player.currentHP - Mathf.Max(0, virusData.AtkDmg - Weaken));
             player.PlayHitMotion();
             player.UpdateUI();
             CombatImpact.Play(GetComponent<SpriteRenderer>(), player.transform.TransformPoint(.16f, .08f, 0f), Mob ? Mob.Accent : Color.red, false);

@@ -245,6 +245,11 @@ public sealed class AutoPlay : MonoBehaviour
 
     static bool Pick(PlayerManager player, bool mix)
     {
+        if (player.Picking)
+        {
+            foreach (var card in player.Hand)
+                if (player.CanPick(card)) { card.TogglePreviewState(); return true; }
+        }
         PlayerCard best = null;
         int cost = 0, top = int.MinValue;
         foreach (var card in player.sequenceQueue) cost += card.cost;
@@ -254,7 +259,7 @@ public sealed class AutoPlay : MonoBehaviour
             if (cost + card.cost > player.currentCost) continue;
             int value = card.posValue + (card.cardData.positiveStatType == StatType.Attack ? 4 : 0);
             // 속성이 다른 카드를 섞어 조합 배율을 보여 준다.
-            if (mix && player.sequenceQueue.Exists(c => c.cardData.cardType != card.cardData.cardType)) value += 3;
+            if (mix && player.sequenceQueue.Exists(c => c.Type != card.Type)) value += 3;
             if (value > top) { top = value; best = card; }
         }
         if (!best)

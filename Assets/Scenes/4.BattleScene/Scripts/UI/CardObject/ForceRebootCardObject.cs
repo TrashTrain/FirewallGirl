@@ -20,6 +20,7 @@ public class ForceRebootCardObject : CardObject, ISpecialCardEffect
             Virus virus = slot.GetChild(0).GetComponent<Virus>();
             if (virus == null || virus.enemyUIController == null) continue;
 
+            virus.ClearCardStatus();
             virus.enemyUIController.enemyStatusUI?.ClearAllEffects();
         }
     }

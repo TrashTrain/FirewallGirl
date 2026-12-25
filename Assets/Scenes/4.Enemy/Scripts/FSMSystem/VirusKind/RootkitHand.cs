@@ -14,7 +14,7 @@ public sealed class RootkitHand
     public bool Infected(PlayerCard card) => infected.Contains(card);
     public bool Sealed(PlayerCard card) => seals.ContainsKey(card);
     public bool Keep(PlayerCard card) => Infected(card) || Sealed(card) || bombs.ContainsKey(card);
-    public CardType TypeOf(PlayerCard card) => card == hooked ? CardType.Root : card.cardData.cardType;
+    public CardType TypeOf(PlayerCard card) => card == hooked ? CardType.Root : card.Type;
 
     public bool Preview(PlayerCard card, float probability)
     {
@@ -23,7 +23,7 @@ public sealed class RootkitHand
             if (card == hooked) hooked = null;
             return false;
         }
-        if (hookUsed || card.cardData.cardType == CardType.Root || Random.value >= probability) return false;
+        if (hookUsed || card.Type == CardType.Root || Random.value >= probability) return false;
         hookUsed = true;
         hooked = card;
         return true;

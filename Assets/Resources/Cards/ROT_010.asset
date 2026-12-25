@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: ROT_010
+  m_EditorClassIdentifier: 
+  cardIndex: 42
+  cardName: "\uad00\ub9ac\uc790 \uc11c\uba85"
+  cardNameEng: ADMIN SIGNATURE
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 3
+  skill: 18
+  rank: 1
+  positiveStatValue: 1
+  negativeStatValue: -4
+  cost: 1
+  coolTime: 0
+  summaryDescription: "\uacf5\uaca9\ub825 <color=#E24E3A>{0}</color>\n\ud568\uaed8 \uc870\ud569\ud55c \uce74\ub4dc\uc758\n\ub0b4\ub824\uac00\ub294 \uc218\uce58\ub97c \uc808\ubc18\uc73c\ub85c\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uad00\ub9ac\uc790 \uc774\ub984\uc73c\ub85c \uc704\ud5d8\uc744 \uc2b9\uc778\ud55c\ub2e4.\n\uc11c\uba85\ud55c \ucc45\uc784\uc740 \ub0b4\uac00 \uc9c4\ub2e4."

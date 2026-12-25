@@ -52,6 +52,7 @@ public class EnemyTurnManager : MonoBehaviour
         // 플레이어의 마지막 사격 복귀 후 한 번만 쉰다. 연속 타격과 적 사이에는 적용하지 않는다.
         yield return new WaitForSeconds(enemyActionDelay);
         if (!PlayerManager.instance || PlayerManager.instance.currentHP <= 0) yield break;
+        PlayerManager.instance.BeginEnemyTurn();
         var root = BossRootkitZero.Active;
         if (root)
         {
@@ -72,10 +73,25 @@ public class EnemyTurnManager : MonoBehaviour
             if (e.virusData != null && e.virusData.HpCnt <= 0) continue;
 
             if (root && e.virusData.CurHpCnt <= 0) continue;
+            PlayerManager.instance.BeginEnemyAction(e);
             yield return e.CoDoOneAction();
+            PlayerManager.instance.EndEnemyAction();
             if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) yield break;
             if ((root && root.Finished) || PlayerManager.instance.currentHP <= 0) yield break;
         }
+
+        // 검역은 모든 행동이 끝난 뒤 피해를 준다.
+        bool ticked = false;
+        foreach (Virus e in enemies)
+        {
+            if (!e || !e.isActiveAndEnabled) continue;
+            if (e.Quarantine <= 0 || e.virusData.CurHpCnt <= 0) continue;
+            e.TickQuarantine();
+            ticked = true;
+            if (VirusSpawn.instance && VirusSpawn.instance.VictoryPending) yield break;
+            if ((root && root.Finished) || PlayerManager.instance.currentHP <= 0) yield break;
+        }
+        if (ticked) yield return new WaitForSeconds(.4f);
 
         // 2) 모든 몬스터 행동 종료 후, 다음 행동 아이콘을 "한 번에" 갱신
         for (int i = 0; i < enemies.Length; i++)
@@ -96,6 +112,7 @@ public class EnemyTurnManager : MonoBehaviour
             if (root.Finished) yield break;
             root.AfterEnemies();
         }
+        PlayerManager.instance.EndEnemyTurn();
         GameManager.PlayerTurn = true;
 
         _running = false;
