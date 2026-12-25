@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a8b2d13fcfa47db8626d490879d954c, type: 3}
   m_Name: AUG_017
   m_EditorClassIdentifier: 
-  augmentName: "\uc804\uc5fc\uc131 \ubc31\uc2e0"
-  description: "\uc4f0\ub7ec\uc9c4 \uc801\uc758 \ub0a8\uc740 <color=#E24E3A>\uac80\uc5ed</color>\uc774\n\ub9e8 \uc55e \uc801\uc5d0\uac8c \uc62e\uaca8 \uac10\n\n\uc62e\uaca8 \uac08 \ub54c\ub9c8\ub2e4\n\uccb4\ub825 <color=#4152E5>-2</color>"
-  icon: {fileID: 21300000, guid: e4dea00266a1a43f88512fc10679e663, type: 3}
+  augmentName: "\uC804\uC5FC\uC131 \uBC31\uC2E0"
+  description: "\uC4F0\uB7EC\uC9C4 \uC801\uC758 \uB0A8\uC740 <color=#E24E3A>\uAC80\uC5ED</color>\uC774\n\uB9E8
+    \uC55E \uC801\uC5D0\uAC8C \uC62E\uACA8 \uAC10\n\n\uC62E\uACA8 \uAC08 \uB54C\uB9C8\uB2E4\n\uCCB4\uB825
+    <color=#4152E5>-2</color>"
+  icon: {fileID: 21300000, guid: bbdb61114a6b0154283794f17f373dc5, type: 3}
   rank: 1
   skill: 13
   gain: 1

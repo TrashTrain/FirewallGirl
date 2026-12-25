@@ -670,13 +670,14 @@ public partial class PlayerManager : MonoBehaviour
     }
 
     /// <summary>저장된 증강체 ID 목록으로 activeAugments를 재구성한다. OnEquip은 재호출하지 않는다.</summary>
-    public void RestoreAugments(List<string> augmentIds)
+    public void RestoreAugments(List<string> augmentIds, List<string> texts)
     {
         activeAugments.Clear();
         if (augmentIds == null) return;
 
-        foreach (string augId in augmentIds)
+        for (int i = 0; i < augmentIds.Count; i++)
         {
+            string augId = augmentIds[i];
             AugmentBase original = Resources.Load<AugmentBase>("Augments/" + augId.Replace("(Clone)", "").Trim());
             if (original == null)
             {
@@ -685,6 +686,8 @@ public partial class PlayerManager : MonoBehaviour
             }
             AugmentBase clone = Instantiate(original);
             clone.name = original.name;
+            // 예전 저장에는 설명이 없다.
+            if (texts != null && i < texts.Count && !string.IsNullOrEmpty(texts[i])) clone.description = texts[i];
             activeAugments.Add(clone);
         }
     }

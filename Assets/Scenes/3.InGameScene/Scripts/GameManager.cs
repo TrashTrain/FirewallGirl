@@ -42,7 +42,7 @@ public class GameManager : MonoBehaviour
                 if (pending.currentChapterId == 4)
                     GraphicOverloadManager.Instance.Restore(pending.frameDropStacks);
                 PlayerManager.instance.RestoreFromSave(pending);
-                PlayerManager.instance.RestoreAugments(pending.augmentIds);
+                PlayerManager.instance.RestoreAugments(pending.augmentIds, pending.augmentTexts);
 
                 if (CardDatabaseManager.instance == null)
                 {

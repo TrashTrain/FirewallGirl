@@ -29,31 +29,15 @@ public class UpDownMgr : MonoBehaviour
 {
     /// <summary>증강체 카드를 선택했을 때 발행. TutorialManager가 구독하여 다음 단계로 진행.</summary>
     public static event Action OnAugmentSelected;
-    [Header("카드 UI")]
-    public Image[] Card;
+    [SerializeField] private Sprite windowSprite; // 게임에서 함께 쓰는 윈도우 창 그림
 
-    [Header("카드 요소")]
-    public TextMeshProUGUI[] PositiveSkillText;
-    public TextMeshProUGUI[] NegativeSkillText;
-    public TextMeshProUGUI[] PositiveUpDownText;
-    public TextMeshProUGUI[] NegativeUpDownText;
+    /// <summary>보상 창의 줄. 창을 열 때 만든다.</summary>
+    [NonSerialized] public Image[] Card;
 
-    public Image[] PositiveSkillIcons;
-    public Image[] NegativeSkillIcons;
-
-
-    [Header("카드 Sprite")]
-    public Sprite swordSprite; //공격력 = 방패
-    public Sprite shieldSprite; //방어력 = 칼 
-    public Sprite costUpSprite; //코스트 = 상승 그래프
-    public Sprite costDownSprite; //코스트 = 상승 그래프
-    public Sprite hpSprite; //체력 = 물약 
-    public Sprite avoidanceSprite; //회피율 = 바람
-    
-    string Card1openAnimationTrigger = "Card1Open";
-    string Card3openAnimationTrigger = "Card3Open";
-
-  
+    private const int Rows = 3;
+    private RectTransform window;
+    private CanvasGroup windowGroup;
+    private TextMeshProUGUI windowTitle, title;
 
     //카드 기억: 중복허용x 자료구조형으로
     private HashSet<(StatType, ValueType)> usedCombinations = new();
@@ -79,12 +63,7 @@ public class UpDownMgr : MonoBehaviour
 
     void Start()
     {
-        if (Card == null || Card.Length == 0)
-        {
-            Debug.LogError("UpDownMgr: Card 배열이 비어있습니다! 인스펙터에서 버튼들을 넣어주세요.");
-            return;
-        }
-
+        BuildWindow();
         bool lesson = TutorialManager.instance != null;
         int augments = 1;
         if (bossDone != null)
@@ -117,26 +96,41 @@ public class UpDownMgr : MonoBehaviour
 
         // 앞 단계를 누른 손이 다음 보상까지 고르지 않게 잠깐 막는다.
         lockedUntil = Time.unscaledTime + .8f;
-        if (TutorialManager.instance == null)
-            Title().text = card ? "덱에 넣을 카드를 선택하세요." : "적용할 증강체를 선택하세요.";
+        windowTitle.text = card ? "카드 설치" : "증강 설치";
+        title.text = card ? "덱에 넣을 카드를 선택하세요." : "적용할 증강체를 선택하세요.";
+        StartCoroutine(Open());
     }
 
-    private TextMeshProUGUI title;
-
-    // 보스 씬의 선택 창에는 제목 칸이 없어 카드의 글자를 본떠 만든다.
-    private TextMeshProUGUI Title()
+    private void BuildWindow()
     {
-        if (title) return title;
-        Transform made = transform.Find("ExplainPanel/Text");
-        if (made) return title = made.GetComponent<TextMeshProUGUI>();
-        title = Instantiate(Card[0].GetComponent<RewardCard>().positiveSkillText, transform);
-        title.name = "Title";
-        title.color = Color.white;
-        title.fontSize = 42;
-        title.fontStyle = FontStyles.Normal;
-        title.rectTransform.sizeDelta = new Vector2(900, 60);
-        title.rectTransform.anchoredPosition = new Vector2(0, 390);
-        return title;
+        Image frame = StoryPlayer.Window(transform, "RewardWindow", windowSprite);
+        frame.pixelsPerUnitMultiplier = 1 / 3f; // 도트 한 칸을 세 배로 키운다.
+        window = frame.rectTransform;
+        StoryPlayer.Place(window, Vector2.one / 2, Vector2.zero, new Vector2(1400, 840));
+        windowGroup = frame.gameObject.AddComponent<CanvasGroup>();
+
+        windowTitle = StoryPlayer.Label(window, 28, TextAlignmentOptions.Left, Color.white);
+        RewardCard.Put(windowTitle.rectTransform, 26, 8, 900, 46);
+        title = StoryPlayer.Label(window, 32, TextAlignmentOptions.Left, new Color32(22, 32, 74, 255));
+        title.fontStyle = FontStyles.Bold;
+        RewardCard.Put(title.rectTransform, 36, 70, 1328, 50);
+
+        Card = new Image[Rows];
+        for (int i = 0; i < Rows; i++)
+            Card[i] = RewardCard.Create(window, 36, 130 + i * (RewardCard.Height + 16)).GetComponent<Image>();
+    }
+
+    private IEnumerator Open()
+    {
+        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / .25f)
+        {
+            float left = (1 - t) * (1 - t);
+            windowGroup.alpha = 1 - left;
+            window.anchoredPosition = new Vector2(0, -120 * left);
+            yield return null;
+        }
+        windowGroup.alpha = 1;
+        window.anchoredPosition = Vector2.zero;
     }
 
     private void ShowCards()
@@ -296,13 +290,16 @@ public class UpDownMgr : MonoBehaviour
             OnAugmentSelected?.Invoke();
         }
 
-        // 튜토리얼 중에는 TutorialManager가 다음 단계를 맡는다.
-        if (TutorialManager.instance != null) return;
+        // 튜토리얼 중에는 TutorialManager가 다음 단계를 맡는다. 이어지는 대사와 겹치지 않게 창만 닫는다.
+        if (TutorialManager.instance != null)
+        {
+            window.gameObject.SetActive(false);
+            return;
+        }
 
         if (steps.Count > 0)
         {
             NextStep();
-            UIManager.Ins.choicePanel.ShowPanel();
             rewardClaimed = false;
             return;
         }
@@ -318,23 +315,7 @@ public class UpDownMgr : MonoBehaviour
         StageSaveManager.ClearStage(room);
         SceneManager.LoadScene("StageScene");
     }
-
-    Sprite GetSprite(StatType stat, ValueType value)
-    {
-        return stat switch
-        {
-            StatType.Attack => swordSprite,
-            StatType.Defense => shieldSprite,
-            StatType.Cost => value == ValueType.Positive ? costUpSprite : costDownSprite,
-            StatType.Health => hpSprite,
-            StatType.Evasion => avoidanceSprite,
-            _ => null,
-        };
-    }
-
 }
-
-
 
 // 속성 한국어 매칭
 public static class StatTypeExtensions

@@ -52,6 +52,7 @@ public class PixelateEffect : MonoBehaviour
         _textOriginals.Clear();
         foreach (TMP_Text tmp in GetComponentsInChildren<TMP_Text>(true))
         {
+            if (string.IsNullOrEmpty(tmp.text)) continue;
             _textOriginals[tmp] = tmp.text;
             tmp.text = ScrambleToBlocks(tmp.text);
         }

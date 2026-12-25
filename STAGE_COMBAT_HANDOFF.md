@@ -118,7 +118,7 @@
 | 2 | [PlayerManager](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerManager.cs) | 카드 조합, 비용 결제, 턴 종료 후 앞쪽 적부터 사격을 담당한다. 적을 쓰러뜨리고 남은 피해가 있으면 다음 적을 조준한다. |
 | 3 | [EnemyTurnManager](Assets/Scenes/4.Enemy/Scripts/EnemyTurnManager.cs) | 턴 종료 효과를 계산하고 한 번 기다린다. 살아 있는 적을 스폰 순서로 실행하고 다음 행동을 정한다. 다음 플레이어 턴에 손패와 코스트를 갱신한다. |
 | 4 | [Virus](Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)와 VirusSpawn | 일반 적 전멸 시 `VictoryPending`을 설정한다. 마지막 사격과 턴 종료 효과가 끝나면 `OnAllEnemiesDefeated`를 발행한다. 승리 후 불필요한 적 행동과 다음 손패 생성을 막는다. |
-| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 칸의 보상 횟수만큼 고르면 체력을 회복하고 선택한 칸을 완료 처리한 뒤 저장하고 지도로 돌아간다. |
+| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 칸의 보상 횟수만큼 고르면 체력을 회복하고 선택한 칸을 완료 처리한 뒤 지도로 돌아간다. |
 
 보상 패널을 여는 것만으로 스테이지가 완료되지는 않는다. 일반 전투는 보상 확정 시점에, 보스전은 `Virus.OnBossDeath`와 `ChapterManager.HandleBossClear()` 경로에서 진행을 갱신한다. 루트킷 전용 웨이브는 일반 보상을 억제한다.
 
@@ -157,6 +157,8 @@
 - 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 메뉴의 "게임 종료"는 저장하지 않고 끝낸다.
 - [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
 - [RunRecord.cs](<Assets/Scenes/11. GameOverScene/Scripts/RunRecord.cs>)는 한 판의 처치 수, 클리어한 스테이지 수, 얻은 카드를 센다. 저장 파일의 `record`에 들어가므로 이어하기를 해도 이어진다. 다음 판으로 가져갈 카드 번호는 새 게임이 저장 파일을 지워도 남도록 PlayerPrefs의 `CarriedCards`에 따로 둔다.
+- 보상 창은 [UpDownMgr.cs](<Assets/Scenes/5. UpDownCardSysScene/Scripts/UpDownMgr.cs>)가 `WindowBlank.png`로 만들고 [RewardCard.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardCard.cs)가 한 줄씩 채운다. 씬의 `CardChoicePanel` 안에는 따로 배치한 것이 없다. [RewardText.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardText.cs)는 설명을 오르는 효과와 부정 효과로 나눈다. 카드는 파란색(`#4152E5`) 수치 앞의 줄바꿈이나 ` / `, 증강은 빈 줄에서 나뉘므로 새 설명도 이 형식을 지킨다.
+- 획득한 증강은 [AugmentTray.cs](Assets/Scenes/4.BattleScene/Scripts/UI/AugmentTray.cs)가 전투 씬마다 스스로 붙어 보여 준다. 손패는 이 자리를 피해 6장부터 줄어든다. 임의 조정처럼 뽑을 때 정해지는 설명은 저장 파일의 `augmentTexts`에 남긴다.
 - [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 그 챕터의 처음부터 이어할 수 있다. 최종전에서 이기면 엔딩 크레딧이 끝난 뒤에 나온다.
 
 <a id="timing"></a>

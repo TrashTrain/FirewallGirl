@@ -312,10 +312,12 @@
 - 고른 카드는 다음 새 게임의 덱 구성에서 커먼 20장 앞에 나온다. 증강이 바꾼 수치는 가져가지 않는다. 다음 판이 끝나면 새로 고른 카드로 바뀐다.
 
 <a id="reward-ui"></a>
-## 8. 카드 뽑기, 증강 아이콘, 획득한 증강 화면 (선택 대기)
+## 8. 카드 뽑기, 증강 아이콘, 획득한 증강 화면
 
-아이콘 32개(카드 종류 4, 증강 28)는 [icon_art.py](ConceptArt/UI/icon_art.py)가 32칸 도트로 그린다. 결과는 `ConceptArt/UI/Icons`에 있고 게임에는 아직 넣지 않았다.
+아이콘 32개(카드 종류 4, 증강 28)는 [icon_art.py](ConceptArt/UI/icon_art.py)가 32칸 도트로 그린다. 게임용은 `Assets/Resources/CardIcons`와 `Assets/UI/AugmentIcons`, 크게 본 그림은 `ConceptArt/UI/Icons`에 있다.
 
-- 카드 뽑기: [비교](ConceptArt/UI/Compare_CardPick.png). A 정리한 카드 창(추천), B 설치 마법사 목록, C 유리 HUD 카드. 세 안 모두 종류를 굵게 쓰고, 오르는 효과와 부정 수치를 칸으로 나눈다.
-- 증강 아이콘 틀: [비교](ConceptArt/UI/Compare_AugIcon.png). A 등급 색 네모(추천), B 육각 칩, C 스티커.
-- 획득한 증강: [비교](ConceptArt/UI/Compare_AugList.png). A 설치된 증강 창(추천), B 작업 표시줄 아이콘, C 옆 서랍.
+**결정(2026-12-26, 적용함):** 카드 뽑기 B, 증강 아이콘 A, 획득한 증강은 B와 C를 함께 쓴다. 창 모양 UI에는 새 창을 그리지 않고 게임에서 이미 쓰는 창 그림(`Assets/UI/WindowBlank.png`)을 쓴다.
+
+- 카드 뽑기: [비교](ConceptArt/UI/Compare_CardPick.png). A 정리한 카드 창, **B 설치 마법사 목록**, C 유리 HUD 카드. 세 안 모두 종류를 굵게 쓰고, 오르는 효과와 부정 수치를 칸으로 나눈다.
+- 증강 아이콘 틀: [비교](ConceptArt/UI/Compare_AugIcon.png). **A 등급 색 네모**, B 육각 칩, C 스티커.
+- 획득한 증강: [비교](ConceptArt/UI/Compare_AugList.png). A 설치된 증강 창, **B 작업 표시줄 아이콘 + C 옆 서랍**. 먼저 얻은 다섯 개를 시작 바에 놓고 더 있으면 `...`을 붙인다. 아이콘, `...`, 오른쪽 손잡이를 누르면 서랍에서 모두 볼 수 있다.

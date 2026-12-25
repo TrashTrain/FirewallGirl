@@ -88,7 +88,11 @@ public class PlayerStateSaveManager
             data.baseStats = pm.GetBaseStats();
             data.loopCount = pm.loopCount;
             // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
-            foreach (var aug in pm.activeAugments) data.augmentIds.Add(aug.name.Replace("(Clone)", "").Trim());
+            foreach (var aug in pm.activeAugments)
+            {
+                data.augmentIds.Add(aug.name.Replace("(Clone)", "").Trim());
+                data.augmentTexts.Add(aug.description);
+            }
         }
 
         // 저장한 뒤 지도가 바뀌어도 저장은 그대로 남도록 복사한다. CPU는 지도가 없다.

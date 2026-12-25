@@ -97,6 +97,7 @@ public class CardDeckController : MonoBehaviour
             // 만약 CardDeckController가 handContainer 역할을 한다면 this.transform 전달
             PlayerManager.instance.SetSceneReferences(this.transform);
         }
+        AugmentTray.Attach(transform);
     }
     
     // 1. 덱/묘지 카운트 UI 업데이트 (PlayerManager에서 카드를 뽑거나 버릴 때 호출)
@@ -111,8 +112,8 @@ public class CardDeckController : MonoBehaviour
     {
         currentHandRt.Clear();
         targetPositions = new Vector2[handCards.Count];
-        // 코스트 표시와 겹치지 않도록 7장부터는 줄여서 여섯 장 너비에 맞춘다.
-        float fit = Mathf.Min(1f, 6f / Mathf.Max(1, handCards.Count));
+        // 증강 아이콘과 코스트 표시에 겹치지 않도록 6장부터는 줄여서 다섯 장 너비에 맞춘다.
+        float fit = Mathf.Min(1f, 5f / Mathf.Max(1, handCards.Count));
 
         for (int i = 0; i < handCards.Count; i++)
         {

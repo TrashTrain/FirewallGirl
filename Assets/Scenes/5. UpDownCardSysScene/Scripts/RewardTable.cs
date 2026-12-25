@@ -21,6 +21,16 @@ public static class RewardTable
     /// <summary>등급 이름에 등급 색을 입힌 글자.</summary>
     public static string Label(AugmentRank rank) => $"<color={Colors[(int)rank]}>{Names[(int)rank]}</color>";
 
+    private static readonly string[] PaleColors = { "#B4C0DC", "#7DB8FF", "#CB9BFF", "#FFC062" };
+
+    /// <summary>어두운 바탕에 쓰는 등급 이름.</summary>
+    public static string Pale(AugmentRank rank) => $"<color={PaleColors[(int)rank]}>{Names[(int)rank]}</color>";
+
+    public static string Name(AugmentRank rank) => Names[(int)rank];
+
+    public static UnityEngine.Color Tint(AugmentRank rank) =>
+        UnityEngine.ColorUtility.TryParseHtmlString(Colors[(int)rank], out UnityEngine.Color color) ? color : UnityEngine.Color.gray;
+
     public static bool Allows(RewardSource source, AugmentRank rank) => Odds[(int)source][(int)rank] > 0;
 
     public static AugmentRank Roll(RewardSource source)

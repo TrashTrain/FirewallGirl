@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a8b2d13fcfa47db8626d490879d954c, type: 3}
   m_Name: AUG_014
   m_EditorClassIdentifier: 
-  augmentName: "\uc5f0\uc1c4 \ubc18\uc751"
-  description: "\uc801\uc744 \ucc98\uce58\ud560 \ub54c\ub9c8\ub2e4\n\ub2e4\uc74c \ud134 \ucf54\uc2a4\ud2b8 <color=#E24E3A>+1</color>\n\n\uadf8\ub54c\ub9c8\ub2e4\n\uccb4\ub825 <color=#4152E5>-2</color>"
-  icon: {fileID: 21300000, guid: 55e431f3f9dac475bae3394b8da5c879, type: 3}
+  augmentName: "\uC5F0\uC1C4 \uBC18\uC751"
+  description: "\uC801\uC744 \uCC98\uCE58\uD560 \uB54C\uB9C8\uB2E4\n\uB2E4\uC74C
+    \uD134 \uCF54\uC2A4\uD2B8 <color=#E24E3A>+1</color>\n\n\uADF8\uB54C\uB9C8\uB2E4\n\uCCB4\uB825
+    <color=#4152E5>-2</color>"
+  icon: {fileID: 21300000, guid: 12fa61c040072be4284d0bff2645ee3f, type: 3}
   rank: 1
   skill: 10
   gain: 1

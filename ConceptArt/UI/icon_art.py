@@ -1,4 +1,4 @@
-"""카드 종류와 증강 아이콘을 32칸 도트로 그린다. 프로젝트 루트에서 실행하면 ConceptArt/UI/Icons에 저장한다."""
+"""카드 종류와 증강 아이콘을 32칸 도트로 그린다. 프로젝트 루트에서 실행하면 게임용(32칸)을 Assets에, 크게 본 그림을 ConceptArt/UI/Icons에 저장한다."""
 import math
 from PIL import Image, ImageDraw
 O = 'ConceptArt/UI/Icons/'; N = 32
@@ -81,6 +81,5 @@ def draw(f, n): s = Pen(); f(n, s); return s.done()
 if __name__ == '__main__':
     names = ['Vaccine', 'Patch', 'Root', 'Special']; ims = [draw(kind, k) for k in names] + [draw(aug, n) for n in range(1, 29)]
     for im, n in zip(ims, ['Type_' + k for k in names] + [f'AUG_{n:03}' for n in range(1, 29)]): im.resize((128, 128), 0).save(O + n + '.png')
-    b = Image.new('RGB', (8 * 150, 4 * 150), (226, 234, 250))
-    for i, im in enumerate(ims): m = im.resize((128, 128), 0); b.paste(m, (i % 8 * 150 + 11, i // 8 * 150 + 11), m)
-    b.save('Temp/bridge/icons.png')
+    for im, k in zip(ims, names): im.save(f'Assets/Resources/CardIcons/{k}.png')
+    for n, im in enumerate(ims[4:], 1): im.save(f'Assets/UI/AugmentIcons/AUG_{n:03}.png')
