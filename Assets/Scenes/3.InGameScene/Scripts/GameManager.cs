@@ -96,14 +96,9 @@ public class GameManager : MonoBehaviour
 
     public void GameClear() => GameOverScreen.Enter(true);
 
+    /// <summary>저장은 챕터를 시작할 때만 하므로 여기서는 끄기만 한다.</summary>
     public void QuitGame()
     {
-        // 스테이지 진입 시점 스냅샷으로 저장 (진행 중 변화는 버리고 직전 상태 보존)
-        PlayerSaveData snapshot = PlayerStateSaveManager.instance.StageEntrySnapshot;
-        if (snapshot != null)
-        {
-            PlayerStateSaveManager.instance.Save(snapshot);
-        }
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else

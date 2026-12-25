@@ -152,12 +152,12 @@
 ## 6. 세이브와 챕터 전환
 
 - [StageSaveManager.cs](Assets/Scenes/2.StageScene/Scripts/StageSaveManager.cs)는 현재 지도 전체를 PlayerPrefs의 `StageMap` 키에 JSON으로 기록한다. 저장 파일에도 같은 지도가 들어가므로 이어하면 칸의 배치, 감염, 열, 현재 위치가 그대로 돌아온다. 지도가 없는 옛 저장 파일은 이긴 횟수만 새 지도로 옮긴다.
-- [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 완료 ID 목록, 시작 인덱스, 체력, 기본 능력치, 증강과 덱을 저장한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
+- [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 지도, 체력, 기본 능력치, 증강과 덱을 저장한다. **저장은 챕터의 덱을 정한 직후 한 번만 한다**(`SaveChapterStart`). 전투나 지도 도중에는 저장하지 않으므로, 이어하면 그 챕터를 처음부터 다시 한다. 새 게임의 1챕터는 아이가 아직 없어 체력과 능력치를 비워 두고, 이어할 때 기본값으로 시작한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
 - [PlayerSaveData.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSaveData.cs)에 `collectedData`, `highestCollection`, `frameDropStacks`를 추가했다. 이전 세이브에서 없는 정수 필드는 0으로 시작한다.
-- 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 중 종료하는 경로는 전투 진입 당시의 스냅샷을 저장한다.
+- 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 메뉴의 "게임 종료"는 저장하지 않고 끝낸다.
 - [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
 - [RunRecord.cs](<Assets/Scenes/11. GameOverScene/Scripts/RunRecord.cs>)는 한 판의 처치 수, 클리어한 스테이지 수, 얻은 카드를 센다. 저장 파일의 `record`에 들어가므로 이어하기를 해도 이어진다. 다음 판으로 가져갈 카드 번호는 새 게임이 저장 파일을 지워도 남도록 PlayerPrefs의 `CarriedCards`에 따로 둔다.
-- [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 마지막 저장부터 이어할 수 있다.
+- [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 그 챕터의 처음부터 이어할 수 있다. 최종전에서 이기면 엔딩 크레딧이 끝난 뒤에 나온다.
 
 <a id="timing"></a>
 ## 7. 플레이어와 적의 행동 간격

@@ -150,7 +150,6 @@ public class StageMgr : MonoBehaviour
     private void Pass()
     {
         StageSaveManager.ClearStage(Selected);
-        StageRewards.SaveProgress();
         AutoSelect();
         board.Refresh(true);
     }

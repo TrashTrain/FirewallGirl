@@ -43,6 +43,8 @@ public class MainScreenBG : MonoBehaviour
 
     public void ResumeButton()
     {
+        // 쓰러진 판의 능력치가 남지 않게 아이를 저장에서 새로 만든다.
+        if (PlayerManager.instance) Destroy(PlayerManager.instance.gameObject);
         PlayerStateSaveManager.instance.IsLoadingFromSave = true;
         SceneLoader.LoadStageScene();
     }

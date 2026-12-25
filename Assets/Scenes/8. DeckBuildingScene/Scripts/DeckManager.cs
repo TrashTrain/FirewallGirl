@@ -384,6 +384,7 @@ public class DeckManager : MonoBehaviour
             // 튜토리얼 씬에서는 TutorialManager가 씬 전환을 담당
             if (TutorialManager.instance == null)
             {
+                PlayerStateSaveManager.instance.SaveChapterStart();
                 Debug.Log(nextSceneName);
                 SceneManager.LoadScene(nextSceneName);
             }

@@ -610,9 +610,6 @@ public partial class PlayerManager : MonoBehaviour
         drawPile.AddRange(masterDeck);
 
         Debug.Log($"[InitializeBattleDeck] masterDeck={masterDeck.Count}장, drawPile={drawPile.Count}장");
-
-        // 스테이지 진입 시점 스냅샷 저장 (ShutdownBtn 종료 저장에 사용)
-        PlayerStateSaveManager.instance.TakeSnapshot();
     }
     
     // 리스트 셔플 (Fisher-Yates 알고리즘)
@@ -658,9 +655,8 @@ public partial class PlayerManager : MonoBehaviour
         totalCost    = baseStats[(int)StatType.Cost];
         currentCost  = baseStats[(int)StatType.Cost];
 
-        // currentHP 복원 (fullHP 초과 방지)
-        int maxAllowed = data.fullHP > 0 ? data.fullHP : maxHP;
-        currentHP = Mathf.Clamp(data.currentHP, 0, maxAllowed);
+        // currentHP 복원 (fullHP 초과 방지). 첫 전투 전에 한 저장에는 체력이 없으므로 가득 채운다.
+        currentHP = data.fullHP > 0 ? Mathf.Clamp(data.currentHP, 0, data.fullHP) : maxHP;
 
         // 턴 임시 스탯·디버프 초기화
         ResetTurnDeltaStats();

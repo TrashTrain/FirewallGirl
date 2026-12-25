@@ -16,7 +16,6 @@ public class PlayerStateSaveManager
 
     private static string SavePath => Application.persistentDataPath + "/" + SaveFileName;
 
-    public PlayerSaveData StageEntrySnapshot { get; private set; }
     public bool IsLoadingFromSave { get; set; }
     public PlayerSaveData PendingRestoreData { get; private set; }
     public void SetPendingRestore(PlayerSaveData data) => PendingRestoreData = data;
@@ -67,44 +66,35 @@ public class PlayerStateSaveManager
         }
     }
 
-    // ─── 스냅샷 / 저장 데이터 생성 ────────────────────────────────────────────
+    // ─── 저장 데이터 생성 ─────────────────────────────────────────────────────
 
-    /// <summary>현재 PlayerManager 상태를 스테이지 진입 시점 스냅샷으로 기록한다.</summary>
-    public void TakeSnapshot()
-    {
-        StageEntrySnapshot = BuildSaveData(StageSaveManager.CurrentStageIdx);
-        Debug.Log("[PlayerStateSaveManager] 스냅샷 저장 (스테이지 " + StageSaveManager.CurrentStageIdx + ")");
-    }
+    /// <summary>챕터의 덱을 정한 직후에만 저장한다. 전투나 지도 도중에는 저장하지 않으므로 이어하면 이 자리로 돌아온다.</summary>
+    public void SaveChapterStart() => Save(BuildSaveData());
 
-    /// <summary>현재 상태를 기반으로 PlayerSaveData를 생성한다.</summary>
-    public PlayerSaveData BuildSaveData(int resumeStageIndex)
+    private static PlayerSaveData BuildSaveData()
     {
         PlayerManager pm = PlayerManager.instance;
-        if (pm == null) return null;
-
         var data = new PlayerSaveData
         {
-            currentHP = pm.currentHP,
-            fullHP = pm.MaxHP,
-            baseStats = pm.GetBaseStats(),
-            loopCount = pm.loopCount,
             record = RunRecord.Current.Copy(),
-            resumeStageIndex = resumeStageIndex,
             currentChapterId = ChapterManager.instance.CurrentChapterId
         };
 
-        // 저장한 뒤 지도가 바뀌어도 스냅샷은 그대로 남도록 복사한다. CPU는 지도가 없다.
+        // 새 게임의 첫 챕터에서는 아이가 첫 전투 때 만들어진다. 비워 두면 이어할 때 기본 능력치로 시작한다.
+        if (pm)
+        {
+            data.currentHP = pm.currentHP;
+            data.fullHP = pm.MaxHP;
+            data.baseStats = pm.GetBaseStats();
+            data.loopCount = pm.loopCount;
+            // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
+            foreach (var aug in pm.activeAugments) data.augmentIds.Add(aug.name.Replace("(Clone)", "").Trim());
+        }
+
+        // 저장한 뒤 지도가 바뀌어도 저장은 그대로 남도록 복사한다. CPU는 지도가 없다.
         if (ChapterManager.instance.GetCurrentChapter()?.normalStageCount > 0)
             data.map = JsonUtility.FromJson<StageMap>(JsonUtility.ToJson(StageSaveManager.Map));
 
-        // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
-        foreach (var aug in pm.activeAugments)
-        {
-            string id = aug.name.Replace("(Clone)", "").Trim();
-            data.augmentIds.Add(id);
-        }
-
-        // 카드 덱 수집 (PlayerManager.masterDeck의 현재 스탯)
         if (data.currentChapterId == 3 && LeakDataManager.Current)
         {
             data.collectedData = LeakDataManager.Current.CollectStacks;
@@ -113,11 +103,8 @@ public class PlayerStateSaveManager
         if (data.currentChapterId == 4 && GraphicOverloadManager.Current)
             data.frameDropStacks = GraphicOverloadManager.Current.FrameDropStacks;
 
-        // 증강체가 변경한 덱은 전투 진입 때 만든 복사본보다 최신이다.
-        var deck = CardDatabaseManager.instance ? CardDatabaseManager.instance.GetCurrentDeck() : pm.masterDeck;
-        foreach (var card in deck) data.deck.Add(ToSave(card));
-        if (CardDatabaseManager.instance)
-            foreach (var card in CardDatabaseManager.instance.bench) data.bench.Add(ToSave(card));
+        foreach (var card in CardDatabaseManager.instance.GetCurrentDeck()) data.deck.Add(ToSave(card));
+        foreach (var card in CardDatabaseManager.instance.bench) data.bench.Add(ToSave(card));
 
         return data;
     }

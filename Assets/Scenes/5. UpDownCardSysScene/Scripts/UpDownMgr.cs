@@ -316,7 +316,6 @@ public class UpDownMgr : MonoBehaviour
         int room = StageSaveManager.CurrentStageIdx;
         StageRewards.Heal(StageSaveManager.Map.HealPercent(room));
         StageSaveManager.ClearStage(room);
-        StageRewards.SaveProgress();
         SceneManager.LoadScene("StageScene");
     }
 
