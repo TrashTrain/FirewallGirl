@@ -1,7 +1,7 @@
 Name,Dialog,Left,Right,Bg,Effect,SFX
 아이,드디어... 해치웠네요.,AI_Sad,-,SSD_Battle,Flash,
 사용자,다행이다... 어디 다친 곳은 없어?,,,,,
-아이,네! 전 괜찮아요.,AI_Joy,,,,
+아이,네! 전 괜찮아요.,AI_Smile,,,,
 플래시,오오오! 됐다! 돌아왔어! 권한이 돌아왔다고!,,Flash_Talk,,Flash,
 사용자,오오...,,,bg_SSD_Restored,,
 ,파란색으로 빛나는 광섬유들의 나열에 감탄사가 입 밖으로 새어 나왔다.,,,,,
