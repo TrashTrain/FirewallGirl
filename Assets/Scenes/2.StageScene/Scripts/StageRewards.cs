@@ -22,7 +22,11 @@ public static class StageRewards
     {
         var store = PlayerStateSaveManager.instance;
         PlayerSaveData data = store.PendingRestoreData;
-        if (data != null) data.map = StageSaveManager.Map;
+        if (data != null)
+        {
+            data.map = StageSaveManager.Map;
+            data.record = RunRecord.Current.Copy();
+        }
         else data = store.BuildSaveData(StageSaveManager.CurrentStageIdx);
         if (data != null) store.Save(data);
     }

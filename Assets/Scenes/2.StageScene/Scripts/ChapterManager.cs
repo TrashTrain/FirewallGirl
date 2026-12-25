@@ -127,6 +127,7 @@ public class ChapterManager
     /// <summary>최종 챕터이면 게임 클리어, 아니면 다음 챕터 덱 편집으로 이동한다.</summary>
     private void FinishBossClear()
     {
+        RunRecord.Current.stages++;
         ChapterData current = GetCurrentChapter();
         if (current != null && current.isFinalChapter)
         {

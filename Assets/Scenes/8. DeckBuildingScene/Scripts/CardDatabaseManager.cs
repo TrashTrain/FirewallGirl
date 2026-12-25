@@ -95,9 +95,10 @@ public class CardDatabaseManager : MonoBehaviour
         CardObject card = Instantiate(original);
         card.name = original.cardName;
         masterDeck.Add(card);
+        RunRecord.Current.gained.Add(original.cardIndex);
     }
 
-    /// <summary>덱을 짤 때 고를 수 있는 카드. 커먼은 처음부터 한 장씩 있고, 새 게임에서는 지난 게임의 카드를 버린다.</summary>
+    /// <summary>덱을 짤 때 고를 수 있는 카드. 커먼은 처음부터 한 장씩 있고, 새 게임에서는 지난 게임의 카드를 버리고 이어받은 카드만 더한다.</summary>
     public List<CardObject> GetOwnedCards(bool newRun)
     {
         var owned = new List<CardObject>();
@@ -108,6 +109,9 @@ public class CardDatabaseManager : MonoBehaviour
         }
         foreach (CardObject card in cardDictionary.Values)
             if (card.rank == AugmentRank.Common && !owned.Exists(mine => mine.cardIndex == card.cardIndex)) owned.Add(card);
+        // 지난 게임이 끝날 때 고른 카드. 커먼을 골랐으면 같은 카드가 한 장 더 생긴다.
+        if (newRun && TutorialManager.instance == null)
+            owned.InsertRange(0, RunRecord.NextCards.ConvertAll(GetCardById).FindAll(card => card));
         return owned;
     }
 

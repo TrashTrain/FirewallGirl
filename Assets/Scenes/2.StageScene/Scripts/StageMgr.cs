@@ -88,6 +88,7 @@ public class StageMgr : MonoBehaviour
             Map.wins = save.clearedStageIds.Count;
             StageSaveManager.Write();
         }
+        RunRecord.Restore(save.record);
         PlayerStateSaveManager.instance.SetPendingRestore(save);
     }
 

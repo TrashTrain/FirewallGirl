@@ -88,6 +88,7 @@ public class PlayerStateSaveManager
             fullHP = pm.MaxHP,
             baseStats = pm.GetBaseStats(),
             loopCount = pm.loopCount,
+            record = RunRecord.Current.Copy(),
             resumeStageIndex = resumeStageIndex,
             currentChapterId = ChapterManager.instance.CurrentChapterId
         };

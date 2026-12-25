@@ -33,6 +33,7 @@ public class MainScreenBG : MonoBehaviour
         PlayerStateSaveManager.instance.ClearPendingRestore();
         PlayerStateSaveManager.instance.IsLoadingFromSave = false;
         StageSaveManager.ResetStage();
+        RunRecord.Reset();
         // 씬을 넘어 남아 있는 아이가 지난 게임의 체력, 능력치, 증강을 새 게임으로 가져가지 않게 한다.
         if (PlayerManager.instance) Destroy(PlayerManager.instance.gameObject);
         // 처음 시작하는 플레이어는 프롤로그와 튜토리얼을 거친다.

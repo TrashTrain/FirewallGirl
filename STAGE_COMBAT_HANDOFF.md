@@ -156,6 +156,8 @@
 - [PlayerSaveData.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSaveData.cs)에 `collectedData`, `highestCollection`, `frameDropStacks`를 추가했다. 이전 세이브에서 없는 정수 필드는 0으로 시작한다.
 - 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 중 종료하는 경로는 전투 진입 당시의 스냅샷을 저장한다.
 - [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
+- [RunRecord.cs](<Assets/Scenes/11. GameOverScene/Scripts/RunRecord.cs>)는 한 판의 처치 수, 클리어한 스테이지 수, 얻은 카드를 센다. 저장 파일의 `record`에 들어가므로 이어하기를 해도 이어진다. 다음 판으로 가져갈 카드 번호는 새 게임이 저장 파일을 지워도 남도록 PlayerPrefs의 `CarriedCards`에 따로 둔다.
+- [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 마지막 저장부터 이어할 수 있다.
 
 <a id="timing"></a>
 ## 7. 플레이어와 적의 행동 간격
@@ -317,7 +319,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 <a id="next-todo"></a>
 ### 다음에 이어서 할 작업
 
-**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴), 전투 UI(유리 HUD), 스테이지 방식은 적용했다. 카드 24장도 적용했다. 증강 후보는 아직 넣지 않았다.
+**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴), 전투 UI(유리 HUD), 스테이지 방식은 적용했다. 카드 24장과 증강 24개, 게임 오버 화면과 카드 이어받기도 적용했다.
 
 전투 화면의 조합 칸은 [CombinationPanel.cs](Assets/Scenes/4.BattleScene/Scripts/UI/CombinationPanel.cs), 상태 칸은 [StatusChips.cs](Assets/Scenes/4.BattleScene/Scripts/UI/StatusChips.cs)가 그린다. 미리보기 값과 실제 적용은 `PlayerManager.CardDeltas` 하나를 함께 쓴다. 그림은 [hud_sprites.py](ConceptArt/UI/hud_sprites.py)로 만들고, 전투 씬 여섯 개와 튜토리얼이 같은 프리팹을 쓴다.
 
@@ -326,7 +328,8 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 1. **소리**: 배경음과 효과음을 준비하는 방법을 정한 뒤 넣는다.
 2. **난이도 조정**: 사람이 기본 덱으로 처음부터 끝까지 플레이하고 적과 루트킷의 수치를 고친다. 적이 두 번 행동하던 결함을 고쳤으므로 이전에 느낀 난이도와 다를 수 있다.
 3. **그림 확인**: 새로 만든 플래시 표정 5장, 빠진 손동작 자세, 프롤로그와 엔딩 그림의 분위기를 확인받는다. 자세한 내용은 [STORY_QUESTIONS.md](STORY_QUESTIONS.md)에 있다.
-4. **튜토리얼의 웜 배치**: 웜 세 마리가 서로 겹치고 맨 오른쪽 한 마리가 화면 끝에 걸린다. 간격이나 크기를 줄일지 정한다.
+4. **게임 오버 화면의 아이 그림**: 지금은 무릎을 세우고 앉은 그림이다. 무릎을 꿇고 바닥에 주저앉은 자세로 다시 그리려 했으나 2026-12-26에 Codex 이미지 사용 한도가 찼다. 한도는 2026-12-28 03:05쯤 풀린다. `python ConceptArt/Story/gen_ai_down.py kneel`로 그린 뒤 여백을 자르고 900픽셀로 줄여 `Assets/Resources/Characters/AI_Down.png`에 덮어쓴다.
+5. **튜토리얼의 웜 배치**: 웜 세 마리가 서로 겹치고 맨 오른쪽 한 마리가 화면 끝에 걸린다. 간격이나 크기를 줄일지 정한다.
 
 <a id="next-notes"></a>
 ### 변경 시 주의점

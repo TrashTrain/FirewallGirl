@@ -35,6 +35,9 @@ public static class StageSaveManager
     /// <summary>칸을 끝내고 지도를 다음 상태로 넘긴다.</summary>
     public static void ClearStage(int room)
     {
+        // 수리와 출구는 싸우지 않으므로 클리어한 스테이지로 세지 않는다.
+        StageRoom cleared = Map.rooms[room];
+        if (!cleared.done && cleared.kind is RoomKind.Battle or RoomKind.Elite) RunRecord.Current.stages++;
         Map.Complete(room);
         Write();
     }

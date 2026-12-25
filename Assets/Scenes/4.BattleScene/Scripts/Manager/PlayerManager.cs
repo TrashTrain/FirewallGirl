@@ -190,6 +190,7 @@ public partial class PlayerManager : MonoBehaviour
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += DropLostCards;
             if (cardPrefab == null)
                 cardPrefab = Resources.Load<GameObject>("Prefabs/NewCard");
             if (handContainer == null)
@@ -224,6 +225,12 @@ public partial class PlayerManager : MonoBehaviour
         UpdateUI();
     }
     
+    // 카드를 담은 채 전투가 끝나면 카드는 사라지고 목록에만 남는다. 새 씬의 UI가 시작하기 전에 지운다.
+    private void DropLostCards(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode) =>
+        sequenceQueue.RemoveAll(card => !card);
+
+    private void OnDestroy() => UnityEngine.SceneManagement.SceneManager.sceneLoaded -= DropLostCards;
+
     public void SetSceneReferences(Transform container)
     {
         this.handContainer = container;
@@ -1374,6 +1381,7 @@ public partial class PlayerManager : MonoBehaviour
     // 3. 몬스터 처치 시 호출할 함수 (Virus 스크립트에서 호출)
     public void TriggerVirusKilled(Virus killedVirus)
     {
+        RunRecord.Current.kills++;
         BattleContext context = new BattleContext 
         {
             player = this,
@@ -1405,6 +1413,7 @@ public partial class PlayerManager : MonoBehaviour
 
         ResetSkills();
         loopCount = 0;
+        RunRecord.Reset();
         activeAugments.Clear();
         activeModifiers.Clear();
         cannotGainDefenseTurns = 0;

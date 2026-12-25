@@ -21,7 +21,7 @@ public sealed class AutoPlay : MonoBehaviour
     bool auto = true, panel = true, assist = true, everyStage, finished;
     float speed = 2, lastMove, nextShot;
     int turns, shot;
-    string status = "", mark = "";
+    string status = "", mark = "", battle = "";
     GUIStyle text, button;
 
     static string Arg(string key)
@@ -73,8 +73,9 @@ public sealed class AutoPlay : MonoBehaviour
     IEnumerator Step()
     {
         if (StoryPlayer.Playing) return StoryStep();
-        if (PlayerManager.instance && PlayerManager.instance.currentHP <= 0 && Time.timeScale == 0) return Retry();
         string scene = SceneManager.GetActiveScene().name;
+        if (scene == GameOverScreen.SceneName) return Retry();
+        battle = scene;
         if (scene == "MainScene") return MainStep();
         if (scene == "PrologueScene") return PrologueStep();
         if (scene == "TutorialScene") return TutorialStep();
@@ -234,11 +235,12 @@ public sealed class AutoPlay : MonoBehaviour
 
     IEnumerator Retry()
     {
+        // 쓰러지면 게임 오버 씬으로 넘어간다. 화면을 잠깐 보여 준 뒤 그 전투로 돌아온다.
         status = "쓰러져서 다시 도전";
-        yield return Rest(2);
+        yield return Rest(4);
         Time.timeScale = 1;
         PlayerManager.instance.currentHP = PlayerManager.instance.MaxHP;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        SceneManager.LoadScene(battle);
         yield return null;
         yield return null;
     }
@@ -366,13 +368,14 @@ public sealed class AutoPlay : MonoBehaviour
         if (Story) DestroyImmediate(Story.gameObject); // 이어지는 콜백 없이 닫는다.
         BattleTalk.Clear();
         Time.timeScale = 1;
-        finished = false;
+        finished = RunRecord.Won = false;
         turns = 0;
         TutorialManager.instance = null;
         ChapterManager.instance.ResetToChapter1();
         StageSaveManager.ResetStage();
         var player = PlayerManager.instance;
         if (player) { player.isTutorialMode = false; player.ResetForNewRun(); }
+        RunRecord.Reset();
         Moved("jump" + target + Time.realtimeSinceStartup);
         StoryFlow.PrologueDone = target > 0;
         if (target == 0) SceneManager.LoadScene("MainScene");
@@ -411,7 +414,7 @@ public sealed class AutoPlay : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F3)) SkipScene();
         if (Input.GetKeyDown(KeyCode.F4)) panel = !panel;
         if (!StoryPlayer.Playing && Time.timeScale > 0) Time.timeScale = auto ? speed : 1;
-        if (!finished && GameManager.Instance && GameManager.Instance.gameClearPanel && GameManager.Instance.gameClearPanel.activeInHierarchy) Finish();
+        if (!finished && RunRecord.Won && SceneManager.GetActiveScene().name == GameOverScreen.SceneName) Finish();
         if (Arg("-shots") is { } folder && Time.realtimeSinceStartup > nextShot)
         {
             nextShot = Time.realtimeSinceStartup + 4;
