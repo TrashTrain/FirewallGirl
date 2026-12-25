@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SsdRootkit
   m_EditorClassIdentifier: 
   virusIndex: 106
-  virusImage: {fileID: 21300000, guid: 326024bbbd0360643a386aed8b93942c, type: 3}
+  virusImage: {fileID: 21300000, guid: 652fafc2e8983eacad72ff1bdbf4ed01, type: 3}
   virusName: Rootkit
   virusAtk: 6
   virusDef: 0
