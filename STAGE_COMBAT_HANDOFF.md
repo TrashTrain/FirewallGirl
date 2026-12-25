@@ -77,8 +77,10 @@
 - 얻은 카드는 바로 덱에 들어가고 같은 카드도 여러 장 가질 수 있다. 챕터를 깨면 가진 카드에서 10장을 다시 고르며, 남은 카드는 `CardDatabaseManager.bench`에 보관하고 저장한다. 새 게임은 커먼 20장으로만 덱을 짠다.
 - 카드는 48장이다. 능력치 변화 말고 하는 일은 에셋의 `skill`로 정하고 [PlayerSkills.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSkills.cs)에서 처리한다. 조합 미리보기와 실제 적용은 `Effect`의 같은 계산을 쓴다. `Copy`부터는 조합하지 않고 누르는 즉시 발동한다.
 - **새 카드에는 반드시 부정 수치(`negativeStatValue`)를 넣는다.** 이 게임의 핵심 규칙이다. 카드의 핵심 능력이 아닌 능력치에서 깎는다. 카드별 수치는 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md#cards)에 있다.
+- 증강은 28개다. 새로 넣은 24개는 `SkillAugment` 에셋의 `skill`, `gain`(좋은 효과), `loss`(부정 효과)로 정한다. 얻을 때, 전투를 시작할 때, 적을 처치할 때의 효과는 [SkillAugment.cs](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/Augments/SkillAugment.cs)에, 조합과 피격에 걸리는 효과는 [PlayerAugments.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerAugments.cs)에 있다. **증강에도 반드시 부정 효과를 넣는다.** 레어 이상은 한 번만 나온다.
+- 적이 `TakeDamage`를 거치지 않고 플레이어 체력을 깎을 때는 `PlayerManager.Harm`을 쓴다. `currentHP`를 직접 줄이면 `비상 복구`가 걸리지 않는다.
 - 검역 피해와 역추적 피해는 적의 동작이 모두 끝난 뒤에 준다. 동작 도중에 적이 사라지면 적 턴이 멈춘다.
-- 보스 보상은 `ChapterManager.CoBossReward`가 띄운다. 유니크와 에픽 증강이 합쳐서 3개 이상이면 증강도 고른다. 지금은 유니크 하나뿐이라 카드만 나온다.
+- 보스 보상은 `ChapterManager.CoBossReward`가 띄운다. 아직 얻지 않은 유니크와 에픽 증강이 3개 이상이면 증강도 고른다.
 - 기본 방어력은 공격을 막으면 영구히 깎인다. 의도한 규칙이다.
 - 1~3챕터는 보스가 열리면 남은 칸을 고를 수 없다.
 - 증강 선택 횟수와 회복량은 `StageMap.Picks`와 `HealPercent`, 적 강화는 `AttackBonus`와 `HealthScale`에서 고친다. 전투에는 `VirusSpawn.Strengthen`이 적용한다.

@@ -115,6 +115,7 @@ public class ChapterManager
         VirusSpawn.instance.EndBattle();
         for (float wait = 0; wait < 5 && PlayerManager.instance.ResolvingTurn; wait += Time.deltaTime) yield return null;
         if (PlayerManager.instance.currentHP <= 0) yield break;
+        PlayerManager.instance.BattleWon();
 
         bool done = false;
         reward.SetBossReward(() => done = true);

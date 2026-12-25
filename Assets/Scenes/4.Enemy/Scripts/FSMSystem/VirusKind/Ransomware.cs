@@ -68,7 +68,7 @@ public class Ransomware : Virus
 
             if (costSpent < RequiredCost)
             {
-                PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - PenaltyDamage);
+                PlayerManager.instance.Harm(PenaltyDamage);
                 PlayerManager.instance.PlayHitMotion();
                 Debug.Log($"[Ransomware] 요구 미충족 (사용 코스트: {costSpent}) → 체력 {PenaltyDamage} 피해");
 

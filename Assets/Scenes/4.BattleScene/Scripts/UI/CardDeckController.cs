@@ -168,8 +168,10 @@ public class CardDeckController : MonoBehaviour
         bool swapStats = BossUnrendered.CardInfoDeceptionActive && !hideStats;
 
         // 긍/부 반전: 실제 값은 그대로지만 표시되는 수치를 교차
-        int shownPosValue = swapStats ? data.negativeStatValue : data.positiveStatValue;
-        int shownNegValue = swapStats ? data.positiveStatValue : data.negativeStatValue;
+        var (pos, neg) = PlayerManager.instance ? PlayerManager.instance.Boost(pCard ? pCard.Type : data.cardType, data.positiveStatValue, data.negativeStatValue)
+            : (data.positiveStatValue, data.negativeStatValue);
+        int shownPosValue = swapStats ? neg : pos;
+        int shownNegValue = swapStats ? pos : neg;
         StatType shownPosType = swapStats ? data.negativeStatType : data.positiveStatType;
         StatType shownNegType = swapStats ? data.positiveStatType : data.negativeStatType;
 
@@ -231,7 +233,7 @@ public class CardDeckController : MonoBehaviour
             string posStatName = hideInfo ? "???" : swapStats ? data.NegativeName : data.PositiveName;
             TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(detailView, "PositiveStat/Text");
             if (detailPosText != null)
-                detailPosText.text = $"{posStatName} <color=#E24E3A>{posDisplay}</color>";
+                detailPosText.text = CardObject.StatLine(posStatName, shownPosValue, posDisplay, "#E24E3A");
 
             Image detailPosIcon = FindChild<Image>(detailView, "PositiveStat");
             if (detailPosIcon != null) detailPosIcon.sprite = hideInfo ? null : GetStatIcon(shownPosType);
@@ -239,7 +241,7 @@ public class CardDeckController : MonoBehaviour
             string negStatName = hideInfo ? "???" : swapStats ? data.PositiveName : data.NegativeName;
             TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(detailView, "NegativeStat/Text");
             if (detailNegText != null)
-                detailNegText.text = $"{negStatName} <color=#4152E5>{negDisplay}</color>";
+                detailNegText.text = CardObject.StatLine(negStatName, shownNegValue, negDisplay, "#4152E5");
 
             Image detailNegIcon = FindChild<Image>(detailView, "NegativeStat");
             if (detailNegIcon != null) detailNegIcon.sprite = hideInfo ? null : GetStatIcon(shownNegType);

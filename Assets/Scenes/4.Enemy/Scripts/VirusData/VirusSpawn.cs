@@ -218,6 +218,7 @@ public class VirusSpawn : MonoBehaviour
             while (PlayerManager.instance.ResolvingTurn) yield return null;
             yield return null;
             if (PlayerManager.instance.currentHP <= 0) yield break;
+            PlayerManager.instance.BattleWon();
         }
         OnAllEnemiesDefeated?.Invoke();
 

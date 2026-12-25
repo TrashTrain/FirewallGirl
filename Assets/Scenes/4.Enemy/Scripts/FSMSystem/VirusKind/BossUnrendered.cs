@@ -1375,7 +1375,7 @@ public class BossUnrendered : Virus
             if (PlayerManager.instance == null) yield break;
             if (!GameManager.PlayerTurn) yield break;
 
-            PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - 5);
+            PlayerManager.instance.Harm(5);
             PlayerManager.instance.PlayHitMotion();
             PlayerManager.instance.UpdateUI();
             Debug.Log("[BossUnrendered] 그래픽-스킵: 방어도 무시 5 피해");

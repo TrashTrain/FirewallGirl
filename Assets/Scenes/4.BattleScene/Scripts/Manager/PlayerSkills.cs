@@ -31,7 +31,7 @@ public partial class PlayerManager
     private struct SkillContext
     {
         public int hand, vaccines, usedVaccines;
-        public bool quarantined, signed;
+        public bool quarantined, signed, crisis;
     }
 
     private CardType TypeNow(PlayerCard card) =>
@@ -45,6 +45,7 @@ public partial class PlayerManager
             hand = handCards.FindAll(card => card && !card.isFakeCard && !sequenceQueue.Contains(card)).Count,
             vaccines = sequenceQueue.FindAll(card => TypeNow(card) == CardType.Vaccine).Count,
             usedVaccines = battleVaccines,
+            crisis = InCrisis,
             signed = sequenceQueue.Exists(card => card.cardData.skill == CardSkill.Signature),
             quarantined = Foes().Exists(foe => foe.Quarantine > 0)
                 || sequenceQueue.Exists(card => card.cardData.skill is CardSkill.Quarantine or CardSkill.QuarantineAll)
@@ -56,6 +57,7 @@ public partial class PlayerManager
     private static (int gain, int loss) Effect(PlayerCard card, int pos, int neg, SkillContext context, int defense, int lostHP, int lostLastTurn)
     {
         CardSkill skill = card.cardData.skill;
+        if (context.crisis && neg < 0) neg = 0;
         if (skill == CardSkill.MemoryDump) neg *= context.hand;
         if (context.signed && skill != CardSkill.Signature && neg < 0) neg = -((1 - neg) / 2);
         int gain = skill switch
@@ -80,8 +82,8 @@ public partial class PlayerManager
         var (gain, loss) = Effect(card, pos, neg, context, DefensePower, MaxHP - currentHP, lostLastTurn);
         if (data.skill == CardSkill.AutoUpdate)
         {
-            AddLastingStat(data.positiveStatType, gain);
-            AddLastingStat(data.negativeStatType, loss);
+            AddLastingStat(data.positiveStatType, gain, UpdateTurns, data.cardName);
+            AddLastingStat(data.negativeStatType, loss, UpdateTurns, data.cardName);
             return;
         }
         AddTurnStatDelta(data.positiveStatType, gain);
@@ -105,11 +107,11 @@ public partial class PlayerManager
             case CardSkill.Pierce: pierce = true; break;
             case CardSkill.Backdoor: pendingDraw += pos; break;
         }
-        AddTurnStatDelta(data.negativeStatType, loss);
+        ApplyLoss(data.negativeStatType, loss);
     }
 
-    // 자동 업데이트처럼 여러 턴 이어지는 변화. 방어 불가와 방어 배율은 한 턴짜리와 똑같이 따른다.
-    private void AddLastingStat(StatType stat, int value)
+    // 자동 업데이트나 증강처럼 정해진 턴 동안 이어지는 변화. 방어 불가와 방어 배율은 한 턴짜리와 똑같이 따른다.
+    private void AddLastingStat(StatType stat, int value, int turns, string source)
     {
         if (stat == StatType.Defense && value > 0)
         {
@@ -119,8 +121,8 @@ public partial class PlayerManager
         if (value == 0) return;
         activeModifiers.Add(new StatModifier
         {
-            statType = stat, amount = value, durationTurns = UpdateTurns, isBuff = value > 0, fromCard = true,
-            descriptionText = $"자동 업데이트\n{GetStatNameKorean(stat)} {value:+#;-#;0}"
+            statType = stat, amount = value, durationTurns = turns, isBuff = value > 0, fromCard = true,
+            descriptionText = $"{source}\n{GetStatNameKorean(stat)} {value:+#;-#;0}"
         });
     }
 
@@ -149,7 +151,7 @@ public partial class PlayerManager
 
     private void UseSkill(PlayerCard card)
     {
-        var (pos, neg) = CardDeltas(card, 1f);
+        int pos = CardDeltas(card, 1f).pos;
         switch (card.cardData.skill)
         {
             case CardSkill.Copy:
@@ -165,8 +167,10 @@ public partial class PlayerManager
                 break;
             case CardSkill.PowerSave: powerSave += pos; break;
         }
-        AddTurnStatDelta(card.cardData.negativeStatType, neg);
+        ApplyLoss(card.cardData.negativeStatType, SpecialLoss(card));
     }
+
+    private int SpecialLoss(PlayerCard card) => InCrisis ? 0 : CardDeltas(card, 1f).neg;
 
     // 보스가 직접 관리하는 상태는 지워도 되살아나므로 건드리지 않는다.
     private bool RemoveDebuff()
@@ -247,17 +251,24 @@ public partial class PlayerManager
         acting = null;
         picking = CardSkill.None;
         activeModifiers.RemoveAll(mod => mod.fromCard);
+        ResetAugments();
     }
 
     // 지속 효과의 남은 턴을 깎은 뒤, 한 턴짜리 능력치를 지우기 전에 부른다.
     private void EndSkillTurn()
     {
         int left = turnDeltaStats[(int)StatType.Defense];
-        if (keepDefense && !isDefenseRetained && left > 0)
+        string source = "이중 방화벽";
+        if (!keepDefense)
+        {
+            source = "방어 유지";
+            left = battleTurn > 0 ? left * Gain(AugmentSkill.KeepDefense) / 100 : 0;
+        }
+        if (!isDefenseRetained && left > 0)
             activeModifiers.Add(new StatModifier
             {
                 statType = StatType.Defense, amount = left, durationTurns = 1, isBuff = true, fromCard = true,
-                descriptionText = "이중 방화벽\n지난 턴에 남은 방어력"
+                descriptionText = $"{source}\n지난 턴에 남은 방어력 +{left}"
             });
         keepDefense = false;
         extraCombos = counter = 0;
@@ -294,25 +305,28 @@ public partial class PlayerManager
     public void BeginEnemyAction(Virus enemy)
     {
         acting = enemy;
-        blocked = 0;
+        blocked = blockedHits = 0;
     }
 
-    /// <summary>행동을 마친 적에게 역추적 피해를 돌려준다. 동작 도중에 쓰러지면 연출이 끊기므로 끝난 뒤에 준다.</summary>
+    /// <summary>행동을 마친 적에게 역추적과 가시 방화벽의 피해를 돌려준다. 동작 도중에 쓰러지면 연출이 끊기므로 끝난 뒤에 준다.</summary>
     public void EndEnemyAction()
     {
         Virus enemy = acting;
         acting = null;
-        if (counter > 0 && blocked > 0 && enemy && enemy.virusData.CurHpCnt > 0)
-            enemy.ApplyDamage(blocked / 2 + counter);
+        if (blocked <= 0) return;
+        nextAttack += Loss(AugmentSkill.Thorns) * blockedHits;
+        int damage = Gain(AugmentSkill.Thorns) * blockedHits + (counter > 0 ? blocked / 2 + counter : 0);
+        if (damage > 0 && enemy && enemy.virusData.CurHpCnt > 0) enemy.ApplyDamage(damage);
     }
 
     public void AddSkillStatus(System.Action<string, bool, int> add)
     {
-        if (extraCombos > 0) add($"실행 취소\n이번 턴에 조합 {extraCombos}번 더 사용", true, extraCombos);
+        if (extraCombos > 0) add($"추가 조합\n이번 턴에 조합 {extraCombos}번 더 사용", true, extraCombos);
         if (pierce) add("강제 실행\n이번 턴 공격이 적의 방어력을 무시", true, 0);
         if (keepDefense) add("이중 방화벽\n남은 방어력이 다음 턴까지 유지", true, 0);
         if (counter > 0) add($"역추적\n공격을 막으면 막은 피해의 절반 + {counter}을 돌려줌", true, counter);
         if (pendingDraw > 0) add($"백도어\n다음 턴에 카드 {pendingDraw}장 더 뽑음", true, pendingDraw);
         if (powerSave > 0) add($"절전 모드\n남은 코스트를 최대 {powerSave}까지 다음 턴으로 넘김", true, powerSave);
+        AddAugmentStatus(add);
     }
 }

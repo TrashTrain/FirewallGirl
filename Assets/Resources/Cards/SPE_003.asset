@@ -16,15 +16,13 @@ MonoBehaviour:
   cardName: "\uBE44\uC6A9 \uC808\uAC10"
   cardNameEng: COST REDUCTION
   cardImage: {fileID: 0}
-  positiveStatType: 0
+  positiveStatType: 2
   negativeStatType: 0
   cardType: 4
-  positiveStatValue: 0
-  negativeStatValue: 0
+  positiveStatValue: 1
+  negativeStatValue: -3
   cost: 2
   coolTime: 0
-  summaryDescription: "\uB2E4\uC74C \uD134\uC5D0 \uC0AC\uC6A9\uD558\uB294 \uCE74\uB4DC\uC758
-    \uCF54\uC2A4\uD2B8 -1 (\uD574\uB2F9 \uD134\uB9CC \uC801\uC6A9)"
-  description: "\uCD5C\uACE0\uC758 \uD6A8\uC728\uB85C \uC2F8\uC6B4\uB2E4."
-  nextTurnCostDiscountPerCard: 1
+  summaryDescription: "\ub2e4\uc74c \ud134\uc5d0 \uc4f0\ub294 \uce74\ub4dc\ub9c8\ub2e4\n\ucf54\uc2a4\ud2b8 \ud560\uc778 <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ucd5c\uace0\uc758 \ud6a8\uc728\ub85c \uc2f8\uc6b4\ub2e4.\n\uc544\ub07c\ub290\ub77c \uc774\ubc88 \ud134 \uacf5\uaca9\uc774 \uc57d\ud574\uc9c4\ub2e4."
   rank: 1

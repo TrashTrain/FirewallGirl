@@ -19,6 +19,7 @@ public class PlayerSaveData
     public int collectedData;
     public int highestCollection;
     public int frameDropStacks;
+    public int loopCount;
 }
 
 [Serializable]

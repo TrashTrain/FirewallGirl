@@ -279,7 +279,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
         if (harm > 0)
         {
             // 카드 비용과 달리 감염과 폭탄 피해로는 쓰러질 수 있다.
-            Player.currentHP = Mathf.Max(0, Player.currentHP - harm);
+            Player.Harm(harm);
             Player.PlayHitMotion();
             Player.UpdateUI();
             if (Player.currentHP <= 0) { Defeat(); yield break; }

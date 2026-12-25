@@ -32,6 +32,7 @@ public class Virus : MonoBehaviour
     /// <summary>보스 서브클래스의 OnDeath()에서 호출. OnBossDeath 이벤트를 발행한다.</summary>
     protected void InvokeOnDeathBoss()
     {
+        PlayerManager.instance.TriggerVirusKilled(this);
         OnBossDeath?.Invoke();
     }
 
@@ -710,6 +711,7 @@ public class Virus : MonoBehaviour
     // ���� ó���� ����ϴ� �Լ� �߰�
     protected virtual void OnDeath()
     {
+        if (PlayerManager.instance) PlayerManager.instance.TriggerVirusKilled(this);
         VirusSpawn.instance.SetDiscountVirusCount();
         
         if (VirusSpawn.instance.virusCnt <= 0)

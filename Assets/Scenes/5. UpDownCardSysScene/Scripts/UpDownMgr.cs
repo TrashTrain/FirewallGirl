@@ -92,7 +92,7 @@ public class UpDownMgr : MonoBehaviour
             source = RewardSource.Boss;
             // 보스에게서 나올 수 있는 등급의 증강이 세 칸을 채울 만큼 있을 때만 증강도 고른다.
             int high = 0;
-            foreach (AugmentBase augment in Resources.LoadAll<AugmentBase>("Augments"))
+            foreach (AugmentBase augment in AugmentPool())
                 if (RewardTable.Allows(source, augment.rank)) high++;
             augments = high >= Card.Length ? 1 : 0;
         }
@@ -248,12 +248,20 @@ public class UpDownMgr : MonoBehaviour
     //         clickHandler.Init(index, OnCardClicked);
     //     }
     // }
-    
+    // 레어 이상은 한 번만 얻는다. 튜토리얼은 정해진 전투를 바꾸지 않는 증강만 보여 준다.
+    private static List<AugmentBase> AugmentPool()
+    {
+        var pool = new List<AugmentBase>(Resources.LoadAll<AugmentBase>("Augments"));
+        if (TutorialManager.instance != null) pool.RemoveAll(augment => augment is SkillAugment);
+        else pool.RemoveAll(augment => augment.rank != AugmentRank.Common && PlayerManager.instance.HasAugment(augment));
+        return pool;
+    }
+
     public void CardSystem()
     {
         currentAugmentRewards.Clear();
         // 패치는 뽑을 때마다 내용이 달라지므로 한 화면에 여러 개 나올 수 있다.
-        var drawn = RewardTable.Draw(Resources.LoadAll<AugmentBase>("Augments"), augment => augment.rank, source, Card.Length,
+        var drawn = RewardTable.Draw(AugmentPool(), augment => augment.rank, source, Card.Length,
             augment => augment is PlayerStatRandomizeAugment);
 
         for (int i = 0; i < Card.Length; i++)

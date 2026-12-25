@@ -9,6 +9,10 @@ public class OverclockCardObject : CardObject, ISpecialCardEffect
     [SerializeField] private int thisTurnCostBonus = 2;
     [SerializeField] private int nextTurnMaxCostPenalty = 3;
 
+    // 부정 효과가 다음 턴 코스트라서 능력치 칸 대신 이름으로 적는다.
+    public override string PositiveName => $"코스트 <color=#E24E3A>+{thisTurnCostBonus}</color>";
+    public override string NegativeName => $"다음 코스트 <color=#4152E5>-{nextTurnMaxCostPenalty}</color>";
+
     public void ApplyEffect(PlayerManager player)
     {
         // 이번 턴: 현재 코스트와 최대 코스트를 함께 +2 (AddTurnStatDelta가 turnDeltaStats를 통해 둘 다 반영)

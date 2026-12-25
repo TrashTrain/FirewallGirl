@@ -166,7 +166,7 @@ public class DeckManager : MonoBehaviour
         TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(cardObj.transform, "PositiveStat/Text");
         if (detailPosText != null)
         {
-            detailPosText.text = $"{posStatName} <color=#E24E3A>{data.positiveStatValue.ToString("+#;-#;0")}</color>";
+            detailPosText.text = CardObject.StatLine(posStatName, data.positiveStatValue, data.positiveStatValue.ToString("+#;-#;0"), "#E24E3A");
         }
 
         Image detailPosIcon = FindChild<Image>(cardObj.transform, "PositiveStat");
@@ -177,7 +177,7 @@ public class DeckManager : MonoBehaviour
         TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(cardObj.transform, "NegativeStat/Text");
         if (detailNegText != null)
         {
-            detailNegText.text = $"{negStatName} <color=#4152E5>{data.negativeStatValue.ToString("+#;-#;0")}</color>";
+            detailNegText.text = CardObject.StatLine(negStatName, data.negativeStatValue, data.negativeStatValue.ToString("+#;-#;0"), "#4152E5");
         }
     
         Image detailNegIcon = FindChild<Image>(cardObj.transform, "NegativeStat");

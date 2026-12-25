@@ -134,8 +134,12 @@ public class CardDatabaseManager : MonoBehaviour
             }
             CardObject clone = Instantiate(original);
             clone.name = original.cardName;
-            clone.positiveStatValue = cardSave.positiveStatValue;
-            clone.negativeStatValue = cardSave.negativeStatValue;
+            // 부정 수치가 없던 때에 저장한 특수 카드는 지금 수치를 쓴다.
+            if (cardSave.positiveStatValue != 0 || cardSave.negativeStatValue != 0)
+            {
+                clone.positiveStatValue = cardSave.positiveStatValue;
+                clone.negativeStatValue = cardSave.negativeStatValue;
+            }
             clone.cost              = cardSave.cost;
             clone.coolTime          = cardSave.coolTime;
             cards.Add(clone);
