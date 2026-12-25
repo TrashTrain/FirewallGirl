@@ -39,8 +39,11 @@ public class Ransomware : Virus
 
     private IEnumerator CoApplyRansomware()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return CoSpecial(ApplyDemand);
+    }
 
+    private void ApplyDemand()
+    {
         bool isDebuffActive = true;
 
         ActiveEffect effect = new ActiveEffect(
@@ -94,7 +97,5 @@ public class Ransomware : Virus
 
         EnemyTurnManager.OnPlayerTurnEnded += handler;
         affectedPlayer.OnStatusEffectsCleared += cleanseHandler;
-
-        yield return new WaitForSeconds(0.5f);
     }
 }

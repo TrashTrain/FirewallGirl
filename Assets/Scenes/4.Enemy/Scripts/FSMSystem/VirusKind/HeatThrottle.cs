@@ -56,10 +56,12 @@ public class HeatThrottle : Virus
     // 스로틀링: 방어도 +5, [과열] 카운터 +1. 임계 도달 시 즉시 자동 [과열] 발동.
     private IEnumerator CoThrottle()
     {
-        virusData.DefCnt += ThrottleDefGain;
         _overheatCounter++;
-        UpdateData();
-        yield return CoNudge();
+        yield return CoGuard(() =>
+        {
+            virusData.DefCnt += ThrottleDefGain;
+            UpdateData();
+        });
 
         if (_overheatCounter >= OverheatThreshold)
             yield return CoOverheat();
@@ -68,57 +70,27 @@ public class HeatThrottle : Virus
     // 저전력 타격: 공격력만큼 피해 (세 몬스터 중 가장 낮은 고정 데미지)
     private IEnumerator CoLowPowerStrike()
     {
-        yield return CoCustomAttack(virusData.AtkDmg);
+        yield return CoMobStrike(() =>
+        {
+            HitPlayer(virusData.AtkDmg);
+            GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
+        });
     }
 
     // 과열: 자동 발동 — 자해(현재 방어도 × 30%) + 방어도/과열 카운터 초기화
     private IEnumerator CoOverheat()
     {
-        int selfDmg = Mathf.RoundToInt(virusData.DefCnt * OverheatSelfDamageRatio);
-        virusData.DefCnt = 0;
-        _overheatCounter = 0;
-        _recoveryTurn = true;
-
-        if (selfDmg > 0)
+        yield return CoSpecial(() =>
         {
+            int selfDmg = Mathf.RoundToInt(virusData.DefCnt * OverheatSelfDamageRatio);
+            virusData.DefCnt = 0;
+            _overheatCounter = 0;
+            _recoveryTurn = true;
             virusData.CurHpCnt = Mathf.Max(0, virusData.CurHpCnt - selfDmg);
             UpdateData();
             Debug.Log($"[HeatThrottle] 과열 발동 — 자해 {selfDmg}, 남은 체력 {virusData.CurHpCnt}");
-        }
+        });
 
-        if (virusData.CurHpCnt <= 0)
-        {
-            OnDeath();
-            yield break;
-        }
-
-        yield return CoNudge();
-    }
-
-    // ─── 연출 헬퍼 ────────────────────────────────────────────────
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
+        if (virusData.CurHpCnt <= 0) OnDeath();
     }
 }

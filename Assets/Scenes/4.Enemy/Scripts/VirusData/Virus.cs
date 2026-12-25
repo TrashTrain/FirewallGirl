@@ -37,13 +37,10 @@ public class Virus : MonoBehaviour
 
     private Coroutine _actionCo;
     protected Vector3 _originPos;
-    private Vector3 _originScale;
 
     [Header("Action Params")]
     private float atkMoveDuration = 0.3f;
     private float atkPause = 0.1f;
-    private float supScaleMul = 1.15f;
-    private float supDuration = 0.5f;
     private float defYOffset = 0.20f;
     private float defDuration = 0.3f;
 
@@ -90,7 +87,6 @@ public class Virus : MonoBehaviour
     private void Awake()
     {
         _originPos = transform.position;
-        _originScale = transform.localScale;
     }
 
     protected virtual void Start()
@@ -334,7 +330,7 @@ public class Virus : MonoBehaviour
         if (damage <= 0 || !player) return;
         bool blocked = player.currentHP >= before;
         var attack = move ?? Strike;
-        CombatImpact.Play(GetComponent<SpriteRenderer>(), point, attack.Accent, blocked, origin);
+        CombatImpact.Play(GetComponent<SpriteRenderer>(), point, Mob ? Mob.Accent : attack.Accent, blocked, origin);
         if (blocked || !contact.HasValue) return;
         if (TryGetComponent(out StrikeEffects effects)) effects.Ignite(point, attack.BurstIndex);
         if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
@@ -356,45 +352,182 @@ public class Virus : MonoBehaviour
             yield break;
         }
 
-        // 공격 상태가 없는 일반 적과 루트킷은 기존 이동을 유지한다.
-        Vector3 start = _originPos;
-        Vector3 target = player.transform.position;
-        target.y = start.y;
-        yield return LerpPos(start, target, atkMoveDuration);
-        if (!feint) player.TakeDamage(virusData.AtkDmg);
-        if (atkPause > 0f) yield return new WaitForSeconds(atkPause);
-        yield return LerpPos(target, start, atkMoveDuration);
-        transform.position = start;
+        // 일반 몬스터는 MobMotion으로, 공격 상태가 없는 나머지는 이동만으로 공격한다.
+        yield return CoMobStrike(() =>
+        {
+            if (!feint) HitPlayer(virusData.AtkDmg);
+        });
     }
 
     protected IEnumerator CoSupport()
     {
-        // ��ǥ: Ŀ���ٰ� �۾��� + ���ݷ� ����
-        ChangeAtkValue(3);
-        UpdateData();
-
-        Vector3 start = _originScale;
-        Vector3 big = start * supScaleMul;
-
-        yield return LerpScale(start, big, supDuration);
-        yield return LerpScale(big, start, supDuration);
-
-        transform.localScale = start;
+        yield return CoSpecial(() =>
+        {
+            ChangeAtkValue(3);
+            UpdateData();
+        });
     }
 
     protected IEnumerator CoDefend()
     {
-        // ��ǥ: y������ �ö󰬴� ������ + ���� ����
-        ChangeDefenseValue(3);
-        UpdateData();
-        
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, defYOffset, 0f);
+        yield return CoGuard(() =>
+        {
+            ChangeDefenseValue(3);
+            UpdateData();
+        });
+    }
 
-        yield return LerpPos(start, up, defDuration);
-        yield return LerpPos(up, start, defDuration);
+    // ─── 일반 몬스터의 동작 ──────────────────────────────────────
+    // 핵심 자세만 끊어 보여 준다. MobMotion이 없는 적은 이동만으로 표현한다.
+    private MobMotion _mob;
+    protected MobMotion Mob => _mob ? _mob : _mob = GetComponent<MobMotion>();
 
-        transform.position = start;
+    protected void ShowPose(MobMotion.Pose pose)
+    {
+        // 자세 그림은 대기 그림보다 칸이 크므로 체력 바는 대기 때의 자리를 지킨다.
+        AttackHome ??= GetComponent<SpriteRenderer>().bounds;
+        Mob.Show(pose);
+    }
+
+    private void RestPose()
+    {
+        AttackHome = null;
+        if (Mob) Mob.Rest();
+    }
+
+    /// <summary>플레이어 앞까지 돌진해 때리고 돌아온다. onHit은 타격 순간에 한 번 실행한다.</summary>
+    protected IEnumerator CoMobStrike(System.Action onHit)
+    {
+        var player = PlayerManager.instance;
+        if (!player) yield break;
+        Vector3 home = _originPos;
+
+        if (!Mob)
+        {
+            Vector3 target = player.transform.position;
+            target.y = home.y;
+            yield return LerpPos(home, target, atkMoveDuration);
+            onHit?.Invoke();
+            if (atkPause > 0f) yield return new WaitForSeconds(atkPause);
+            yield return LerpPos(target, home, atkMoveDuration);
+            yield break;
+        }
+
+        const float windup = .28f, dash = .12f, stop = .16f, back = .2f;
+        Bounds body = GetComponent<SpriteRenderer>().bounds;
+        Vector3 front = home;
+        front.x = player.transform.TransformPoint(.16f, 0f, 0f).x + body.extents.x * .85f;
+        // 줄이 다른 적도 플레이어의 발 높이로 뛰어든다.
+        front.y += player.GetComponent<SpriteRenderer>().bounds.min.y - body.min.y;
+        Vector3 pullback = new Vector3(body.extents.x * .18f, 0f, 0f);
+        Vector3 lift = new Vector3(0f, body.extents.y * .22f, 0f);
+        try
+        {
+            ShowPose(MobMotion.Pose.Windup);
+            for (float t = 0f; t < windup; t += Time.deltaTime)
+            {
+                transform.position = home + pullback * Mathf.SmoothStep(0f, 1f, t / windup);
+                yield return null;
+            }
+            ShowPose(MobMotion.Pose.Dash);
+            for (float t = 0f; t < dash; t += Time.deltaTime)
+            {
+                float u = t / dash;
+                Mob.Trail();
+                transform.position = Vector3.Lerp(home + pullback, front, u) + lift * (4f * u * (1f - u));
+                yield return null;
+            }
+            transform.position = front;
+            ShowPose(MobMotion.Pose.Strike);
+            onHit?.Invoke();
+            yield return new WaitForSeconds(stop);
+            Mob.Rest();
+            yield return LerpPos(front, home, back);
+        }
+        finally
+        {
+            if (this)
+            {
+                transform.position = home;
+                RestPose();
+            }
+        }
+    }
+
+    /// <summary>방어 자세를 취한다. 효과는 자세를 잡는 순간 적용한다.</summary>
+    protected IEnumerator CoGuard(System.Action effect = null)
+    {
+        effect?.Invoke();
+        if (!Mob)
+        {
+            yield return CoNudge();
+            yield break;
+        }
+        try
+        {
+            ShowPose(MobMotion.Pose.Guard);
+            yield return CoShake(.6f, .03f);
+        }
+        finally
+        {
+            if (this) RestPose();
+        }
+    }
+
+    /// <summary>특수능력. 힘을 모은 뒤 발동 자세로 바뀌는 순간 효과를 적용한다.</summary>
+    /// <param name="first">방어를 겸하는 능력은 준비 자세 대신 방어 자세로 시작한다.</param>
+    protected IEnumerator CoSpecial(System.Action effect = null, MobMotion.Pose first = MobMotion.Pose.Charge)
+    {
+        if (!Mob)
+        {
+            effect?.Invoke();
+            yield return CoNudge();
+            yield break;
+        }
+        try
+        {
+            ShowPose(first);
+            yield return CoShake(.36f, .02f);
+            ShowPose(MobMotion.Pose.Release);
+            effect?.Invoke();
+            yield return CoShake(.5f, .05f);
+        }
+        finally
+        {
+            if (this) RestPose();
+        }
+    }
+
+    // 자세를 잡은 순간 몸이 살짝 튀었다가 멈춘다.
+    protected IEnumerator CoShake(float seconds, float strength)
+    {
+        Vector3 home = _originPos;
+        float size = GetComponent<SpriteRenderer>().bounds.extents.y * strength;
+        for (float t = 0f; t < seconds; t += Time.deltaTime)
+        {
+            transform.position = home + Vector3.up * (size * Mathf.Abs(Mathf.Sin(t * 30f)) * Mathf.Clamp01(1f - t * 5f));
+            yield return null;
+        }
+        transform.position = home;
+    }
+
+    protected IEnumerator CoNudge()
+    {
+        Vector3 up = _originPos + new Vector3(0f, defYOffset, 0f);
+        yield return LerpPos(_originPos, up, defDuration);
+        yield return LerpPos(up, _originPos, defDuration);
+    }
+
+    private Coroutine _flinch;
+
+    // 방어도로 전부 막으면 방어 자세를 잠깐 보여 준다.
+    private IEnumerator CoBlock()
+    {
+        ShowPose(MobMotion.Pose.Guard);
+        HoldAction(HitLength);
+        yield return CoShake(HitLength, .04f);
+        RestPose();
+        _flinch = null;
     }
 
     protected IEnumerator LerpPos(Vector3 start, Vector3 target, float dur)
@@ -410,19 +543,6 @@ public class Virus : MonoBehaviour
             yield return null;
         }
         transform.position = target;
-    }
-
-    private IEnumerator LerpScale(Vector3 a, Vector3 b, float dur)
-    {
-        float t = 0f;
-        dur = Mathf.Max(0.0001f, dur);
-        while (t < 1f)
-        {
-            t += Time.deltaTime / dur;
-            transform.localScale = Vector3.Lerp(a, b, t);
-            yield return null;
-        }
-        transform.localScale = b;
     }
 
     public IEnumerator CoDoOneAction()
@@ -462,6 +582,7 @@ public class Virus : MonoBehaviour
     public virtual int ApplyDamage(int damage)
     {
         int remaining = damage;
+        bool blocked = damage > 0 && virusData.DefCnt >= damage;
         
         // ���� ����
         if (virusData.DefCnt > 0)
@@ -487,6 +608,10 @@ public class Virus : MonoBehaviour
         {
             // Death state�� ���� ����
             OnDeath();
+        }
+        else if (blocked && Mob && isActiveAndEnabled)
+        {
+            _flinch ??= StartCoroutine(CoBlock());
         }
 
         return remaining;

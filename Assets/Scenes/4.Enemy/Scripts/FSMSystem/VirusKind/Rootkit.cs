@@ -37,38 +37,25 @@ public class Rootkit : Virus
     // 방어도 무시 관통 공격 — TakeDamage() 우회, currentHP에 직접 피해
     private IEnumerator CoPenetrateAttack()
     {
-        Transform playerTr = PlayerManager.instance.transform;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-
-        PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - virusData.AtkDmg);
-        PlayerManager.instance.PlayHitMotion();
-        PlayerManager.instance.UpdateUI();
-
-        if (PlayerManager.instance.currentHP <= 0)
-            GameManager.Instance.GameOver();
-
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
+        yield return CoMobStrike(() =>
+        {
+            var player = PlayerManager.instance;
+            player.currentHP = Mathf.Max(0, player.currentHP - virusData.AtkDmg);
+            player.PlayHitMotion();
+            player.UpdateUI();
+            CombatImpact.Play(GetComponent<SpriteRenderer>(), player.transform.TransformPoint(.16f, .08f, 0f), Mob ? Mob.Accent : Color.red, false);
+            if (player.currentHP <= 0) GameManager.Instance.GameOver();
+        });
     }
 
     // 자신 방어도 대량 획득
     private IEnumerator CoRootHide()
     {
-        virusData.DefCnt += SelfDefGain;
-        UpdateData();
-
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-
-        yield return LerpPos(start, up, 0.3f);
-        yield return LerpPos(up, start, 0.3f);
-        transform.position = start;
+        // 몸을 숨긴 뒤 뿌리를 세운다.
+        yield return CoSpecial(() =>
+        {
+            virusData.DefCnt += SelfDefGain;
+            UpdateData();
+        }, MobMotion.Pose.Guard);
     }
 }

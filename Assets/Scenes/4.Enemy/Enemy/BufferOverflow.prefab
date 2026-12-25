@@ -368,6 +368,7 @@ GameObject:
   - component: {fileID: 8417594000677923796}
   - component: {fileID: 8272428929108233376}
   - component: {fileID: 6588648903538788023}
+  - component: {fileID: 826619150889304066}
   m_Layer: 0
   m_Name: BufferOverflow
   m_TagString: Virus
@@ -764,3 +765,32 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &826619150889304066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4295011050589630858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 1056454760429344801, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  - {fileID: 431050884467809486, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  - {fileID: 219737954366469174, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  - {fileID: 954093107094748908, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  - {fileID: 1076206849879558549, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  - {fileID: 101610732720288603, guid: e7d24438a4484bf24bc103fd00ae5cd9, type: 3}
+  poses:
+  - {fileID: 831143116897359837, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  - {fileID: 677084772456315901, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  - {fileID: 346137499077634007, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  - {fileID: 48436825695277251, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  - {fileID: 105315158663667903, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  - {fileID: 135311774126953127, guid: 39fb6b4db855d5740941ef176f7f73da, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.5098, b: 0.09804, a: 1}

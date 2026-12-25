@@ -97,6 +97,7 @@ GameObject:
   - component: {fileID: 4262550203008204325}
   - component: {fileID: 3929262779921184523}
   - component: {fileID: 2705366596291040663}
+  - component: {fileID: 663790450824007556}
   m_Layer: 0
   m_Name: SsdRootkit
   m_TagString: Virus
@@ -764,3 +765,32 @@ MonoBehaviour:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
+--- !u!114 &663790450824007556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380774503740790372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 909819852430424001, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  - {fileID: 825652955562832788, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  - {fileID: 738159376144710006, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  - {fileID: 263558856216713987, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  - {fileID: 34951790554188504, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  - {fileID: 145082766908714902, guid: 4bc4a0951c7318c60dfa9351951f4c51, type: 3}
+  poses:
+  - {fileID: 346265278755709681, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  - {fileID: 914765155357637495, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  - {fileID: 261515050316237291, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  - {fileID: 35356694336056978, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  - {fileID: 647599772757025722, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  - {fileID: 1057862165496642921, guid: 057ca0e410e237f302a83993c39502fc, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.1373, b: 0.3922, a: 1}

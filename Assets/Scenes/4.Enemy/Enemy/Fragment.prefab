@@ -454,6 +454,7 @@ GameObject:
   - component: {fileID: 1817695764487812285}
   - component: {fileID: 8821376747490323573}
   - component: {fileID: 6874324056291538115}
+  - component: {fileID: 899780707017442392}
   m_Layer: 0
   m_Name: Fragment
   m_TagString: Virus
@@ -766,3 +767,44 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &899780707017442392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4134025563653443744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 1090509651082280140, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  - {fileID: 570981254816772540, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  - {fileID: 461602512803405805, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  - {fileID: 86610720249880092, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  - {fileID: 851345941684460311, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  - {fileID: 152560552122969806, guid: e1679e8cb7ca0916481a4f5369585e2d, type: 3}
+  poses:
+  - {fileID: 635884864096903782, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  - {fileID: 415141290516598621, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  - {fileID: 153793085879301319, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  - {fileID: 816342768851268973, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  - {fileID: 988351786855235826, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  - {fileID: 895200237490988317, guid: 182f353c3f5c76fa9c47f268175eabe3, type: 3}
+  mergedIdle:
+  - {fileID: 1032209872247460415, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  - {fileID: 1001187834389737886, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  - {fileID: 851763082411159495, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  - {fileID: 664460870251513977, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  - {fileID: 369272588410952638, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  - {fileID: 905744072651465662, guid: c328924dc483b89e1c82306d9bf5431b, type: 3}
+  mergedPoses:
+  - {fileID: 370256298471699353, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  - {fileID: 531448695620778341, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  - {fileID: 34203458337066134, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  - {fileID: 347612662234327619, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  - {fileID: 882867221324087771, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  - {fileID: 494283264136018147, guid: aefdfd4112d5bced0be1001c53643d5d, type: 3}
+  accent: {r: 1, g: 0.549, b: 0.1176, a: 1}

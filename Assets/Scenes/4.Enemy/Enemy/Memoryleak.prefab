@@ -97,6 +97,7 @@ GameObject:
   - component: {fileID: 4262550203008204325}
   - component: {fileID: 3929262779921184523}
   - component: {fileID: 2705366596291040663}
+  - component: {fileID: 271546914951951422}
   m_Layer: 0
   m_Name: Memoryleak
   m_TagString: Virus
@@ -764,3 +765,32 @@ MonoBehaviour:
   stateIcons: []
   tooltipPanel: {fileID: 0}
   tooltipText: {fileID: 0}
+--- !u!114 &271546914951951422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1380774503740790372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 184806678984164630, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  - {fileID: 480417214046240462, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  - {fileID: 522081860099625943, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  - {fileID: 69451830028528420, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  - {fileID: 359690622254621828, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  - {fileID: 1053232077578332811, guid: 6dc487575c1f59d914a11e6ae1de98c7, type: 3}
+  poses:
+  - {fileID: 700633817761416017, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  - {fileID: 990942832286716933, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  - {fileID: 460123908668272536, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  - {fileID: 591691283396975270, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  - {fileID: 636286059550385230, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  - {fileID: 155660478123009664, guid: fac34b1528da693ae5469a794214bd83, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.1765, b: 0.5098, a: 1}

@@ -81,53 +81,31 @@ public class VramBuffer : Virus
     // 데이터 압축: 저장된 버퍼량만큼 방어도로 전환
     private IEnumerator CoCompress()
     {
-        if (_buffer > 0)
+        yield return CoSpecial(() =>
         {
             virusData.DefCnt += _buffer;
             _buffer = 0;
             UpdateData();
-        }
-        yield return CoNudge();
+        });
     }
 
     // 병목 타격: 공격력만큼 피해
     private IEnumerator CoBottleneckStrike()
     {
-        yield return CoCustomAttack(virusData.AtkDmg);
+        yield return CoMobStrike(() =>
+        {
+            HitPlayer(virusData.AtkDmg);
+            GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
+        });
     }
 
     // 캐시 미스: 방어도 +3 (버퍼 없을 때 보험용 소량 방어)
     private IEnumerator CoCacheMiss()
     {
-        virusData.DefCnt += CacheMissDef;
-        UpdateData();
-        yield return CoNudge();
-    }
-
-    // ─── 연출 헬퍼 ────────────────────────────────────────────────
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
+        yield return CoGuard(() =>
+        {
+            virusData.DefCnt += CacheMissDef;
+            UpdateData();
+        });
     }
 }

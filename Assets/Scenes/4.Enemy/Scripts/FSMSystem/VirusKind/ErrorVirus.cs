@@ -54,10 +54,11 @@ public class ErrorVirus : Virus
     private IEnumerator CoApplyDebuff()
     {
         Debug.Log($"[ErrorVirus] 시스템 에러 발생! 디버프 시전: {_nextDebuff}");
+        yield return CoSpecial(ApplyDebuff);
+    }
 
-        // 디버프 시전 연출 대기 시간
-        yield return new WaitForSeconds(0.5f);
-
+    private void ApplyDebuff()
+    {
         // 플레이어 매니저가 존재하는지 확인
         if (PlayerManager.instance != null)
         {
@@ -87,7 +88,5 @@ public class ErrorVirus : Virus
                 //    break;
             }
         }
-
-        yield return new WaitForSeconds(0.5f);
     }
 }

@@ -83,8 +83,7 @@ public class RamLeak : Virus
     {
         int amount = _chargedNext ? InjectCharged : InjectBase;
         _chargedNext = false;
-        LeakDataManager.Instance.AddLeak(amount);
-        yield return CoNudge();
+        yield return CoSpecial(() => LeakDataManager.Instance.AddLeak(amount));
     }
 
     // 오염 타격: (공격력 + 현재 누수 스택) 피해 + 누수 1스택 추가
@@ -92,7 +91,7 @@ public class RamLeak : Virus
     {
         int leak = LeakDataManager.Instance.LeakStacks;
         int dmg = virusData.AtkDmg + leak;
-        yield return CoCustomAttack(dmg);
+        yield return CoMobStrike(() => HitPlayer(dmg));
         LeakDataManager.Instance.AddLeak(1);
     }
 
@@ -100,7 +99,7 @@ public class RamLeak : Virus
     private IEnumerator CoCharge()
     {
         _chargedNext = true;
-        yield return CoNudge();
+        yield return CoGuard(); // 촉수를 말아 힘을 모은다
     }
 
     // ─── 사망 처리 ────────────────────────────────────────────────
@@ -108,31 +107,5 @@ public class RamLeak : Virus
     {
         LeakDataManager.Instance.ResetLeak(); // 처치 시 [누수] 전량 초기화
         base.OnDeath();
-    }
-
-    // ─── 연출 헬퍼 ────────────────────────────────────────────────
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
     }
 }

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6339276852436432745}
   - component: {fileID: 701382035758780225}
   - component: {fileID: 5749112490975705846}
+  - component: {fileID: 807121742840649947}
   m_Layer: 0
   m_Name: CoolerFan
   m_TagString: Virus
@@ -764,3 +765,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 5660121066661490721}
   m_maskType: 0
+--- !u!114 &807121742840649947
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2607271845062905676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 1087380589456858065, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  - {fileID: 761676904979151305, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  - {fileID: 403490989686598979, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  - {fileID: 1141089144448436226, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  - {fileID: 1062596910338685168, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  - {fileID: 355699868245099924, guid: 48a492b9bd1ddadd4490bf6b72551826, type: 3}
+  poses:
+  - {fileID: 981783422504279231, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  - {fileID: 152353804705167212, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  - {fileID: 935430488790261709, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  - {fileID: 473670592882555966, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  - {fileID: 863487590582699335, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  - {fileID: 342079757304183524, guid: 69465faf5d2472c4f1eb05be3063c27c, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 0.7451, g: 0.2745, b: 1, a: 1}

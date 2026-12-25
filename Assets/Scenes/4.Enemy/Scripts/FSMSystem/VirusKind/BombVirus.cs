@@ -40,7 +40,7 @@ public class BombVirus : Virus
         {
             // 폭발 턴이 아닐 때는 가만히 대기하며 턴 넘김
             Debug.Log($"[BombVirus] 자폭까지 남은 턴: {2 - _turnCount}");
-            yield return new WaitForSeconds(0.5f);
+            yield return CoSpecial();
         }
 
         _turnCount++;
@@ -50,6 +50,16 @@ public class BombVirus : Virus
     private IEnumerator CoExplosion()
     {
         Debug.Log("[BombVirus] 폭발합니다!");
+
+        // 웅크렸다가 부풀어 오른 뒤 터진다.
+        if (Mob)
+        {
+            ShowPose(MobMotion.Pose.Windup);
+            yield return CoShake(0.35f, 0.03f);
+            ShowPose(MobMotion.Pose.Dash);
+            yield return CoShake(0.35f, 0.08f);
+            ShowPose(MobMotion.Pose.Strike);
+        }
 
         if (CameraShake.Instance != null)
         {

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2254598666288240468}
   - component: {fileID: -5882444665404044205}
   - component: {fileID: 980862754021673770}
+  - component: {fileID: 309925667964977503}
   m_Layer: 0
   m_Name: Ramleak
   m_TagString: Virus
@@ -764,3 +765,32 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &309925667964977503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 697729877109588637}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 117261557965741266, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  - {fileID: 152202529321353255, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  - {fileID: 210817657363532097, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  - {fileID: 679648919365644874, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  - {fileID: 624212851602952871, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  - {fileID: 810827178992460658, guid: b51c43359e541babeb468415dc10b112, type: 3}
+  poses:
+  - {fileID: 297511602729484744, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  - {fileID: 910610154738947922, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  - {fileID: 501400292048898479, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  - {fileID: 359462598157187768, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  - {fileID: 752599957490772959, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  - {fileID: 969834292503864282, guid: a3b9327817c4aee8f304828a7d9a5485, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.5882, b: 0.1176, a: 1}

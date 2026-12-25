@@ -2,7 +2,7 @@
   "schema": 1,
   "project": "FirewallGirl",
   "purpose": "이 프로젝트에서 앞으로 이미지와 애니메이션을 제작할 때 적용할 기본 원화. 캐릭터별 파일과 실루엣, 색상, 소품을 먼저 확인한다.",
-  "style": "가는 남색 윤곽선과 평면적인 셀 채색. 전투용 도트는 같은 색과 특징을 유지한다. 언렌더드 네 형태는 검은 가면, 보라색 회로와 메시가 드러나는 신체 일부를 공유한다.",
+  "style": "남색 윤곽선과 평면적인 셀 채색. 관리자 5종은 아이의 대화 그림에 맞춘 그림이 기준이고, ConceptArt/Administrators의 이전 원화는 보관용이다. 전투용 도트는 같은 색과 특징을 유지한다. 언렌더드 네 형태는 검은 가면, 보라색 회로와 메시가 드러나는 신체 일부를 공유한다.",
   "references": [
     {
       "id": "Archive",
@@ -10,21 +10,21 @@
       "role": "administrator",
       "stage": 1,
       "visual": "하늘색 장발, 맨발, 흰 드레스, HDD 고리와 폴더",
-      "file": "ConceptArt/Administrators/01-HDD-Archive.png",
+      "file": "ConceptArt/Story/Masters/Administrators/Archive.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "c7a203ef6126c360128ab351a6cbb4f0e6e1c269e63d1467086e7bc715ce7d86"
+      "sha256": "9835f9fe8196b15c1d6137f65fe6e72fb609cdc020b56c3a4ab852e0dd2b0eb4"
     },
     {
       "id": "Flash",
       "name": "플래시",
       "role": "administrator",
       "stage": 2,
-      "visual": "고글과 갈색 머리, 검붉은 레이싱 슈트와 SSD",
-      "file": "ConceptArt/Administrators/02-SSD-Flash.png",
+      "visual": "고글과 묶은 갈색 머리, 검은색과 빨간색 레이싱 슈트, 헬멧과 SSD",
+      "file": "ConceptArt/Story/Masters/Administrators/Flash.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "03ca8257c31bc6bc05339c194dc56d63512c4d37b6eea93d81e6cd76a5ca926e"
+      "sha256": "2818dabc48a34e2e887da8ad41156f77e62c29fc60a4f2032885118c04f5b94b"
     },
     {
       "id": "Tempo",
@@ -32,10 +32,10 @@
       "role": "administrator",
       "stage": 3,
       "visual": "은발, 남색 코트, 장갑과 서류철",
-      "file": "ConceptArt/Administrators/03-RAM-Tempo.png",
+      "file": "ConceptArt/Story/Masters/Administrators/Tempo.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "3784c3309c44fb4bb83f3851f3cd6fa6371a95128463023b1a8641e3cd888b0f"
+      "sha256": "dff2b381d55d5b2c2327c7f124a7d570579e6303afe56eace0b5d043be06a4ca"
     },
     {
       "id": "Render",
@@ -43,10 +43,10 @@
       "role": "administrator",
       "stage": 4,
       "visual": "검은 곱슬머리와 가면, 보라색 회로 후드, 태블릿",
-      "file": "ConceptArt/Administrators/04-GPU-Render.png",
+      "file": "ConceptArt/Story/Masters/Administrators/Render.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "d37953b268a15ce698825dcd0d0bee3f00b8e8a5571e1d551c4e6deffce8f2c5"
+      "sha256": "c9c326b38bf7749f1e3485eddfc0000886088e460a2b8b74253a02b5fc79426b"
     },
     {
       "id": "Core",
@@ -54,10 +54,10 @@
       "role": "administrator",
       "stage": 5,
       "visual": "금발, 황금색 정장과 흰 망토, 청록색 칩",
-      "file": "ConceptArt/Administrators/05-CPU-Core.png",
+      "file": "ConceptArt/Story/Masters/Administrators/Core.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "be3a98ea2513e26942854c229d1ec1cec721b09c154b30ff48162c0fc135fa9c"
+      "sha256": "4a7c4f5c41358cddcebc2b7ff32eb8b89e97612162f89b708704bb5babb14f71"
     },
     {
       "id": "Zipp",

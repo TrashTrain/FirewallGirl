@@ -146,26 +146,28 @@ public class Fragment : Virus
     {
         int count = Mathf.Max(1, FragmentCount);
         int dmg = virusData.AtkDmg * count;
-        yield return CoCustomAttack(dmg);
+        yield return CoMobStrike(() => HitPlayer(dmg));
     }
 
     // 강화 돌진: 공격력(10) 피해
     private IEnumerator CoEnhancedRush()
     {
-        yield return CoCustomAttack(virusData.AtkDmg);
+        yield return CoMobStrike(() => HitPlayer(virusData.AtkDmg));
     }
 
     // 합체: 강화형으로 전환
     private IEnumerator CoMerge()
     {
-        _phase = Phase.Enhanced;
-        virusData.HpCnt    = EnhancedHp;
-        virusData.CurHpCnt = EnhancedHp;
-        virusData.AtkDmg   = EnhancedAtk;
-        virusData.DefCnt   = 0;
-        SetSprite(_enhancedSprite);
-        UpdateData();
-        yield return CoNudge();
+        yield return CoSpecial(() =>
+        {
+            _phase = Phase.Enhanced;
+            virusData.HpCnt    = EnhancedHp;
+            virusData.CurHpCnt = EnhancedHp;
+            virusData.AtkDmg   = EnhancedAtk;
+            virusData.DefCnt   = 0;
+            SetSprite(_enhancedSprite);
+            UpdateData();
+        });
     }
 
     // ─── 피해 처리 ────────────────────────────────────────────────
@@ -243,6 +245,14 @@ public class Fragment : Virus
     {
         if (sp == null || _mainRenderer == null) return;
         _mainRenderer.sprite = sp;
+        if (Mob) Mob.SetMerged(sp == _enhancedSprite);
+    }
+
+    // 겹쳐 둔 파편도 맨 앞 파편과 같은 자세를 보여 준다.
+    private void LateUpdate()
+    {
+        foreach (var copy in _extraSprites)
+            if (copy && copy.gameObject.activeSelf) copy.sprite = _mainRenderer.sprite;
     }
 
     // 파편 수만큼 스프라이트를 겹쳐 표시 (메인 렌더러 1개 + 추가 복제본 (파편수-1)개)
@@ -287,30 +297,5 @@ public class Fragment : Virus
         sr.sortingOrder   = _mainRenderer.sortingOrder - index; // 메인보다 뒤에 깔림
         sr.color          = _mainRenderer.color;
         return sr;
-    }
-
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
     }
 }

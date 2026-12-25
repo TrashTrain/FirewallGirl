@@ -624,6 +624,7 @@ GameObject:
   - component: {fileID: 4826987618405116249}
   - component: {fileID: 3623407583490191551}
   - component: {fileID: 5118300220129445750}
+  - component: {fileID: 339541533907732359}
   m_Layer: 0
   m_Name: HeatThrottle
   m_TagString: Virus
@@ -764,3 +765,32 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &339541533907732359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7656661256119196720}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 1135286741031885304, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  - {fileID: 961087376786713442, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  - {fileID: 422137524348616264, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  - {fileID: 1111780267189958317, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  - {fileID: 359112713510788264, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  - {fileID: 389830626918576321, guid: 7705246ea2d247ba258cafe1d6a7dce7, type: 3}
+  poses:
+  - {fileID: 516419007868830081, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  - {fileID: 507901394408271897, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  - {fileID: 633534150010454925, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  - {fileID: 673178239978840305, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  - {fileID: 58803395797725596, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  - {fileID: 173517002243320628, guid: 02248975334212db3b042c3427045e4b, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.5882, b: 0.2353, a: 1}

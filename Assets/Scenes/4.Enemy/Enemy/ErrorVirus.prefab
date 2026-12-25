@@ -537,6 +537,7 @@ GameObject:
   - component: {fileID: 4172348680685026379}
   - component: {fileID: -3783424584099713725}
   - component: {fileID: 4700080939947792510}
+  - component: {fileID: 906396224835216239}
   m_Layer: 0
   m_Name: ErrorVirus
   m_TagString: Virus
@@ -763,3 +764,32 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!114 &906396224835216239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7422016813165637500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 795072419152643845, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  - {fileID: 343934760831250547, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  - {fileID: 838399074310367129, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  - {fileID: 718347022425490632, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  - {fileID: 1048205589798336565, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  - {fileID: 1152907584707035830, guid: e93d7642f5d6f731e9a3b9b059115600, type: 3}
+  poses:
+  - {fileID: 976626947447781703, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  - {fileID: 597371198697394159, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  - {fileID: 289226582619363537, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  - {fileID: 124390315624951078, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  - {fileID: 494250447345662242, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  - {fileID: 475884711881250404, guid: 05d427d1f2632fa393d962c082af4f23, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 0.2353, g: 0.9216, b: 0.9216, a: 1}

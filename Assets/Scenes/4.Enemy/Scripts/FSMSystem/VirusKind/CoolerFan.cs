@@ -63,48 +63,27 @@ public class CoolerFan : Virus
     {
         int amount = _boostedNext ? DefGainBoosted : DefGain;
         _boostedNext = false;
-        virusData.DefCnt += amount;
-        UpdateData();
-        yield return CoNudge();
+        yield return CoGuard(() =>
+        {
+            virusData.DefCnt += amount;
+            UpdateData();
+        });
     }
 
     // 미풍 타격: 공격력만큼 피해
     private IEnumerator CoGustStrike()
     {
-        yield return CoCustomAttack(virusData.AtkDmg);
+        yield return CoMobStrike(() =>
+        {
+            HitPlayer(virusData.AtkDmg);
+            GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
+        });
     }
 
     // 팬 가속: 다음 [방열 강화] 2배 고정
     private IEnumerator CoAccelerate()
     {
         _boostedNext = true;
-        yield return CoNudge();
-    }
-
-    // ─── 연출 헬퍼 ────────────────────────────────────────────────
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        GraphicOverloadManager.Instance.AddOverload(1); // 챕터4 몬스터 공격 시 [그래픽 과부하] +1
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
+        yield return CoSpecial();
     }
 }

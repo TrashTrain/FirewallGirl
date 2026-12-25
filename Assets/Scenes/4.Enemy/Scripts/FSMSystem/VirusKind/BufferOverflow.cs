@@ -67,13 +67,14 @@ public class BufferOverflow : Virus
     // 버퍼 충전: 방어도 누적, 충전 완료 시 다음 턴 방출 예고
     private IEnumerator CoBufferCharge()
     {
-        virusData.DefCnt += ChargeDef;
-        UpdateData();
-
         if (_chargeLeft > 0) _chargeLeft--;
         if (_chargeLeft == 0) _dischargePending = true; // 1턴 전 예고
 
-        yield return CoNudge();
+        yield return CoGuard(() =>
+        {
+            virusData.DefCnt += ChargeDef;
+            UpdateData();
+        });
     }
 
     // 과부하 방출: 공격력 × [누수] 스택 피해 + 다음 턴 카드 1장 봉쇄
@@ -84,8 +85,8 @@ public class BufferOverflow : Virus
         int leak = LeakDataManager.Instance.LeakStacks;
         int dmg = virusData.AtkDmg * leak;
 
-        if (dmg > 0) yield return CoCustomAttack(dmg);
-        else         yield return new WaitForSeconds(0.3f);
+        if (dmg > 0) yield return CoMobStrike(() => HitPlayer(dmg));
+        else         yield return CoSpecial();
 
         LeakDataManager.Instance.SealRandomCardNextTurn(1); // [과부하]
     }
@@ -93,9 +94,11 @@ public class BufferOverflow : Virus
     // 범람: 수집 -2, 누수 +1
     private IEnumerator CoFlood()
     {
-        LeakDataManager.Instance.ReduceCollect(2);
-        LeakDataManager.Instance.AddLeak(1);
-        yield return CoNudge();
+        yield return CoSpecial(() =>
+        {
+            LeakDataManager.Instance.ReduceCollect(2);
+            LeakDataManager.Instance.AddLeak(1);
+        });
     }
 
     // ─── 사망 처리 (폭발 저지) ────────────────────────────────────
@@ -119,31 +122,5 @@ public class BufferOverflow : Virus
         }
 
         base.OnDeath();
-    }
-
-    // ─── 연출 헬퍼 ────────────────────────────────────────────────
-    private IEnumerator CoCustomAttack(int damage)
-    {
-        Transform playerTr = PlayerManager.instance != null ? PlayerManager.instance.transform : null;
-        if (playerTr == null) yield break;
-
-        Vector3 start = _originPos;
-        Vector3 target = playerTr.position;
-        target.y = start.y;
-
-        yield return LerpPos(start, target, 0.3f);
-        PlayerManager.instance.TakeDamage(damage);
-        yield return new WaitForSeconds(0.1f);
-        yield return LerpPos(target, start, 0.3f);
-        transform.position = start;
-    }
-
-    private IEnumerator CoNudge()
-    {
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-        yield return LerpPos(start, up, 0.15f);
-        yield return LerpPos(up, start, 0.15f);
-        transform.position = start;
     }
 }
