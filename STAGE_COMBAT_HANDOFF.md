@@ -223,7 +223,9 @@
 
 - 이벤트 그림 4장, 복구된 구역 배경 5장, 프롤로그 배경과 이벤트 그림, 엔딩 배경 2장은 등록된 원화를 참조해 Codex로 만들었다. 원본은 `ConceptArt/Story/Masters`에 있고, [pack_story.py](ConceptArt/Story/pack_story.py)가 배경과 보스 초상을 `Assets/Resources`로 옮긴다.
 - **표정은 원화를 다시 그리지 않는다.** [pack_faces.py](ConceptArt/Story/pack_faces.py)가 원화의 몸, 머리, 얼굴 윤곽을 그대로 두고 눈, 눈썹(관리자는 입까지)만 얹는다. 고친 얼굴 조각은 `ConceptArt/Story/Masters/Expressions`에 있다. 전체를 새로 그리면 표정마다 얼굴형이 달라지므로, 새 표정도 이 방식으로 추가한다.
-- 관리자는 아이의 그림체로 새로 그린 `ConceptArt/Story/Masters/Administrators`를 쓴다. 플래시는 제시안 D(레이서), 나머지는 A안이고 제시안은 `ConceptArt/Story/AdminDesigns`에 있다. 표정은 [gen_admin_faces.py](ConceptArt/Story/gen_admin_faces.py)가 얼굴 칸만 확대해 고치고, `pack_faces.py`가 `AREA` 안에서 달라진 부분만 얹는다. 그림에 윤곽선이 이미 있으므로 바깥쪽에 약 0.7픽셀만 더한다.
+- 아카이브, 템포, 렌더, 코어는 `ConceptArt/Administrators`의 원화를 쓴다. 배경 지우기와 윤곽선은 `pack_faces.py`가 처리하고, 두께는 `OUT, IN`이다. 머리카락 사이에 흰 부분이 남으면 `HOLES`에 원화 좌표를 더하고, 틈에 떠 있는 조각은 `ERASE`에 더한다.
+- 플래시만 아이의 그림체로 새로 그린 `ConceptArt/Story/Masters/Administrators/Flash.png`(제시안 D 레이서)를 쓴다. 표정은 [gen_admin_faces.py](ConceptArt/Story/gen_admin_faces.py)가 얼굴 칸만 확대해 성격에 맞게 그리고, `pack_faces.py`가 `AREA` 안에서 달라진 부분만 얹는다. `Flash_Worry`는 호들갑스러운 걱정, `Flash_Concern`은 차분한 걱정이다.
+- 나머지 네 명도 새 그림체로 그려 봤으나 사용자가 원화로 되돌렸다. 그 그림과 표정은 `ConceptArt/Story/AdminDesigns`에 보관만 한다.
 - 슬픔, 결심, 분노는 `AI_Default`의 눈을 그대로 두고 윗눈꺼풀과 눈썹의 기울기만 바꾼다. 눈을 새로 그리면 얼굴이 어색해진다.
 - 아이의 웃는 얼굴은 프롤로그, 튜토리얼, 시나리오 모두 `AI_Smile`을 쓴다. `AI_Joy`는 파일만 남아 있고 쓰는 곳이 없다.
 - 아이의 표정은 `AI_Default`와 같은 552x480 도트다. 눈썹은 짧은 두 줄, 눈은 세로로 긴 모양에 하늘색 반사광, 눈 밑은 점 네 개로 그린다. 코는 짧은 선 하나이고 입은 옷깃에 가려 그리지 않는다. 고개가 기울어 있어 오른쪽 눈이 왼쪽 눈보다 약 8칸 높다.
@@ -350,7 +352,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 
 - 일반 몬스터 13종과 프래그먼트 강화형에 대기, 공격, 수비, 특수능력 동작을 넣었다. 만드는 방법과 자세 순서는 [몬스터 그림 문서](ConceptArt/Monsters/README.md)에 있다. 적의 수치와 효과는 바꾸지 않았다.
 - 웜을 굴착 칠성장어로 바꿨다.
-- 관리자 5명을 아이의 그림체로 다시 그리고 표정 15장도 새로 만들었다. 기준 원화 목록도 새 그림으로 바꿨다.
+- 플래시를 아이의 그림체로 다시 그리고 활발한 성격에 맞는 표정 5장을 만들었다. 진지한 대사 4곳은 차분한 걱정 얼굴로 바꿨다. 나머지 관리자 4명은 원화를 유지한다.
 - 아이의 슬픔, 결심, 분노, 놀람 표정을 고쳤다.
 - 보스 초상 5장에 남은 흰 부분을 지우고 윤곽선을 넣었다. 관리자 윤곽선은 전보다 얇다.
 - 일반전 1~4챕터를 네 턴씩 돌려 자세 전환, 제자리 복귀, 프래그먼트 합체와 재분열, 스로틀 과열을 확인했다. 자동 진행으로 1~5챕터 시작점에서 엔딩까지, 처음부터는 1챕터 끝까지 돌렸고 예외는 없었다.
