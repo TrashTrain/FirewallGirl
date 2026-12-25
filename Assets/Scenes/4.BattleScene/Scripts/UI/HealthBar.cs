@@ -1,11 +1,10 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class HealthBar : MonoBehaviour
 {
     public TextMeshProUGUI hpText;
-    [SerializeField] private Image fill;
+    [SerializeField] private GameObject[] healthBlocks;
 
     public void Start()
     {
@@ -14,8 +13,9 @@ public class HealthBar : MonoBehaviour
 
     public void UpdateHPBar(int current, int max)
     {
-        hpText.text = $"{current} / {max}";
-        // 조금이라도 남아 있으면 바가 보이게 한다.
-        fill.fillAmount = max <= 0 || current <= 0 ? 0 : Mathf.Max(.02f, (float)current / max);
+        hpText.text = $"{current}/{max}";
+        // 조금이라도 남아 있으면 한 칸은 보인다.
+        int on = max <= 0 ? 0 : Mathf.CeilToInt((float)current / max * healthBlocks.Length);
+        for (int i = 0; i < healthBlocks.Length; i++) healthBlocks[i].SetActive(i < on);
     }
 }
