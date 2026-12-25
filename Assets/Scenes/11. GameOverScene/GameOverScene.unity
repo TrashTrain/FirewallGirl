@@ -312,7 +312,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lostArt: {fileID: 21300000, guid: 6145f75b7e624f4aac7e2c844a46daf7, type: 3}
-  wonArt: {fileID: 21300000, guid: f868cc0820cb46aabfce945cfcf3c8d0, type: 3}
+  wonArt: {fileID: 21300000, guid: e30eabe5ab194994fa4003831fd7d427, type: 3}
+  wonBack: {fileID: 21300000, guid: 05e8a00b61e541d5aef61c3b1d8f37c4, type: 3}
 --- !u!4 &1830072603
 Transform:
   m_ObjectHideFlags: 0

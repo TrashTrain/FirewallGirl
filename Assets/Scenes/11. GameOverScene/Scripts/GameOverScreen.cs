@@ -10,12 +10,14 @@ public sealed class GameOverScreen : MonoBehaviour
 {
     public const string SceneName = "GameOverScene";
     const float FadeTime = .8f;
-    const int PerPage = 7;
 
     static readonly Color Blue = new Color32(26, 63, 196, 255), Pale = new Color32(188, 208, 255, 255),
         Gold = new Color32(255, 224, 138, 255), Bar = new Color32(63, 81, 224, 255), Paper = new Color32(247, 248, 255, 255);
 
-    [SerializeField] private Sprite lostArt, wonArt;
+    // 승리 화면의 색. 밝은 바탕 위에 쓴다.
+    static readonly Color Sky = new Color32(31, 85, 216, 255), Ink = new Color32(23, 48, 110, 255), Sun = new Color32(214, 104, 0, 255);
+
+    [SerializeField] private Sprite lostArt, wonArt, wonBack;
 
     private sealed class Slot
     {
@@ -29,6 +31,8 @@ public sealed class GameOverScreen : MonoBehaviour
     private readonly List<int> picked = new List<int>();
     private List<CardObject> pool;
     private int need, page;
+    private int perPage;
+    private float cardX, cardY, cardStep;
     private bool ready, leaving;
     private TextMeshProUGUI title, prompt, pageText;
     private Button previous, next;
@@ -135,7 +139,7 @@ public sealed class GameOverScreen : MonoBehaviour
 
     private void Update()
     {
-        if (prompt.gameObject.activeSelf) prompt.alpha = .65f + .35f * Mathf.Cos(Time.unscaledTime * 3);
+        if (prompt.gameObject.activeSelf) prompt.alpha = .82f + .18f * Mathf.Cos(Time.unscaledTime * 3);
     }
 
     private void Refresh()
@@ -148,6 +152,7 @@ public sealed class GameOverScreen : MonoBehaviour
             slot.check.SetActive(on);
         }
         title.text = need == 0 ? "이번에는 가져갈 카드가 없습니다."
+            : RunRecord.Won ? $"다음 플레이에 가져갈 카드를 {need}장 고르세요 <color=#D66800>({picked.Count} / {need})</color>"
             : $"다음 플레이에 복구할 카드를 {need}장 고르세요 <color=#FFE08A>({picked.Count} / {need})</color>";
         prompt.gameObject.SetActive(picked.Count >= need);
     }
@@ -156,51 +161,98 @@ public sealed class GameOverScreen : MonoBehaviour
 
     private void Build(RunRecord record)
     {
-        bool won = RunRecord.Won;
         Canvas canvas = StoryPlayer.CreateCanvas("GameOver", 100);
         canvas.transform.SetParent(transform, false);
         Transform root = canvas.transform;
-
-        Image back = StoryPlayer.Panel(root, "Back", Blue);
-        Stretch(back.rectTransform);
-        Press(back, Leave);
-
-        Image art = StoryPlayer.Panel(root, "AI", Color.white);
-        art.sprite = won ? wonArt : lostArt;
-        art.preserveAspect = true;
-        art.raycastTarget = false;
-        Put(art.rectTransform, 1130, 70, 700, 560);
-
-        Text(root, won ? ":)" : ":(", 150, 80, 400, 160, 150, Color.white);
-        Text(root, won ? "시스템을 무사히 지켜냈습니다." : "방화벽에 문제가 발생하여 게임이 중단되었습니다.", 150, 255, 1000, 60, 44, Color.white);
-        string code = won ? "완료 코드: FIREWALL_GIRL_ONLINE" : "중지 코드: FIREWALL_GIRL_DOWN";
-        string foe = won || RunRecord.Foe == "" ? "" : $"     마지막 상대: {RunRecord.Foe}";
-        Text(root, $"{code}     {(won ? "완료" : "발생")} 위치: {RunRecord.Place}{foe}", 150, 325, 1000, 40, 26, Pale);
-
-        Stat(root, 0, "처치한 적", record.kills);
-        Stat(root, 1, "클리어한 스테이지", record.stages);
-        Stat(root, 2, "획득한 카드", record.gained.Count);
-
-        title = Text(root, "", 150, 636, 1000, 42, 28, Color.white);
-        previous = Arrow(root, "◀", 84, () => Turn(-1));
-        next = Arrow(root, "▶", 1790, () => Turn(1));
-        pageText = Text(root, "", 1470, 636, 300, 42, 24, Pale, TextAlignmentOptions.Right);
-        prompt = Text(root, "아무곳이나 클릭 시 메인화면으로 이동", 460, 1000, 1000, 44, 28, Color.white, TextAlignmentOptions.Center);
-
+        if (RunRecord.Won) BuildWon(root, record);
+        else BuildLost(root, record);
         black = Cover(root);
         black.color = Color.black;
     }
 
-    private static void Stat(Transform root, int row, string label, int value)
+    /// <summary>블루스크린.</summary>
+    private void BuildLost(Transform root, RunRecord record)
     {
-        Text(root, label, 150, 412 + row * 62, 400, 56, 34, Color.white);
-        Text(root, value.ToString(), 480, 412 + row * 62, 200, 56, 40, Gold, TextAlignmentOptions.Right);
+        (perPage, cardX, cardY, cardStep) = (7, 150, 696, 233);
+        Image back = StoryPlayer.Panel(root, "Back", Blue);
+        Stretch(back.rectTransform);
+        Press(back, Leave);
+
+        Image art = Picture(root, "AI", lostArt);
+        art.preserveAspect = true;
+        Put(art.rectTransform, 1130, 70, 700, 560);
+
+        Text(root, ":(", 150, 80, 400, 160, 150, Color.white);
+        Text(root, "방화벽에 문제가 발생하여 게임이 중단되었습니다.", 150, 255, 1000, 60, 44, Color.white);
+        string foe = RunRecord.Foe == "" ? "" : $"     마지막 상대: {RunRecord.Foe}";
+        Text(root, $"중지 코드: FIREWALL_GIRL_DOWN     발생 위치: {RunRecord.Place}{foe}", 150, 325, 1000, 40, 26, Pale);
+
+        Stats(root, record, 150, 412, 62, Color.white, Gold);
+        title = Text(root, "", 150, 636, 1000, 42, 28, Color.white);
+        previous = Arrow(root, "◀", 84, 800, () => Turn(-1));
+        next = Arrow(root, "▶", 1790, 800, () => Turn(1));
+        pageText = Text(root, "", 1470, 636, 300, 42, 24, Pale, TextAlignmentOptions.Right);
+        prompt = Prompt(root, 1000, Color.white);
+    }
+
+    /// <summary>되살아난 컴퓨터의 아침 바탕화면. 엔딩 크레딧이 끝난 뒤에 나온다.</summary>
+    private void BuildWon(Transform root, RunRecord record)
+    {
+        (perPage, cardX, cardY, cardStep) = (5, 160, 652, 226);
+        Image back = StoryPlayer.Panel(root, "Back", Color.white);
+        back.sprite = wonBack;
+        Stretch(back.rectTransform);
+        Press(back, Leave);
+
+        // 작업 표시줄 뒤에 선 것처럼 아래를 자른다.
+        var frame = new GameObject("AIFrame", typeof(RectTransform), typeof(RectMask2D));
+        frame.transform.SetParent(root, false);
+        Put((RectTransform)frame.transform, 1270, 130, 640, 884);
+        Image art = Picture(frame.transform, "AI", wonArt);
+        Put(art.rectTransform, -290, 0, 980 * wonArt.rect.width / wonArt.rect.height, 980);
+
+        Image edge = StoryPlayer.Panel(root, "PanelEdge", Color.white);
+        edge.raycastTarget = false;
+        Put(edge.rectTransform, 140, 56, 1160, 896);
+        Image panel = StoryPlayer.Panel(root, "Panel", new Color32(226, 241, 255, 255));
+        panel.raycastTarget = false;
+        Put(panel.rectTransform, 144, 60, 1152, 888);
+
+        Text(root, "시스템 복구 완료!", 176, 84, 1080, 110, 92, Sky);
+        Text(root, "모든 구역이 정상으로 돌아왔습니다. 좋은 아침이에요!", 180, 206, 1080, 44, 30, Ink);
+        Stats(root, record, 180, 296, 68, Ink, Sun);
+        title = Text(root, "", 164, 592, 900, 42, 28, Ink);
+        previous = Arrow(root, "◀", 88, 756, () => Turn(-1));
+        next = Arrow(root, "▶", 1306, 756, () => Turn(1));
+        pageText = Text(root, "", 976, 592, 300, 42, 24, Ink, TextAlignmentOptions.Right);
+        prompt = Prompt(root, 960, Ink);
+    }
+
+    private static Image Picture(Transform parent, string label, Sprite sprite)
+    {
+        Image image = StoryPlayer.Panel(parent, label, Color.white);
+        image.sprite = sprite;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static TextMeshProUGUI Prompt(Transform root, float y, Color color) =>
+        Text(root, "아무곳이나 클릭 시 메인화면으로 이동", 460, y, 1000, 44, 28, color, TextAlignmentOptions.Center);
+
+    private static void Stats(Transform root, RunRecord record, float x, float y, float step, Color label, Color number)
+    {
+        (string, int)[] rows = { ("처치한 적", record.kills), ("클리어한 스테이지", record.stages), ("획득한 카드", record.gained.Count) };
+        for (int i = 0; i < rows.Length; i++)
+        {
+            Text(root, rows[i].Item1, x, y + i * step, 400, 56, 34, label);
+            Text(root, rows[i].Item2.ToString(), x + 330, y + i * step, 200, 56, 40, number, TextAlignmentOptions.Right);
+        }
     }
 
     private void Turn(int step)
     {
         if (!ready || leaving) return;
-        page = Mathf.Clamp(page + step, 0, (pool.Count - 1) / PerPage);
+        page = Mathf.Clamp(page + step, 0, (pool.Count - 1) / perPage);
         ShowPage();
     }
 
@@ -208,9 +260,9 @@ public sealed class GameOverScreen : MonoBehaviour
     {
         foreach (Slot slot in slots) Destroy(slot.group.gameObject);
         slots.Clear();
-        for (int i = page * PerPage; i < Mathf.Min(pool.Count, (page + 1) * PerPage); i++)
-            slots.Add(Card(pool[i], 150 + i % PerPage * 233));
-        int last = Mathf.Max(0, (pool.Count - 1) / PerPage);
+        for (int i = page * perPage; i < Mathf.Min(pool.Count, (page + 1) * perPage); i++)
+            slots.Add(Card(pool[i], cardX + i % perPage * cardStep));
+        int last = Mathf.Max(0, (pool.Count - 1) / perPage);
         previous.gameObject.SetActive(page > 0);
         next.gameObject.SetActive(page < last);
         pageText.text = last > 0 ? $"{page + 1} / {last + 1}" : "";
@@ -221,7 +273,7 @@ public sealed class GameOverScreen : MonoBehaviour
     private Slot Card(CardObject card, float x)
     {
         Image frame = StoryPlayer.Panel(black.transform.parent, "Card " + card.cardIndex, Bar);
-        Put(frame.rectTransform, x, 696, 216, 284);
+        Put(frame.rectTransform, x, cardY, 216, 284);
         Press(frame, () => Toggle(card.cardIndex));
         Transform root = frame.transform;
 
@@ -264,10 +316,10 @@ public sealed class GameOverScreen : MonoBehaviour
         CardType.Vaccine => "백신", CardType.Patch => "패치", CardType.Root => "루트", _ => "특수"
     };
 
-    private static Button Arrow(Transform root, string mark, float x, UnityEngine.Events.UnityAction act)
+    private static Button Arrow(Transform root, string mark, float x, float y, UnityEngine.Events.UnityAction act)
     {
         Image image = StoryPlayer.Panel(root, "Arrow " + mark, Bar);
-        Put(image.rectTransform, x, 800, 46, 76);
+        Put(image.rectTransform, x, y, 46, 76);
         Text(image.transform, mark, 0, 0, 46, 76, 28, Color.white, TextAlignmentOptions.Center);
         return Press(image, act);
     }
