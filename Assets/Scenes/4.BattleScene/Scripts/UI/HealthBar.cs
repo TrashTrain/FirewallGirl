@@ -1,18 +1,11 @@
-using System.Collections;
-using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro;
 
 public class HealthBar : MonoBehaviour
 {
-    // ±âÁ¸ÀÇ Slider¿Í ´ÜÀÏ Image´Â ´õ ÀÌ»ó »ç¿ëÇÏÁö ¾ÊÀ¸¹Ç·Î Á¦°ÅÇÕ´Ï´Ù.
     public TextMeshProUGUI hpText;
-
-    [Header("Health Blocks Setup")]
-    [Tooltip("16°³ÀÇ Ã¼·Â Ä­(ÆÄ¶õ»ö ÀÌ¹ÌÁö) °ÔÀÓ ¿ÀºêÁ§Æ®¸¦ ¼ø¼­´ë·Î ³Ö¾îÁÖ¼¼¿ä.")]
-    public GameObject[] healthBlocks; // 16°³ÀÇ Ä­À» ´ãÀ» ¹è¿­
-    private readonly int maxBlocks = 16; // ÃÑ Ä­ ¼ö °íÁ¤
+    [SerializeField] private Image fill;
 
     public void Start()
     {
@@ -21,30 +14,8 @@ public class HealthBar : MonoBehaviour
 
     public void UpdateHPBar(int current, int max)
     {
-        // 1. Ã¼·Â ÅØ½ºÆ® ¾÷µ¥ÀÌÆ® (±âÁ¸ µ¿ÀÏ)
-        hpText.text = $"{current}/{max}";
-
-        // 2. ÇöÀç Ã¼·Â ºñÀ² °è»ê (0.0 ~ 1.0)
-        float percent = (float)current / max;
-
-        // 3. ÄÑÁ®¾ß ÇÒ Ä­ÀÇ °³¼ö °è»ê
-        // Mathf.CeilToInt¸¦ »ç¿ëÇÏ¿© Ã¼·ÂÀÌ Á¶±İÀÌ¶óµµ ³²¾ÆÀÖ´Ù¸é ÃÖ¼Ò 1Ä­Àº º¸ÀÌ°Ô Ã³¸®ÇÕ´Ï´Ù.
-        int activeBlockCount = Mathf.CeilToInt(percent * maxBlocks);
-
-        // ¿¹¿Ü Ã³¸®¸¦ À§ÇØ 0 ~ 16 »çÀÌÀÇ °ªÀ¸·Î °íÁ¤
-        activeBlockCount = Mathf.Clamp(activeBlockCount, 0, maxBlocks);
-
-        // 4. ¹è¿­À» µ¹¸é¼­ Á¶°Ç¿¡ ¸Â°Ô Ä­À» ÄÑ°í ²ü´Ï´Ù.
-        for (int i = 0; i < healthBlocks.Length; i++)
-        {
-            if (i < activeBlockCount)
-            {
-                healthBlocks[i].SetActive(true);  // Ã¼·Â¿¡ ÇØ´çÇÏ¸é ÆÄ¶õ Ä­ ÄÑ±â
-            }
-            else
-            {
-                healthBlocks[i].SetActive(false); // ±ğÀÎ Ã¼·ÂÀÌ¸é ÆÄ¶õ Ä­ ²ô±â
-            }
-        }
+        hpText.text = $"{current} / {max}";
+        // ì¡°ê¸ˆì´ë¼ë„ ë‚¨ì•„ ìˆìœ¼ë©´ ë°”ê°€ ë³´ì´ê²Œ í•œë‹¤.
+        fill.fillAmount = max <= 0 || current <= 0 ? 0 : Mathf.Max(.02f, (float)current / max);
     }
 }

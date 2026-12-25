@@ -12,11 +12,11 @@ public class CostUI : MonoBehaviour
     {
         PlayerManager player =  PlayerManager.instance;
         player.costUI = this;
-        costText.text = string.Format("{0}/{1}", player.currentCost, player.totalCost);
+        costText.text = string.Format("{0} / {1}", player.currentCost, player.totalCost);
     }
     
     public void UpdateCostUI(int current, int total)
     {
-        costText.text = string.Format("{0}/{1}", current.ToString(), total.ToString());
+        costText.text = string.Format("{0} / {1}", current.ToString(), total.ToString());
     }
 }

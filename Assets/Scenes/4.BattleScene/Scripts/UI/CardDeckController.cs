@@ -180,6 +180,13 @@ public class CardDeckController : MonoBehaviour
         TextMeshProUGUI nameText = FindChild<TextMeshProUGUI>(cardObj.transform, "CardName");
         if (nameText != null) nameText.text = nameDisplay;
 
+        // 속성 색 띠와 코스트. 정보가 가려진 동안에는 함께 가린다.
+        Transform typeBar = cardObj.transform.Find("TypeBar");
+        if (typeBar != null) typeBar.GetComponent<Image>().color = hideInfo ? Color.gray : CombinationPanel.TypeColor(data.cardType);
+        Transform costText = cardObj.transform.Find("CostText");
+        if (costText != null) costText.GetComponent<TextMeshProUGUI>().text = hideInfo ? "?" : (PlayerManager.instance
+            ? PlayerManager.instance.GetEffectiveCardCost(data.cost) : data.cost).ToString();
+
         // 2. 호버 뷰 업데이트
         Transform hoverView = cardObj.transform.Find("HoverView");
         if (hoverView != null)

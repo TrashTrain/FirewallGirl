@@ -144,7 +144,7 @@ public class BossOverclock : Virus
         _enhanceBuff = new ActiveEffect(
             _iconEnhance, true,
             () => _currentPhase == 1 && _enhanceStack > 0,
-            () => $"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}"
+            () => $"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}", () => _enhanceStack
         );
         enemyUIController?.enemyStatusUI?.RegisterEffect(_selfDamageEffect);
         enemyUIController?.enemyStatusUI?.RegisterEffect(_enhanceBuff);
@@ -160,7 +160,7 @@ public class BossOverclock : Virus
             new ActiveEffect(
                 _iconHeat, false,
                 () => PlayerManager.instance != null && PlayerManager.instance.heatStacks > 0,
-                () => $"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}"
+                () => $"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}", () => PlayerManager.instance.heatStacks
             ),
             new ActiveEffect(
                 _iconCoolTempo, true,
@@ -180,7 +180,7 @@ public class BossOverclock : Virus
             new ActiveEffect(
                 _iconDigestAuth, true,
                 () => _currentPhase == 3,
-                () => $"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리"
+                () => $"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리", () => _digestAuthStacks
             ),
         };
 

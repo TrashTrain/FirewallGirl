@@ -7,7 +7,7 @@ using TMPro;
 /// <summary>
 /// 카드의 모든 뷰(미니·호버·상세)에 모자이크 효과를 적용/해제합니다.
 /// - Image  : Custom/PixelateUI 셰이더로 블록 픽셀화
-/// - TMP 텍스트 : 블록 문자(█ ▓ ▒ ░)로 치환 (SDF 특성상 셰이더 픽셀화 불가)
+/// - TMP 텍스트 : 블록 문자(█ ▩ ▨ ▧, Galmuri에 있는 글자)로 치환 (SDF 특성상 셰이더 픽셀화 불가)
 /// Remove() 또는 OnDestroy() 시 원본 material·텍스트 완전 복원됩니다.
 /// </summary>
 public class PixelateEffect : MonoBehaviour
@@ -18,7 +18,7 @@ public class PixelateEffect : MonoBehaviour
 
     private Material _pixelateMat;
 
-    private static readonly char[] BlockChars = { '█', '▓', '▒', '░' };
+    private static readonly char[] BlockChars = { '█', '▩', '▨', '▧' };
 
     public bool IsActive { get; private set; }
 

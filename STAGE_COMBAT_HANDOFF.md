@@ -294,7 +294,11 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 <a id="next-todo"></a>
 ### 다음에 이어서 할 작업
 
-**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 사용자가 고른 뒤 구현한다. 작업 확인은 새 빌드를 만들지 않고 Unity 에디터에서 한다.
+**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴)과 전투 UI(유리 HUD)는 적용했고 스테이지 방식이 다음 차례다. 카드와 증강은 사용자의 선택을 기다린다.
+
+전투 화면의 조합 칸은 [CombinationPanel.cs](Assets/Scenes/4.BattleScene/Scripts/UI/CombinationPanel.cs), 상태 칸은 [StatusChips.cs](Assets/Scenes/4.BattleScene/Scripts/UI/StatusChips.cs)가 그린다. 미리보기 값과 실제 적용은 `PlayerManager.CardDeltas` 하나를 함께 쓴다. 그림은 [hud_sprites.py](ConceptArt/UI/hud_sprites.py)로 만들고, 전투 씬 여섯 개와 튜토리얼이 같은 프리팹을 쓴다.
+
+ 작업 확인은 새 빌드를 만들지 않고 Unity 에디터에서 한다.
 
 1. **소리**: 배경음과 효과음을 준비하는 방법을 정한 뒤 넣는다.
 2. **난이도 조정**: 사람이 기본 덱으로 처음부터 끝까지 플레이하고 적과 루트킷의 수치를 고친다. 적이 두 번 행동하던 결함을 고쳤으므로 이전에 느낀 난이도와 다를 수 있다.

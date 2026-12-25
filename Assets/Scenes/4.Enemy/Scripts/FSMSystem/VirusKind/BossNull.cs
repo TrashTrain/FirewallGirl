@@ -159,7 +159,7 @@ public class BossNull : Virus
             new ActiveEffect(
                 _iconSelfProtect, true,
                 () => _selfProtectCount > 0,
-                () => $"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단"
+                () => $"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단", () => _selfProtectCount
             ),
             new ActiveEffect(
                 _iconDataAcquisition, true,

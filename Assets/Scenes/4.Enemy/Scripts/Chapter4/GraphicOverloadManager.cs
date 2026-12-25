@@ -202,7 +202,7 @@ public class GraphicOverloadManager : MonoBehaviour
             _overloadEffect = new ActiveEffect(
                 _overloadIcon, false,
                 () => OverloadStacks > 0,
-                () => $"그래픽 과부하 ({OverloadStacks})\n긍정조합(백신+패치/루트+루트/백신×3/패치×3) 사용 시 -2\n전투 종료 시 [프레임 드랍]으로 전환"
+                () => $"그래픽 과부하 ({OverloadStacks})\n긍정조합(백신+패치/루트+루트/백신×3/패치×3) 사용 시 -2\n전투 종료 시 [프레임 드랍]으로 전환", () => OverloadStacks
             );
         }
 

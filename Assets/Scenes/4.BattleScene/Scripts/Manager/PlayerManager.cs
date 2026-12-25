@@ -29,9 +29,11 @@ public class ActiveEffect
     public bool isBuff;
     public Func<bool> isActive;   // 현재 유효한지 판단
     public Func<string> getText;  // 표시 텍스트 (동적)
+    public Func<int> getCount;    // 아이콘에 붙일 남은 턴이나 스택 수. 없으면 null
 
-    public ActiveEffect(Sprite icon, bool isBuff, Func<bool> isActive, Func<string> getText)
+    public ActiveEffect(Sprite icon, bool isBuff, Func<bool> isActive, Func<string> getText, Func<int> getCount = null)
     {
+        this.getCount = getCount;
         this.icon = icon;
         this.isBuff = isBuff;
         this.isActive = isActive;
@@ -174,9 +176,7 @@ public class PlayerManager : MonoBehaviour
     public int lagDebuffValue = 1; // 쿨타임을 얼마나 증가시킬 것인가 (기본 1)
     
     [Header("Sequence Queue System")]
-    public Transform sequenceContainer; // 대기열 카드가 표시될 UI 부모
     public List<PlayerCard> sequenceQueue = new List<PlayerCard>(); // 사용 대기열 리스트
-    public TextMeshProUGUI sequenceSummaryText;
     public Button executeCombinationBtn; 
     private bool isCombinationUsedThisTurn = false;
     private int previewTotalCost = 0;
@@ -342,89 +342,91 @@ public class PlayerManager : MonoBehaviour
         return multipliers;
     }
     
-    // 대기열의 모든 효과를 합산하여 텍스트로 표시하는 함수
+    /// <summary>카드 한 장이 실제로 바꾸는 수치. 미리보기와 적용이 함께 쓴다.</summary>
+    private (int pos, int neg) CardDeltas(PlayerCard card, float mult)
+    {
+        // 그래픽-붕괴: 긍/부 수치 모두 절반
+        if (BossUnrendered.CollapseDebuffActive) mult *= 0.5f;
+        int pos = Mathf.RoundToInt(card.posValue * mult);
+        int neg = Mathf.RoundToInt(card.negValue * mult);
+
+        // 권한복구-렌더: 긍정수치 ×1.5, 부정수치 0
+        if (BossUnrendered.PermissionRecoveryActive)
+        {
+            pos = Mathf.RoundToInt(pos * 1.5f);
+            neg = 0;
+        }
+
+        // 오버클럭-열기: 카드 부정수치를 열기 스택만큼 악화
+        if (heatStacks > 0 && neg < 0) neg -= heatStacks;
+        return (pos, neg);
+    }
+
+    /// <summary>담은 카드의 배율과 적용 전후 능력치를 조합 칸에 보여 준다.</summary>
     public void UpdateSequenceSummaryUI()
     {
         var root = BossRootkitZero.Active;
-        if (sequenceSummaryText == null) return;
-        if (sequenceQueue.Count == 0) 
-        { 
-            sequenceSummaryText.text = "카드를 선택하여 조합을 확인하세요";
-            if (executeCombinationBtn != null) executeCombinationBtn.interactable = false;
-            previewTotalCost = 0;
-            return;
-        }
-
-        // 1. 각 카드의 최종 배율 가져오기
-        Dictionary<PlayerCard, float> multipliers = GetCardMultipliers();
-
-        List<string> typeStrings = new List<string>();
-        Dictionary<StatType, int> totalDeltas = new Dictionary<StatType, int>();
+        var multipliers = GetCardMultipliers();
+        var view = new CombinationPreview
+        {
+            hidden = BossUnrendered.GraphicChangeLevel >= 1,
+            used = isCombinationUsedThisTurn
+        };
+        int atk = AttackPower, def = DefensePower, hp = currentHP, cost = currentCost;
+        view.attack.before = atk;
+        view.defense.before = def;
+        view.health.before = hp;
+        view.cost.before = cost;
         previewTotalCost = 0;
 
-        foreach (var c in sequenceQueue)
+        var parts = new List<string>();
+        var bonus = new SortedDictionary<float, List<string>>();
+        foreach (var card in sequenceQueue)
         {
-            float mult = multipliers[c];
-            string typeName = GetCardTypeNameKorean(root ? root.Cards.TypeOf(c) : c.cardData.cardType);
-            string formattedType = typeName; 
+            var type = root ? root.Cards.TypeOf(card) : card.cardData.cardType;
+            string typeName = GetCardTypeNameKorean(type);
+            float mult = multipliers[card];
+            view.cards.Add(card);
+            view.types.Add(type);
+            parts.Add(typeName);
+            if (!bonus.TryGetValue(mult, out var names)) bonus[mult] = names = new List<string>();
+            if (!names.Contains(typeName)) names.Add(typeName);
+            if (!root || !root.FreeCost) previewTotalCost += card.cost;
 
-            // 배율에 따른 색상 표기
-            if (mult == 1.5f) formattedType = $"<color=#55AAFF>{typeName}</color>"; 
-            else if (mult == 0.5f) formattedType = $"<color=#FF5555>{typeName}</color>"; 
-
-            if (root && root.Cards.Infected(c)) formattedType = $"<color=#FF7083>{typeName} x1.2</color>";
-            typeStrings.Add(formattedType);
-
-            // 배율이 적용된 최종 수치 계산
-            if (BossUnrendered.CollapseDebuffActive)
-                mult *= 0.5f;
-
-            int finalPos = Mathf.RoundToInt(c.posValue * mult);
-            int finalNeg = Mathf.RoundToInt(c.negValue * mult);
-            if (!root || !root.FreeCost) previewTotalCost += c.cost;
-
-            StatType pType = c.cardData.positiveStatType;
-            StatType nType = c.cardData.negativeStatType;
-            
-            if (!totalDeltas.ContainsKey(pType)) totalDeltas[pType] = 0;
-            if (!totalDeltas.ContainsKey(nType)) totalDeltas[nType] = 0;
-            
-            totalDeltas[pType] += finalPos;
-            totalDeltas[nType] += finalNeg;
+            var (pos, neg) = CardDeltas(card, mult);
+            Preview(card.cardData.positiveStatType, pos);
+            Preview(card.cardData.negativeStatType, neg);
         }
+        view.attack.after = Mathf.Max(0, atk);
+        view.defense.after = Mathf.Max(0, def);
+        view.health.after = hp;
+        view.cost.after = cost - previewTotalCost;
 
-        // 2. 최종 텍스트 조립
-        string comboSequence = string.Join(" - ", typeStrings);
-        StringBuilder sb = new StringBuilder();
-        
-        sb.Append($"<color=#FFFFFF>현재 조합: {comboSequence}</color>\n");
-        sb.Append("<color=#FFFF00>[적용 예정 효과]</color>\n");
-
-        if (BossUnrendered.GraphicChangeLevel >= 1)
+        // 모두 같은 배율이면 한 번만, 섞이면 속성마다 적는다.
+        view.combo = string.Join(" + ", parts);
+        if (bonus.Count == 1)
         {
-            sb.Append("???");
+            foreach (var pair in bonus) if (pair.Key != 1f) view.combo += $"  {Rate(pair.Key)}";
         }
-        else
+        else if (bonus.Count > 1)
         {
-            foreach (var stat in totalDeltas)
-            {
-                if (stat.Value == 0) continue;
-                string sign = stat.Value > 0 ? "+" : "";
-                sb.Append($"{GetStatNameKorean(stat.Key)} {sign}{stat.Value}  ");
-            }
+            view.combo = "";
+            foreach (var pair in bonus) view.combo += $"{string.Join(", ", pair.Value)} {Rate(pair.Key)}   ";
         }
+        view.usable = sequenceQueue.Count > 0 && !isCombinationUsedThisTurn && currentCost >= previewTotalCost;
+        if (CombinationPanel.Current) CombinationPanel.Current.Show(view);
 
-        string costColor = (currentCost < previewTotalCost) ? "#FF0000" : "#00FF00";
-        sb.Append($"\n<color={costColor}>소모 코스트: {previewTotalCost} / {currentCost}</color>");
-        
-        sequenceSummaryText.text = sb.ToString();
-
-        // [신규] '효과 적용' 확정 버튼 활성화/비활성화 처리
-        if (executeCombinationBtn != null)
+        // AddTurnStatDelta와 같은 규칙으로 더한다.
+        void Preview(StatType stat, int value)
         {
-            // 코스트가 충분하고, 이번 턴에 조합을 아직 쓰지 않았을 때만 활성화
-            executeCombinationBtn.interactable = !isCombinationUsedThisTurn && (currentCost >= previewTotalCost);
+            if (stat == StatType.Attack) atk += value;
+            else if (stat == StatType.Health) hp = value > 0 ? hp + value : value < 0 ? Mathf.Max(1, hp + value) : hp;
+            else if (stat == StatType.Cost) cost = Mathf.Max(0, cost + value);
+            else if (stat == StatType.Defense && !(value > 0 && cannotGainDefenseTurns > 0))
+                def += value > 0 ? Mathf.RoundToInt(value * defenseMultiplier) : value;
         }
+        static string Rate(float mult) =>
+            $"<color={(mult > 1 ? "#6EF0AA" : mult < 1 ? "#FF8076" : "#FFCE54")}>{mult:0.#}배</color>";
     }
     
     /// <summary>대기열의 모든 카드 프리뷰 상태를 해제하고 큐를 비웁니다.</summary>
@@ -465,23 +467,7 @@ public class PlayerManager : MonoBehaviour
             {
                 float mult = multipliers.ContainsKey(card) ? multipliers[card] : 1f;
 
-                // 그래픽-붕괴: 긍/부 수치 모두 절반 (내림)
-                if (BossUnrendered.CollapseDebuffActive)
-                    mult *= 0.5f;
-
-                int finalPos = Mathf.RoundToInt(card.posValue * mult);
-                int finalNeg = Mathf.RoundToInt(card.negValue * mult);
-
-                // 권한복구-렌더: 긍정수치 ×1.5, 부정수치 0
-                if (BossUnrendered.PermissionRecoveryActive)
-                {
-                    finalPos = Mathf.RoundToInt(finalPos * 1.5f);
-                    finalNeg = 0;
-                }
-
-                // 오버클럭-열기: 카드 부정수치를 열기 스택만큼 악화
-                if (heatStacks > 0 && finalNeg < 0)
-                    finalNeg -= heatStacks;
+                var (finalPos, finalNeg) = CardDeltas(card, mult);
 
                 // 실제 스탯 반영
                 AddTurnStatDelta(card.cardData.positiveStatType, finalPos);
@@ -1273,6 +1259,8 @@ public class PlayerManager : MonoBehaviour
 
         // 💡 [추가] 턴 종료/시작 등으로 스탯 변경이 끝난 후 상태 아이콘을 1번만 갱신합니다.
         if (PlayerStatusUI.instance != null) PlayerStatusUI.instance.RefreshStatusUI();
+        // 조합 칸의 적용 전 수치도 함께 맞춘다. 보스가 수치를 가렸을 때 실제 값이 남지 않게 한다.
+        UpdateSequenceSummaryUI();
     }
 
     public void RefreshHandVisuals()

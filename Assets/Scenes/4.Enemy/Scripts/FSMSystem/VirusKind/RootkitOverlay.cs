@@ -12,7 +12,9 @@ public sealed partial class BossRootkitZero
         readonly TMP_FontAsset font;
         readonly TextMeshProUGUI headline, intent, feedback;
         readonly Button[] assist = new Button[3];
-        readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[3];
+        readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[3], waits = new TextMeshProUGUI[3];
+        readonly Image[] faces = new Image[3], rings = new Image[3];
+        static readonly string[] Names = { "Tempo", "Flash", "Render" };
         readonly Dictionary<PlayerCard, TextMeshProUGUI> tags = new();
         readonly List<PlayerCard> expired = new();
         readonly EnemyUIController ui;
@@ -24,25 +26,32 @@ public sealed partial class BossRootkitZero
             boss = owner;
             ui = status;
             var canvas = ui.GetComponentInParent<Canvas>().rootCanvas;
-            font = Player.sequenceSummaryText ? Player.sequenceSummaryText.font :
-                ui.state.tooltipText ? ui.state.tooltipText.font : ui.atk.font;
+            font = StoryPlayer.Style.font;
             panel = Rect(canvas.transform, "Rootkit HUD", 0, 0, 1920, 150);
             var info = Rect(panel, "CPU", 0, 54, 760, 108);
-            Background(info, false);
+            Background(info);
             headline = Text(info, 4, 730, 40, 29);
             intent = Text(info, 43, 745, 32, 22);
             feedback = Text(info, 76, 740, 28, 20);
             feedback.color = new Color32(255, 207, 123, 255);
             for (int i = 0; i < 3; i++)
             {
-                var slot = Rect(panel, "Support " + i, -850 + 170 * i, 58, 162, 83);
-                var bg = Background(slot, true);
+                // 조합 칸 아래에 관리자의 얼굴로 놓는다. 쓸 수 있으면 금색 테두리로 밝힌다.
+                var slot = Rect(panel, "Support " + i, -878 + 108 * i, 700, 104, 140);
+                var hex = Hex(slot, "Hex", 0, 100);
+                hex.raycastTarget = true;
+                hex.gameObject.AddComponent<Mask>();
+                faces[i] = Hex(hex.transform, "Support_" + Names[i], 0, 100);
+                rings[i] = Hex(slot, "HexLine", 0, 100);
                 var button = slot.gameObject.AddComponent<Button>();
-                button.targetGraphic = bg;
+                button.transition = Selectable.Transition.None;
+                button.targetGraphic = hex;
                 int index = i;
                 button.onClick.AddListener(() => boss.Assist(index));
                 assist[i] = button;
-                labels[i] = Text(slot, 2, 157, 78, 21);
+                waits[i] = Text(slot, 26, 96, 48, 34);
+                waits[i].fontStyle = FontStyles.Bold;
+                labels[i] = Text(slot, 100, 112, 42, 18);
             }
         }
 
@@ -56,12 +65,20 @@ public sealed partial class BossRootkitZero
             return r;
         }
 
-        static Image Background(RectTransform parent, bool button)
+        static void Background(RectTransform parent)
         {
             var bg = parent.gameObject.AddComponent<Image>();
-            bg.color = button ? new Color32(26, 75, 116, 248) : new Color32(12, 19, 42, 236);
-            bg.raycastTarget = button;
-            return bg;
+            bg.sprite = Hud.Sprite("Panel");
+            bg.type = Image.Type.Sliced;
+            bg.raycastTarget = false;
+        }
+
+        static Image Hex(Transform parent, string sprite, float y, float size)
+        {
+            var image = Rect(parent, sprite, 0, y, size, size).gameObject.AddComponent<Image>();
+            image.sprite = Hud.Sprite(sprite);
+            image.raycastTarget = false;
+            return image;
         }
 
         TextMeshProUGUI Text(RectTransform parent, float y, float w, float h, int size)
@@ -85,7 +102,7 @@ public sealed partial class BossRootkitZero
                 ui.state.gameObject.SetActive(!value);
                 if (ui.state.tooltipPanel) ui.state.tooltipPanel.SetActive(false);
             }
-            if (Player && Player.sequenceSummaryText) Player.sequenceSummaryText.alpha = value ? 0 : 1;
+            if (CombinationPanel.Current) CombinationPanel.Current.Obscure(value);
         }
 
         public void Invalidate() => refreshIn = 0;
@@ -115,12 +132,15 @@ public sealed partial class BossRootkitZero
                 bool show = !waves && (!first || i == 0);
                 assist[i].gameObject.SetActive(show);
                 if (!show) continue;
-                assist[i].interactable = r.CanAssist(i);
+                bool ready = assist[i].interactable = r.CanAssist(i);
                 int cd = i == 0 ? r.tempoCD : i == 1 ? r.flashCD : r.renderCD;
                 string name = i == 0 ? "템포" : i == 1 ? "플래시" : "렌더";
                 string effect = i == 0 ? "방어 / 약화" : i == 1 ? "공격 증폭" : "코어 재현";
-                labels[i].text = first ? "코어 지원\n" + (r.coreWait > 0 ? $"{Mathf.CeilToInt(r.coreWait)}초" : $"방어 / 정지\n-{r.coreCost:0}초") :
-                    name + "\n" + (i == 2 && r.Phase < 3 ? "P3 해금" : i != 2 && r.silence > 0 ? "침묵" : cd > 0 ? $"{cd}턴" : effect);
+                faces[i].color = ready ? Color.white : new Color(.36f, .38f, .46f);
+                rings[i].color = ready ? new Color32(255, 206, 84, 255) : new Color32(96, 130, 180, 255);
+                waits[i].text = first ? r.coreWait > 0 ? $"{Mathf.CeilToInt(r.coreWait)}초" : "" :
+                    i == 2 && r.Phase < 3 ? "잠김" : i != 2 && r.silence > 0 ? "침묵" : cd > 0 ? cd.ToString() : "";
+                labels[i].text = first ? $"코어 지원 -{r.coreCost:0}초\n방어 / 정지" : name + "\n" + (i == 2 && r.Phase < 3 ? "P3 해금" : effect);
             }
             foreach (var key in tags.Keys) if (!key) expired.Add(key);
             foreach (var key in expired) tags.Remove(key);
@@ -133,7 +153,7 @@ public sealed partial class BossRootkitZero
                 {
                     if (label.Length == 0) continue;
                     var bar = Rect(card.transform, "Rootkit status", 0, -42, 232, 40);
-                    Background(bar, false);
+                    Background(bar);
                     tag = Text(bar, 0, 230, 40, 23);
                     tag.color = new Color32(255, 154, 125, 255);
                     tags[card] = tag;

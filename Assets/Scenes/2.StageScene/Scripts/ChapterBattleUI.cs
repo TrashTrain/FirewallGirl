@@ -35,7 +35,8 @@ public sealed class ChapterBattleUI : MonoBehaviour
         area.anchoredPosition = new Vector2(0, -58);
         area.sizeDelta = new Vector2(750, 88);
         var image = bar.GetComponent<Image>();
-        image.color = new Color32(12, 22, 44, 232);
+        image.sprite = Hud.Sprite("Panel");
+        image.type = Image.Type.Sliced;
         image.raycastTarget = false;
         title = Label(area, -22, 27);
         title.color = new Color32(141, 224, 255, 255);
@@ -55,8 +56,7 @@ public sealed class ChapterBattleUI : MonoBehaviour
         text.rectTransform.anchoredPosition = new Vector2(0, y);
         text.rectTransform.sizeDelta = new Vector2(732, 38);
         text.alignment = TextAlignmentOptions.Center;
-        if (PlayerManager.instance.sequenceSummaryText)
-            text.font = PlayerManager.instance.sequenceSummaryText.font;
+        text.font = StoryPlayer.Style.font;
         text.fontSize = text.fontSizeMax = size;
         text.fontSizeMin = 15;
         text.enableAutoSizing = true;

@@ -277,7 +277,7 @@ public class LeakDataManager : MonoBehaviour
             _leakEffect = new ActiveEffect(
                 _leakIcon, false,
                 () => LeakStacks > 0,
-                () => $"누수 ({LeakStacks}/{MaxLeak})\n3스택: 카드 사용 불가 / 5스택: 카드 1장 봉쇄"
+                () => $"누수 ({LeakStacks}/{MaxLeak})\n3스택: 카드 사용 불가 / 5스택: 카드 1장 봉쇄", () => LeakStacks
             );
         }
 

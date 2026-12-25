@@ -43,12 +43,12 @@ public class OverclockDecoy : Virus
             _enhanceBuff = new ActiveEffect(
                 _iconEnhance, true,
                 () => _enhanceStack > 0,
-                () => $"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}"
+                () => $"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}", () => _enhanceStack
             );
             _timerBuff = new ActiveEffect(
                 _iconTimer, true,
                 () => true,
-                () => $"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회"
+                () => $"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회", () => Mathf.Max(0, 4 - _actedTurns)
             );
             enemyUIController.enemyStatusUI?.RegisterEffect(new ActiveEffect(
                 _penaltyIcon,

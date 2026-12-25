@@ -349,17 +349,17 @@ public class BossUnrendered : Virus
         _effectGraphicChange = new ActiveEffect(
             _iconGraphicChange, false,
             () => GraphicChangeLevel > 0,
-            () => $"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중"
+            () => $"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중", () => GraphicChangeLevel
         );
         _effectCopy = new ActiveEffect(
             _iconCopy, true,
             () => _copyTurnsLeft > 0,
-            () => $"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중"
+            () => $"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중", () => _copyTurnsLeft
         );
         _effectCooling = new ActiveEffect(
             _iconCooling, true,
             () => _coolingActive,
-            () => $"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소"
+            () => $"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소", () => _coolingTurnsLeft
         );
         _effectPermissionRecovery = new ActiveEffect(
             _iconPermissionRecovery, true,
