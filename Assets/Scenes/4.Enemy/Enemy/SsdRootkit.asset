@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   virusIndex: 106
   virusImage: {fileID: 21300000, guid: 652fafc2e8983eacad72ff1bdbf4ed01, type: 3}
-  virusName: Rootkit
+  virusName: "\uB8E8\uD2B8\uD0B7"
   virusAtk: 6
   virusDef: 0
   virusHp: 30

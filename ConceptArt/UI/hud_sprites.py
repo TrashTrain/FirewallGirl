@@ -26,4 +26,13 @@ if __name__ == '__main__':
     cut('Chip', 24, 0, (12, 20, 48, 225), (*W, 255), 3)
     hexagon('Hex', 64, 255, 0); hexagon('HexLine', 64, 255, 6)
     Image.new('RGBA', (8, 8), 'white').save(O + 'Fill.png')
+    # 스테이지 화면: 아직 그려지지 않은 칸, 감염 화살표, 디스크 헤드
+    m = Image.new('RGBA', (152, 152), (12, 20, 48, 170)); d = ImageDraw.Draw(m); c = (92, 128, 190, 150)
+    d.rectangle((0, 0, 151, 151), outline=c, width=2); d.line((0, 0, 151, 151), fill=c, width=2); d.line((0, 151, 151, 0), fill=c, width=2)
+    d.line((76, 0, 76, 151), fill=c, width=2); d.line((0, 76, 151, 76), fill=c, width=2); m.save(O + 'Mesh.png')
+    a = Image.new('RGBA', (60, 60)); d = ImageDraw.Draw(a)
+    p = [(4, 20), (30, 20), (30, 6), (56, 30), (30, 54), (30, 40), (4, 40)]
+    d.polygon(p, fill=(*W, 255)); d.line(p + p[:1], fill=(20, 24, 50, 255), width=4); a.save(O + 'Arrow.png')
+    h = Image.new('RGBA', (272, 72)); d = ImageDraw.Draw(h); p = [(2, 36), (96, 2), (269, 2), (269, 69), (96, 69)]
+    d.polygon(p, fill=(10, 18, 46, 235)); d.line(p + p[:1], fill=(96, 200, 255, 255), width=3); h.save(O + 'Head.png')
     for who in ('Tempo', 'Flash', 'Render'): u.face(who, 128).save(O + 'Support_' + who + '.png')

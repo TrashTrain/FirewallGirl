@@ -82,9 +82,6 @@ public class PlayerStateSaveManager
         PlayerManager pm = PlayerManager.instance;
         if (pm == null) return null;
 
-        ChapterData currentChapter = ChapterManager.instance.GetCurrentChapter();
-        int totalStages = currentChapter != null ? currentChapter.normalStageCount : 6;
-
         var data = new PlayerSaveData
         {
             currentHP = pm.currentHP,
@@ -94,17 +91,14 @@ public class PlayerStateSaveManager
             currentChapterId = ChapterManager.instance.CurrentChapterId
         };
 
-        // 클리어된 스테이지 목록 수집 (PlayerPrefs가 이미 갱신된 상태)
-        for (int i = 0; i < totalStages; i++)
-        {
-            if (StageSaveManager.IsStageCleared(i))
-                data.clearedStageIds.Add(i);
-        }
+        // 저장한 뒤 지도가 바뀌어도 스냅샷은 그대로 남도록 복사한다. CPU는 지도가 없다.
+        if (ChapterManager.instance.GetCurrentChapter()?.normalStageCount > 0)
+            data.map = JsonUtility.FromJson<StageMap>(JsonUtility.ToJson(StageSaveManager.Map));
 
         // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
         foreach (var aug in pm.activeAugments)
         {
-            string id = aug.name.Replace(" (Clone)", "").Trim();
+            string id = aug.name.Replace("(Clone)", "").Trim();
             data.augmentIds.Add(id);
         }
 

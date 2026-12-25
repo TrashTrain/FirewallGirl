@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   virusIndex: 402
   virusImage: {fileID: 21300000, guid: ab2b59b7b0f4e5705738424da511a8c7, type: 3}
-  virusName: Coolerfan
+  virusName: "VRAM \uBC84\uD37C"
   virusAtk: 3
   virusDef: 5
   virusHp: 35

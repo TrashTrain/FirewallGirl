@@ -272,6 +272,7 @@ public class UpDownMgr : MonoBehaviour
     // }
     
     private bool rewardClaimed;
+    private int picked;
 
     void OnCardClicked(int index)
     {
@@ -291,11 +292,19 @@ public class UpDownMgr : MonoBehaviour
         // 튜토리얼 씬에서는 TutorialManager가 씬 전환을 담당
         if (TutorialManager.instance != null) return;
 
+        // 정예나 위험한 칸을 깨면 증강을 더 고른다.
+        int room = StageSaveManager.CurrentStageIdx;
+        if (++picked < StageSaveManager.Map.Picks(room))
+        {
+            CardSystem();
+            rewardClaimed = false;
+            return;
+        }
+        StageRewards.Heal(StageSaveManager.Map.HealPercent(room));
+
         // 보스 클리어는 Virus.OnBossDeath 이벤트 → GameManager.HandleBossDeathEvent()로 처리
-        StageSaveManager.ClearStage(StageSaveManager.CurrentStageIdx);
-        PlayerStateSaveManager.instance.Save(
-            PlayerStateSaveManager.instance.BuildSaveData(StageSaveManager.CurrentStageIdx)
-        );
+        StageSaveManager.ClearStage(room);
+        StageRewards.SaveProgress();
         SceneManager.LoadScene("StageScene");
     }
 

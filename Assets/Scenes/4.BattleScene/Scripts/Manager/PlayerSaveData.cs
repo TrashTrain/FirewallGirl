@@ -9,6 +9,8 @@ public class PlayerSaveData
     public int[] baseStats;
     public List<string> augmentIds = new List<string>();
     public List<CardSaveData> deck = new List<CardSaveData>();
+    public StageMap map;
+    // 지도가 없던 때의 저장을 읽을 때만 쓴다.
     public List<int> clearedStageIds = new List<int>();
     public int resumeStageIndex;
     public int currentChapterId = 1;

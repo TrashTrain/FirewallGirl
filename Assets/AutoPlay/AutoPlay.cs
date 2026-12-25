@@ -210,17 +210,19 @@ public sealed class AutoPlay : MonoBehaviour
     IEnumerator MapStep()
     {
         var map = StageMgr.Instance;
-        if (!map || Get<bool>(map, "loading")) yield break;
-        int chapter = ChapterManager.instance.CurrentChapterId, cleared = map.clearStageCnt;
-        status = $"{chapter}장 {Devices[Mathf.Clamp(chapter, 1, 5)]} 지도, 클리어 {cleared}/6";
-        Moved($"map{chapter}/{cleared}");
+        if (!map || Get<bool>(map, "loading") || !Get<StageBoard>(map, "board")) yield break;
+        var data = StageSaveManager.Map;
+        status = $"{data.chapter}장 {Devices[Mathf.Clamp(data.chapter, 1, 5)]} 지도, 승리 {data.wins}";
+        Moved($"map{data.chapter}/{data.wins}/{data.turn}/{data.current}");
         yield return Rest(1.4f);
         if (!map || !auto || StoryPlayer.Playing) yield break;
-        if (StageSaveManager.CanEnterBossStage()) { map.OnInBossStageButton(); yield return Rest(.5f); yield break; }
-        int next = 0;
-        while (next < 6 && StageSaveManager.IsStageCleared(next)) next++;
-        StageSaveManager.CurrentStageIdx = next;
-        if (next == 0 || everyStage) map.OnInStageButton();
+        if (map.AtBoss) { map.EnterBoss(); yield return Rest(.5f); yield break; }
+        int next = data.Suggest();
+        map.Select(next);
+        yield return Rest(.8f);
+        // 미로에서 지나온 칸은 고르기만 해도 옮겨 간다.
+        if (!map || !auto || map.Selected != next) yield break;
+        if (data.wins == 0 || everyStage || !(data.rooms[next].kind is RoomKind.Battle or RoomKind.Elite)) map.Enter();
         else
         {
             // 두 번째 일반전부터는 결과만 반영해 지도 장면과 보스까지 빨리 닿게 한다.
@@ -364,7 +366,6 @@ public sealed class AutoPlay : MonoBehaviour
         TutorialManager.instance = null;
         ChapterManager.instance.ResetToChapter1();
         StageSaveManager.ResetStage();
-        StageSaveManager.CurrentStageIdx = 0;
         var player = PlayerManager.instance;
         if (player) { player.isTutorialMode = false; player.ResetForNewRun(); }
         Moved("jump" + target + Time.realtimeSinceStartup);

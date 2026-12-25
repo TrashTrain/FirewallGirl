@@ -67,7 +67,7 @@ public sealed class ChapterBattleUI : MonoBehaviour
     void Refresh()
     {
         if (!title || !spawn || spawn.VictoryPending) return;
-        string stage = spawn.IsNormalStage ? $"STAGE  {chapter}-{StageSaveManager.CurrentStageIdx + 1}" : "";
+        string stage = spawn.IsNormalStage ? StageName() : "";
         if (chapter == 3)
         {
             var ram = LeakDataManager.Instance;
@@ -91,6 +91,13 @@ public sealed class ChapterBattleUI : MonoBehaviour
             detail.text = chapter == 1 ? "카드를 조합하고 턴을 종료하면 앞쪽 적부터 공격합니다." :
                 "적의 행동 아이콘을 확인하세요. 랜섬웨어의 요구에는 코스트 3 이상을 사용하세요.";
         }
+    }
+
+    string StageName()
+    {
+        var map = StageSaveManager.Map;
+        int room = StageSaveManager.CurrentStageIdx, attack = map.AttackBonus(room);
+        return $"STAGE  {chapter}-{map.wins + 1}" + (map.rooms[room].kind == RoomKind.Elite ? "  정예" : "") + (attack > 0 ? $"  적 공격력 +{attack}" : "");
     }
 
     static string Milestones(int[] thresholds, int value, params string[] names)

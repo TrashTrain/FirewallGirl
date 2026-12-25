@@ -632,7 +632,7 @@ public class PlayerManager : MonoBehaviour
 
         foreach (string augId in augmentIds)
         {
-            AugmentBase original = Resources.Load<AugmentBase>("Augments/" + augId);
+            AugmentBase original = Resources.Load<AugmentBase>("Augments/" + augId.Replace("(Clone)", "").Trim());
             if (original == null)
             {
                 Debug.LogWarning($"[PlayerManager] 알 수 없는 증강체 ID: {augId} — 스킵");

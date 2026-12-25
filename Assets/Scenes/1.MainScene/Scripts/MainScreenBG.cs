@@ -29,6 +29,9 @@ public class MainScreenBG : MonoBehaviour
     {
         ChapterManager.instance.ResetToChapter1();
         PlayerStateSaveManager.instance.Delete();
+        // 이어하기로 지도만 열고 나온 뒤라면 복원을 기다리는 지난 저장이 남아 있다.
+        PlayerStateSaveManager.instance.ClearPendingRestore();
+        PlayerStateSaveManager.instance.IsLoadingFromSave = false;
         StageSaveManager.ResetStage();
         // 씬을 넘어 남아 있는 아이가 지난 게임의 체력, 능력치, 증강을 새 게임으로 가져가지 않게 한다.
         if (PlayerManager.instance) Destroy(PlayerManager.instance.gameObject);

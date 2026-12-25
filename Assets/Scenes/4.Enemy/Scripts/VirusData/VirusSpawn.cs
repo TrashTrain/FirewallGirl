@@ -68,6 +68,7 @@ public class VirusSpawn : MonoBehaviour
             enemyUIController[virusIdx].panel.SetActive(true);
             virus.enemyUIController = enemyUIController[virusIdx];
             virus.InitData();
+            if (IsNormalStage) Strengthen(virus.virusData);
             if (virus.enemyUIController.TryGetComponent(out BattleStatusFollow status))
                 status.Bind(virus.GetComponent<SpriteRenderer>());
             Debug.Log("virusHP : " + virus.virusData.HpCnt);
@@ -83,6 +84,15 @@ public class VirusSpawn : MonoBehaviour
         {
             enemyUIController[virusIdx].panel.SetActive(false);
         }
+    }
+
+    // 정예, 감염, 열처럼 지도에서 정해진 만큼 적을 강하게 한다.
+    static void Strengthen(VirusData data)
+    {
+        var map = StageSaveManager.Map;
+        int room = StageSaveManager.CurrentStageIdx;
+        data.AtkDmg += map.AttackBonus(room);
+        data.HpCnt = data.CurHpCnt = Mathf.CeilToInt(data.HpCnt * map.HealthScale(room));
     }
 
     // 필드에 있는 바이러스 클리어
@@ -103,7 +113,9 @@ public class VirusSpawn : MonoBehaviour
     {
         ChapterManager.instance.Initialize();
         ChapterData chapter = ChapterManager.instance.GetCurrentChapter();
-        int index = StageSaveManager.CurrentStageIdx;
+        // 전투 씬만 따로 연 경우처럼 지도에 없는 칸이면 첫 칸으로 본다.
+        if (StageSaveManager.CurrentStageIdx >= StageSaveManager.Map.rooms.Count) StageSaveManager.CurrentStageIdx = 0;
+        int index = chapter?.normalStageCount > 0 ? StageSaveManager.Map.Encounter(StageSaveManager.CurrentStageIdx) : 0;
         var stages = chapter?.encounters;
         if (stages == null || index < 0 || index >= stages.Length || stages[index]?.enemies == null)
             throw new InvalidOperationException($"Missing encounter {chapter?.chapterId}-{index + 1}");

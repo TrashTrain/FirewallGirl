@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   virusIndex: 301
   virusImage: {fileID: 21300000, guid: 54f4fc478605f54673611bcd946dcf4d, type: 3}
-  virusName: "\uB204\uC218leak"
+  virusName: "\uB7A8\uB9AC\uD06C"
   virusAtk: 5
   virusDef: 30
   virusHp: 5

@@ -55,13 +55,20 @@
 <a id="map"></a>
 ## 2. 일반 스테이지 선택과 보스 해금
 
-기존 [StageScene.unity](Assets/Scenes/2.StageScene/StageScene.unity)와 [Chapter_01~05.asset](Assets/Resources/Chapters)을 확인했다. 1~4챕터에는 버튼 6개와 `normalStageCount = 6`이 있고 5챕터에는 `normalStageCount = 0`이 있다. 이 구성을 유지했다.
+1~4챕터는 지도 규칙이 서로 다르다. 규칙과 저장 데이터는 [StageMap.cs](Assets/Scenes/2.StageScene/Scripts/StageMap.cs), 화면은 [StageBoard.cs](Assets/Scenes/2.StageScene/Scripts/StageBoard.cs)에 있다. [StageMgr.cs](Assets/Scenes/2.StageScene/Scripts/StageMgr.cs)는 칸 선택, 전투와 보스 진입, 이어하기를 맡는다.
 
-1. [StageMgr.cs](Assets/Scenes/2.StageScene/Scripts/StageMgr.cs)가 챕터 정보를 읽고 버튼 컨테이너의 자식 순서대로 `NomalStage.stageIdx`를 지정한다. 내부 인덱스는 0~5, 표시는 1~6이다. `NomalStage`는 프로젝트의 실제 클래스명이다.
-2. 미클리어 버튼은 빨간색으로 표시하며 어느 순서로든 선택할 수 있다. 클릭하면 `StageSaveManager.CurrentStageIdx`에 기록하고 [IntegratedScene.unity](Assets/Scenes/0.IntegratedScene/IntegratedScene.unity)로 이동한다. 씬 이동 중 중복 클릭을 차단한다.
-3. 보상을 선택한 스테이지는 파란색과 완료 문구로 표시하고 비활성화한다. 왼쪽 위에는 챕터와 완료 수를 표시한다.
-4. `StageSaveManager.CanEnterBossStage()`가 모든 인덱스의 완료 여부를 검사한다. 6곳이 완료되면 중앙의 **보스전 진입** 버튼이 열린다. 누르면 챕터 데이터의 `bossSceneName`에 따라 `Stage1BossScene`부터 `Stage4BossScene` 중 하나를 불러온다.
-5. CPU에서는 버튼을 만들기 전에 `Stage5BossScene`을 불러온다. 에디터에서만 지도 화면의 F1~F5로 각 보스 씬에 바로 갈 수 있다. 이 단축키는 정상 진행 검증에 사용하지 않는다.
+| 챕터 | 지도 | 보스가 열리는 조건 |
+|---|---|---|
+| 1 HDD | 세 줄짜리 디스크. 칸 하나를 끝낼 때마다 돌고, 헤드 아래의 칸만 고른다. | 6번 승리 |
+| 2 SSD | 4×4칸. 화살표가 다음 감염을 예고한다. 화살표의 시작 칸이나 대상 칸을 정화하면 막는다. | 6번 승리 |
+| 3 RAM | 스택 3개. 맨 위 칸만 고르고, 같은 스택을 연달아 풀면 열이 올라 적이 강해진다. | 6번 승리 |
+| 4 GPU | 5×5 미로. 출구까지 최소 6칸이다. 지나온 칸은 싸우지 않고 되돌아가고, 렌더의 힌트는 75% 맞는다. | 출구 도착 |
+| 5 CPU | 지도 없이 `Stage5BossScene`으로 바로 간다. | 없음 |
+
+- 칸은 전투, 정예, 수리가 있다. 정예는 적의 체력이 1.5배이고 공격력도 오르며 증강을 한 번 더 고른다. 수리는 최대 체력의 30%를 회복한다. 카드 칸은 카드 획득 방식을 정한 뒤 넣는다.
+- 1~3챕터는 보스가 열리면 남은 칸을 고를 수 없다.
+- 증강 선택 횟수와 회복량은 `StageMap.Picks`와 `HealPercent`, 적 강화는 `AttackBonus`와 `HealthScale`에서 고친다. 전투에는 `VirusSpawn.Strengthen`이 적용한다.
+- 에디터에서만 지도 화면의 F1~F5로 각 보스 씬에 바로 갈 수 있다.
 
 <a id="encounters"></a>
 ## 3. 24개 전투 편성과 적 생성
@@ -95,7 +102,7 @@
 | 2 | [PlayerManager](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerManager.cs) | 카드 조합, 비용 결제, 턴 종료 후 앞쪽 적부터 사격을 담당한다. 적을 쓰러뜨리고 남은 피해가 있으면 다음 적을 조준한다. |
 | 3 | [EnemyTurnManager](Assets/Scenes/4.Enemy/Scripts/EnemyTurnManager.cs) | 턴 종료 효과를 계산하고 한 번 기다린다. 살아 있는 적을 스폰 순서로 실행하고 다음 행동을 정한다. 다음 플레이어 턴에 손패와 코스트를 갱신한다. |
 | 4 | [Virus](Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)와 VirusSpawn | 일반 적 전멸 시 `VictoryPending`을 설정한다. 마지막 사격과 턴 종료 효과가 끝나면 `OnAllEnemiesDefeated`를 발행한다. 승리 후 불필요한 적 행동과 다음 손패 생성을 막는다. |
-| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 하나를 고르면 한 번만 적용하고 선택한 스테이지를 완료 처리한 뒤 저장하고 지도로 돌아간다. |
+| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 칸의 보상 횟수만큼 고르면 체력을 회복하고 선택한 칸을 완료 처리한 뒤 저장하고 지도로 돌아간다. |
 
 보상 패널을 여는 것만으로 스테이지가 완료되지는 않는다. 일반 전투는 보상 확정 시점에, 보스전은 `Virus.OnBossDeath`와 `ChapterManager.HandleBossClear()` 경로에서 진행을 갱신한다. 루트킷 전용 웨이브는 일반 보상을 억제한다.
 
@@ -128,7 +135,7 @@
 <a id="save"></a>
 ## 6. 세이브와 챕터 전환
 
-- [StageSaveManager.cs](Assets/Scenes/2.StageScene/Scripts/StageSaveManager.cs)는 현재 지도의 완료 정보를 `Stage_0`부터 `Stage_5`까지 PlayerPrefs에 기록한다. 이 키에는 챕터 번호가 없으므로 새 챕터와 이어하기에서 초기화 순서를 지킨다.
+- [StageSaveManager.cs](Assets/Scenes/2.StageScene/Scripts/StageSaveManager.cs)는 현재 지도 전체를 PlayerPrefs의 `StageMap` 키에 JSON으로 기록한다. 저장 파일에도 같은 지도가 들어가므로 이어하면 칸의 배치, 감염, 열, 현재 위치가 그대로 돌아온다. 지도가 없는 옛 저장 파일은 이긴 횟수만 새 지도로 옮긴다.
 - [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 완료 ID 목록, 시작 인덱스, 체력, 기본 능력치, 증강과 덱을 저장한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
 - [PlayerSaveData.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSaveData.cs)에 `collectedData`, `highestCollection`, `frameDropStacks`를 추가했다. 이전 세이브에서 없는 정수 필드는 0으로 시작한다.
 - 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 중 종료하는 경로는 전투 진입 당시의 스냅샷을 저장한다.
@@ -197,7 +204,7 @@
 | 1 HDD | 구역 소개 | 없음 | 집행자 조우 | 없음 | 아카이브 복구 |
 | 2 SSD | 구역 소개 | 1회 완료: 플래시 합류 | 망각 조우 | 체력 30 이하: 플래시의 방벽 | 권한 회복 |
 | 3 RAM | 구역 소개 | 1회 완료: 템포의 디코이 | 오버클럭 조우 | 2단계와 3단계: 템포의 짧은 대사 | 템포 회복과 사과 |
-| 4 GPU | 렌더 합류 | 1, 2, 3, 6회 완료: 길 안내 | 분신과 본체 설명 | 4단계: 렌더의 짧은 대사 | 가면을 벗은 렌더 |
+| 4 GPU | 렌더 합류 | 1, 2, 3회 완료와 출구 발견: 길 안내 | 분신과 본체 설명 | 4단계: 렌더의 짧은 대사 | 가면을 벗은 렌더 |
 | 5 CPU | 코어 합류 | 없음 | 루트킷 조우(진입 장면에서 바로 이어짐) | 기습, 관리자 합류, 렌더의 투영 | 마지막 명령, 합격 메일, 알림 6개, 크레딧 |
 
 ### 코드의 역할
@@ -294,7 +301,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 <a id="next-todo"></a>
 ### 다음에 이어서 할 작업
 
-**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴)과 전투 UI(유리 HUD)는 적용했고 스테이지 방식이 다음 차례다. 카드와 증강은 사용자의 선택을 기다린다.
+**개편 제안**: 스테이지 방식, 전투와 메인 화면 UI, 카드와 증강의 분석, 후보, 시안을 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md)에 모았다. 메인 화면(시작 메뉴), 전투 UI(유리 HUD), 스테이지 방식은 적용했다. 카드와 증강은 사용자의 선택을 기다린다.
 
 전투 화면의 조합 칸은 [CombinationPanel.cs](Assets/Scenes/4.BattleScene/Scripts/UI/CombinationPanel.cs), 상태 칸은 [StatusChips.cs](Assets/Scenes/4.BattleScene/Scripts/UI/StatusChips.cs)가 그린다. 미리보기 값과 실제 적용은 `PlayerManager.CardDeltas` 하나를 함께 쓴다. 그림은 [hud_sprites.py](ConceptArt/UI/hud_sprites.py)로 만들고, 전투 씬 여섯 개와 튜토리얼이 같은 프리팹을 쓴다.
 
@@ -312,7 +319,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 
 1. **실제 난이도**를 확인하려면 메인 화면에서 새 게임을 시작해 기본 덱과 일반 배속으로 진행한다. 저체력 상태에서 보상 선택, 사망, 이어하기, 보스 승리 후 덱 구성과 다음 챕터 진입을 차례로 확인한다. 자동 검사는 챕터별로 나눠 진행했고 보스 체력은 시험 코드로 줄였다. 자동 진행 빌드는 처음부터 끝까지 이어서 돌지만 전투 보정을 쓴다. 사람이 끝까지 플레이한 기록은 아직 없다.
 2. **일반 몬스터 외형**은 1~4챕터 13종과 프래그먼트 강화형을 전용 도트로 바꿨다. 만드는 방법과 `Pixels Per Unit`, `Flip X` 주의점은 [몬스터 그림 문서](ConceptArt/Monsters/README.md)에 있다. 일반전 24곳을 띄워 방향, 크기, 첫 턴, 프래그먼트 합체와 재분열을 확인했다.
-3. **적 편성 변경**은 `Assets/Resources/Chapters/Chapter_0N.asset`에서 진행한다. 버튼 순서, `normalStageCount`, `encounters` 길이를 일치시키고 현재 슬롯 수 3개를 넘기지 않는다. 5챕터의 일반 스테이지 수는 0으로 유지한다.
+3. **적 편성 변경**은 `Assets/Resources/Chapters/Chapter_0N.asset`에서 진행한다. 칸은 `encounters`의 번호로 편성을 고른다. `normalStageCount`와 `encounters` 길이를 일치시키고 한 편성에 적 3마리를 넘기지 않는다. 5챕터의 일반 스테이지 수는 0으로 유지한다.
 4. **연출 회귀 검사**는 1-2에서 연속 사격, 3-2에서 파편 수와 방어력, 4챕터에서 보스 씬 종료, 5챕터에서 분신과 원거리 공격을 우선 확인한다. 일시정지 중 대기 시간이 흐르지 않는지도 확인한다.
 5. **원본 관리**는 `AGENTS.md`에 따른다. 기준 원화와 파생 시트는 분리한다. Unity 리소스를 옮길 때는 참조 GUID가 바뀌지 않도록 `.meta`를 함께 보존한다. 기존 일부 스크립트는 한국어 레거시 인코딩이므로 파일 전체를 재인코딩하지 않도록 주의한다.
 

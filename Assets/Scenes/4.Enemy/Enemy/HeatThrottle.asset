@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   virusIndex: 403
   virusImage: {fileID: 21300000, guid: 8df2d0400acee964a20c170d927b93a3, type: 3}
-  virusName: HeatThrottle
+  virusName: "\uC2A4\uB85C\uD2C0"
   virusAtk: 2
   virusDef: 10
   virusHp: 25

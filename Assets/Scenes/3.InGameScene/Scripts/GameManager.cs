@@ -204,7 +204,7 @@ public class GameManager : MonoBehaviour
         // StageMgr�� �������� �ʱ�ȭ �Լ� ȣ��
         if (StageMgr.Instance != null)
         {
-            StageMgr.Instance.OnResetStageInfo();
+            StageSaveManager.ResetStage();
         }
         else
         {
