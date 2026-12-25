@@ -1,0 +1,95 @@
+# 공격 포즈 제작 문구
+
+2026-12-17 기준 `_Strike` 시트 7종에 쓴 문구다. 여섯 칸 중 1번과 6번은 크기를 맞추는 대기 자세이고 게임에는 2~5번을 쓴다.
+
+## Overclock
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy, two arms, two legs, natural five-fingered hands. The RAM dial halo stays behind the head at the same size.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: OVERCLOCK, an adult man hovering, facing LEFT: silver hair, featureless black visor with orange zigzag, navy suit and long navy coat with orange piping, white ID badge on tie, black gloves, dress shoes, flame behind the shoulders, segmented red RAM dial halo behind his head. PROP RULE: the arm on the LEFT side of the image is the free hand; the arm on the RIGHT side of the image ALWAYS hugs one dark clipboard with white papers to the right side of his chest in every drawing.
+DRAWINGS:
+1 NEUTRAL: exactly the hovering stance of image 1.
+2 ATTACK READY: at a distance from the target. Upright torso leaning slightly back, chin down, free hand raised beside his face on the left with the palm up, holding a compact ball of fire, knees slightly bent, coat tails rising.
+3 TELEPORT STEP: body low and compressed, strongly leaning forward to the left, free arm trailing down, knees tucked, coat tails streaming straight back to the right, a few small square orange pixel fragments behind him.
+4 ATTACK STANCE: now close to the target. Torso twisted and coiled, the free arm drawn back with the elbow bent close to the ribs and the burning claw-like hand cocked at waist height, front knee raised, visor staring at the target, clear tension before a strike. Very different from drawing 2.
+5 STRIKE: explosive full lunge to the left, free arm fully extended horizontally to the left at chest height, open palm releasing one compact star-shaped orange burst at the fingertips, legs and coat stretched back to the right.
+6 NEUTRAL: identical to drawing 1.
+## Zipp
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: ZIPP, a floating faceless black shadow ghost facing LEFT: black flame-shaped head with no face or eyes, huge high-collar golden yellow open jacket with silver zipper teeth, large silver zipper pull on the chest, two puffy yellow sleeves with long dark five-fingered claw hands, ragged black ghost tails instead of legs, long yellow zipper ribbons trailing to the right, two small yellow folder icons floating behind its upper back on the right.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Body rears back, the LEFT claw hand raised high above the head with fingers spread, other claw hangs low, jacket collar flares open.
+3 TELEPORT STEP: body low and compressed, strongly leaning forward to the left like a streak of shadow, both claws tucked under the chest, ribbons and tails streaming straight back to the right, a few small dark square fragments behind.
+4 ATTACK STANCE: close to the target. Torso coiled and hunched, the LEFT claw drawn back tight to the zipper chest, elbow bent, fingers hooked like a trap about to spring, other claw braced low. Very different from drawing 2.
+5 STRIKE: explosive full lunge to the left, the LEFT claw fully extended horizontally to the left at chest height, with one compact golden three-line claw slash at the fingertips, body and ribbons stretched to the right.
+6 NEUTRAL: identical to drawing 1.
+## Null
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: NULL, a hovering legless cyber reaper insect facing LEFT: sharp crested dark purple draconic head on the left, pale spiked shoulder armour with red marks, crimson spiral vortex in the chest with small cyan data tiles, EXACTLY TWO arms which are each one long scythe blade with scarlet edge (REAR scythe attached at the upper right shoulder and raised above the back; FRONT scythe attached at the lower left shoulder and hanging low left), and one curved smoky tail shedding dark fragments.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Body rears up, head high, the FRONT scythe lifted out and up to the left with the blade pointing up, rear scythe raised, core vortex bright.
+3 TELEPORT STEP: body flattened and leaning far forward to the left, head lowest, both scythes folded back against the body, tail streaming straight to the right, a few small crimson square fragments behind.
+4 ATTACK STANCE: close to the target. Body coiled low, the FRONT scythe cocked back across the chest with the blade edge toward the left, rear scythe arched high overhead, jaws open, clear tension. Very different from drawing 2.
+5 STRIKE: explosive full horizontal swing, the FRONT scythe fully extended far to the left at chest height with one compact crimson crescent slash at its blade, body stretched, tail trailing right.
+6 NEUTRAL: identical to drawing 1.
+## UnrenderedRender
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: RENDER, an adult cyber sorceress hovering, facing LEFT: long wavy black hair flowing to the right with violet polygon fragments, angular black eye mask with violet eyes, oversized long black and purple hoodie with two drawstrings, dark pleated skirt with purple hem over fully opaque black leggings, black and purple sneakers. ARM RULE: the arm on the LEFT of the image is a normal human arm in a wide sleeve with a bare five-fingered hand; the arm on the RIGHT of the image is the glowing violet wireframe polygon arm with five wireframe fingers. OUTPUT MUST HAVE A REAL ALPHA CHANNEL: empty fully transparent background, never white.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Upright, chin down, the wireframe arm on the RIGHT raised beside her head with fist clenched and a few polygon shards orbiting the fist, human hand open in front on the left, knees slightly bent.
+3 TELEPORT STEP: body low and compressed, strongly leaning forward to the left, human arm leading, wireframe arm trailing behind on the right, knees tucked, hair streaming straight back, a few small violet square fragments behind.
+4 ATTACK STANCE: close to the target. Torso twisted like a boxer, wireframe fist cocked far back at waist height on the right with elbow bent, human hand guarding in front of the chin, front knee raised, clear tension. Very different from drawing 2.
+5 STRIKE: explosive straight punch, the wireframe arm fully extended horizontally to the left at chest height crossing in front of her body, one compact violet polygon burst at the fist, human arm pulled back to the right, legs and hair stretched back to the right.
+6 NEUTRAL: identical to drawing 1.
+## UnrenderedRhino
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: stocky four-legged cyber RHINO facing LEFT: dark aubergine armour plates, lilac circuit lines, huge pale violet crystal front horn, small second horn, black mask with glowing lilac eyes, hexagon emblem on the shoulder, white and violet wireframe triangles on the hindquarters, short tail. Always exactly four thick legs.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Head held high and proud, horn pointing up, one near front leg lifted and pawing the ground, back arched.
+3 TELEPORT STEP: full gallop stretch to the left, body long and low, front legs reaching forward, hind legs extended back, a few small violet square fragments behind.
+4 ATTACK STANCE: close to the target. All four feet planted wide, front body crouched very low, head tucked down so the horn is level and pointing straight left, hindquarters high, muscles compressed. Very different from drawing 2.
+5 STRIKE: explosive ramming thrust, head and horn driven forward and upward to the left, front legs off the ground, body fully stretched, one compact white and violet impact burst at the horn tip. All ground contact feet of drawings 1, 2, 4, 5 and 6 rest on the same baseline within their row.
+6 NEUTRAL: identical to drawing 1.
+## UnrenderedTiger
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: athletic four-legged cyber TIGER facing LEFT: black-purple fur with lilac stripes, pale cheek ruff, black angular mask with violet eyes, hexagon emblem on shoulder, long striped tail with a wireframe section, near foreleg made of violet wireframe polygons with pale claws. Always exactly four legs and one tail.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Standing tall, head raised, jaws open in a roar, tail whipped straight up, front claws dug in.
+3 TELEPORT STEP: full leap stretch to the left, body long and horizontal, front paws reaching forward, hind legs extended back, tail streaming right, a few small violet square fragments behind.
+4 ATTACK STANCE: close to the target. Reared up on the hind legs, the near wireframe foreleg raised high and cocked back beside the head with claws spread, other foreleg tucked, clear tension. Very different from drawing 2.
+5 STRIKE: explosive pounce, the near wireframe foreleg swiped fully extended to the left at chest height with one compact three-line violet claw slash at the claws, body stretched, hind feet pushing off. All ground contact feet of drawings 1, 2, 4, 5 and 6 rest on the same baseline within their row.
+6 NEUTRAL: identical to drawing 1.
+## UnrenderedGorilla
+Create ONE production sprite sheet as a transparent PNG, landscape 3:2 canvas. EXACT layout: 3 columns x 2 rows = SIX separate full-body drawings of the SAME single game character, read left to right, top to bottom. Image 1 (enlarged small pixel sprite) defines the exact in-game design, proportions, pixel style, facing direction and neutral stance. Image 2 is the concept art: use it only for costume, anatomy and prop details.
+These are strong KEY POSES held on screen for a long time, not in-betweens: each must have a clearly different, instantly readable silhouette and a solid, balanced, polished pose.
+CONSISTENCY: identical character scale, head size, costume, palette and lighting in all drawings; fixed side camera; always facing LEFT; never mirrored. Correct anatomy exactly as described for the character, no duplicated, missing or detached limbs or props.
+Style: high-end arcade pixel art, crisp small clusters, flat cel shading, limited palette, dark navy stepped outline. Every silhouette including effects fits inside its own cell with generous empty transparent gutters; nothing touches a neighbour or the canvas edge. Effects are compact, hard-edged, opaque pixel shapes, no glow, no haze. No background, floor, shadow, frames, grid lines, text, UI or other characters.
+CHARACTER: massive cyber GORILLA facing LEFT: deep plum faceted armour, black mask with lilac eyes, violet circuit lines on the arms, hexagon emblem on the shoulder, wireframe triangles on the upper back, two huge arms with four-knuckled fists, two short hind legs. Always exactly two arms and two legs.
+DRAWINGS:
+1 NEUTRAL: exactly the stance of image 1.
+2 ATTACK READY: at a distance. Standing upright on the hind legs, chest puffed out, both fists pulled to the chest in a chest-beating pose, head high.
+3 TELEPORT STEP: low powerful knuckle charge to the left, body horizontal, one long arm reaching forward, hind legs pushing back, a few small violet square fragments behind.
+4 ATTACK STANCE: close to the target. Hind legs wide and bent, torso twisted, one huge fist wound up high behind the head on the right, the other hand open and reaching low to the left as a guide, clear tension. Very different from drawing 2.
+5 STRIKE: explosive straight punch, the huge fist fully extended horizontally to the left at chest height, one compact violet polygon impact burst at the knuckles, the other fist pulled back, hind legs driving. All ground contact feet of drawings 1, 2, 4, 5 and 6 rest on the same baseline within their row.
+6 NEUTRAL: identical to drawing 1.

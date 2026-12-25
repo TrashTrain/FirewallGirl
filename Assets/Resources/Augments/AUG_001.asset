@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: AUG_001
   m_EditorClassIdentifier: 
   augmentName: "\uCD95\uBCF5"
-  description: "\uAE0D\uC815 \uC218\uCE58\uAC00 1\uB9CC\uD07C \uC99D\uAC00\uD569\uB2C8\uB2E4.\n\uBD80\uC815\uC218\uCE58\uAC00
-    1\uB9CC\uD07C \uAC10\uC18C\uD569\uB2C8\uB2E4."
-  icon: {fileID: 21300000, guid: 8073e423cfb531a429e653bc058adba8, type: 3}
+  description: "\uBAA8\uB4E0 \uCE74\uB4DC\uC758\n\uC624\uB974\uB294 \uC218\uCE58
+    <color=#E24E3A>+1</color>\n\n\uBAA8\uB4E0 \uCE74\uB4DC\uC758\n\uB0B4\uB824\uAC00\uB294
+    \uC218\uCE58 <color=#4152E5>-1</color>"
+  icon: {fileID: 21300000, guid: ead501408e67bec489761836ae304807, type: 3}
+  rank: 2
   posChangeValue: 1
   negChangeValue: 1

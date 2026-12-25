@@ -1,46 +1,132 @@
-using UnityEngine;
-using UnityEngine.UI;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-public class RewardCard : MonoBehaviour
+/// <summary>보상 창의 한 줄. 카드 한 장이나 증강 하나를 보여 준다.</summary>
+public sealed class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
-    [Header("�� ī���� UI ������Ʈ��")]
-    public Image positiveIcon;
-    public Image negativeIcon;
-    public TextMeshProUGUI positiveSkillText;
-    public TextMeshProUGUI negativeSkillText;
-    public TextMeshProUGUI positiveValueText;
-    public TextMeshProUGUI negativeValueText;
+    public const float Width = 1328, Height = 212;
 
-    // UpDownMgr���� ȣ���Ͽ� UI�� ����
-    public void SetupCard(UpDownMgr.GenerateCard pos, UpDownMgr.GenerateCard neg, Sprite posSprite, Sprite negSprite)
+    private static readonly Color Ink = new Color32(22, 32, 74, 255), Line = new Color32(184, 196, 226, 255), Hot = new Color32(56, 72, 220, 255),
+        HotPaper = new Color32(220, 232, 255, 255);
+
+    private Image edge, paper;
+    private Transform content;
+
+    public static RewardCard Create(Transform window, float x, float y)
     {
-        // �ؽ�Ʈ ����
-        if (positiveSkillText != null) positiveSkillText.text = pos.stat.ToKorean();
-        if (positiveValueText != null) positiveValueText.text = pos.ToString();
-
-        if (negativeSkillText != null) negativeSkillText.text = neg.stat.ToKorean();
-        if (negativeValueText != null) negativeValueText.text = neg.ToString();
-
-        // ��������Ʈ ����
-        if (positiveIcon != null) positiveIcon.sprite = posSprite;
-        if (negativeIcon != null) negativeIcon.sprite = negSprite;
-
-        Debug.Log($"{gameObject.name} UI ���� �Ϸ�");
+        Image edge = StoryPlayer.Panel(window, "RewardCard", Line);
+        Put(edge.rectTransform, x, y, Width, Height);
+        var card = edge.gameObject.AddComponent<RewardCard>();
+        card.edge = edge;
+        card.paper = StoryPlayer.Panel(edge.transform, "Paper", Color.white);
+        card.paper.raycastTarget = false;
+        card.paper.rectTransform.anchorMin = Vector2.zero;
+        card.paper.rectTransform.anchorMax = Vector2.one;
+        card.Paint(false);
+        return card;
     }
-    
+
+    public void SetupCardReward(CardObject card)
+    {
+        Clear();
+        (string kind, Color color) = Kind(card.cardType);
+        Image icon = StoryPlayer.Panel(content, "Icon", Color.white);
+        icon.sprite = Resources.Load<Sprite>("CardIcons/" + card.cardType);
+        Put(icon.rectTransform, 32, 42, 128, 128);
+        Text(kind, 200, 36, 90, 44, 32, color, true);
+        Tag(card.rank, 300, 40);
+        Text(card.cardName, 200, 96, 390, 64, 42, Ink, true);
+        Effects(RewardText.Of(card), 620, 530);
+        Text("코스트", 1190, 48, 110, 36, 24, Ink, true, TextAlignmentOptions.Center);
+        Text(card.cost.ToString(), 1190, 88, 110, 76, 56, Ink, true, TextAlignmentOptions.Center);
+    }
+
     public void SetupAugmentCard(AugmentBase augment)
     {
-        // 1. 긍정(Positive) UI 요소들을 증강체용(이름, 설명, 아이콘)으로 재활용합니다.
-        if (positiveSkillText != null) positiveSkillText.text = augment.augmentName;
-        if (positiveValueText != null) positiveValueText.text = augment.description; // 스탯 수치 대신 설명을 넣음
-        if (positiveIcon != null) positiveIcon.sprite = augment.icon;
+        Clear();
+        AugmentIcon.Create(content, augment, 32, 42, 128);
+        Tag(augment.rank, 200, 40);
+        Text(augment.augmentName, 200, 96, 390, 64, 42, Ink, true);
+        Effects(RewardText.Of(augment), 620, 676);
+    }
 
-        // 2. 사용하지 않는 부정(Negative) UI 요소들은 화면에서 숨깁니다.
-        if (negativeSkillText != null) negativeSkillText.gameObject.SetActive(false);
-        if (negativeValueText != null) negativeValueText.gameObject.SetActive(false);
-        if (negativeIcon != null) negativeIcon.gameObject.SetActive(false);
+    private void Clear()
+    {
+        // Destroy는 프레임 끝에 일어나므로 먼저 감춘다.
+        if (content) { content.gameObject.SetActive(false); Destroy(content.gameObject); }
+        var made = new GameObject("Content", typeof(RectTransform));
+        content = made.transform;
+        content.SetParent(transform, false);
+        Put((RectTransform)content, 0, 0, Width, Height);
+        Paint(false);
+    }
 
-        Debug.Log($"{gameObject.name} 증강체 UI 갱신 완료: {augment.augmentName}");
+    private void Effects(List<RewardText.Line> lines, float x, float width)
+    {
+        float tall = lines.Count == 1 ? 172 : 86;
+        for (int i = 0; i < lines.Count; i++)
+        {
+            RewardText.Line line = lines[i];
+            float y = 20 + i * tall;
+            Color color = line.up ? new Color32(226, 78, 58, 255) : new Color32(65, 82, 229, 255);
+            if (i > 0)
+            {
+                Image rule = StoryPlayer.Panel(content, "Rule", new Color32(204, 213, 238, 255));
+                Put(rule.rectTransform, x, y - 1, width, 2);
+            }
+            Text(line.up ? "▲" : "▼", x, y, 40, tall, 26, color);
+            bool number = line.value != "";
+            Text(RewardText.Whole(line.text), x + 48, y + 4, width - 48 - (number ? 116 : 0), tall - 8, 28, Ink, true);
+            if (number) Text(line.value, x + width - 110, y, 110, tall, 42, color, true, TextAlignmentOptions.Right);
+        }
+    }
+
+    private void Tag(AugmentRank rank, float x, float y)
+    {
+        Image back = StoryPlayer.Panel(content, "Rank", RewardTable.Tint(rank));
+        Put(back.rectTransform, x, y, 92, 36);
+        TextMeshProUGUI text = Text(RewardTable.Name(rank), x, y, 92, 36, 22, Color.white, true, TextAlignmentOptions.Center);
+        text.transform.SetAsLastSibling();
+    }
+
+    private TextMeshProUGUI Text(string value, float x, float y, float w, float h, float size, Color color, bool bold = false,
+        TextAlignmentOptions align = TextAlignmentOptions.Left)
+    {
+        TextMeshProUGUI text = StoryPlayer.Label(content, size, align, color);
+        text.text = value;
+        if (bold) text.fontStyle = FontStyles.Bold;
+        Put(text.rectTransform, x, y, w, h);
+        return text;
+    }
+
+    private static (string, Color) Kind(CardType type) => type switch
+    {
+        CardType.Vaccine => ("백신", new Color32(216, 104, 12, 255)),
+        CardType.Patch => ("패치", new Color32(47, 154, 80, 255)),
+        CardType.Root => ("루트", new Color32(125, 82, 200, 255)),
+        _ => ("특수", new Color32(168, 120, 0, 255)),
+    };
+
+    public void OnPointerEnter(PointerEventData e) => Paint(true);
+    public void OnPointerExit(PointerEventData e) => Paint(false);
+
+    private void Paint(bool hot)
+    {
+        edge.color = hot ? Hot : Line;
+        paper.color = hot ? HotPaper : Color.white;
+        float line = hot ? 5 : 3;
+        paper.rectTransform.offsetMin = new Vector2(line, line);
+        paper.rectTransform.offsetMax = new Vector2(-line, -line);
+    }
+
+    /// <summary>부모의 왼쪽 위를 기준으로 놓는다.</summary>
+    internal static void Put(RectTransform rect, float x, float y, float w, float h)
+    {
+        rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0, 1);
+        rect.anchoredPosition = new Vector2(x, -y);
+        rect.sizeDelta = new Vector2(w, h);
     }
 }

@@ -16,7 +16,6 @@ public class PlayerStateSaveManager
 
     private static string SavePath => Application.persistentDataPath + "/" + SaveFileName;
 
-    public PlayerSaveData StageEntrySnapshot { get; private set; }
     public bool IsLoadingFromSave { get; set; }
     public PlayerSaveData PendingRestoreData { get; private set; }
     public void SetPendingRestore(PlayerSaveData data) => PendingRestoreData = data;
@@ -67,60 +66,59 @@ public class PlayerStateSaveManager
         }
     }
 
-    // ─── 스냅샷 / 저장 데이터 생성 ────────────────────────────────────────────
+    // ─── 저장 데이터 생성 ─────────────────────────────────────────────────────
 
-    /// <summary>현재 PlayerManager 상태를 스테이지 진입 시점 스냅샷으로 기록한다.</summary>
-    public void TakeSnapshot()
-    {
-        StageEntrySnapshot = BuildSaveData(StageSaveManager.CurrentStageIdx);
-        Debug.Log("[PlayerStateSaveManager] 스냅샷 저장 (스테이지 " + StageSaveManager.CurrentStageIdx + ")");
-    }
+    /// <summary>챕터의 덱을 정한 직후에만 저장한다. 전투나 지도 도중에는 저장하지 않으므로 이어하면 이 자리로 돌아온다.</summary>
+    public void SaveChapterStart() => Save(BuildSaveData());
 
-    /// <summary>현재 상태를 기반으로 PlayerSaveData를 생성한다.</summary>
-    public PlayerSaveData BuildSaveData(int resumeStageIndex)
+    private static PlayerSaveData BuildSaveData()
     {
         PlayerManager pm = PlayerManager.instance;
-        if (pm == null) return null;
-
-        ChapterData currentChapter = ChapterManager.instance.GetCurrentChapter();
-        int totalStages = currentChapter != null ? currentChapter.normalStageCount : 6;
-
         var data = new PlayerSaveData
         {
-            currentHP = pm.currentHP,
-            fullHP = pm.MaxHP,
-            baseStats = pm.GetBaseStats(),
-            resumeStageIndex = resumeStageIndex,
+            record = RunRecord.Current.Copy(),
             currentChapterId = ChapterManager.instance.CurrentChapterId
         };
 
-        // 클리어된 스테이지 목록 수집 (PlayerPrefs가 이미 갱신된 상태)
-        for (int i = 0; i < totalStages; i++)
+        // 새 게임의 첫 챕터에서는 아이가 첫 전투 때 만들어진다. 비워 두면 이어할 때 기본 능력치로 시작한다.
+        if (pm)
         {
-            if (StageSaveManager.IsStageCleared(i))
-                data.clearedStageIds.Add(i);
-        }
-
-        // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
-        foreach (var aug in pm.activeAugments)
-        {
-            string id = aug.name.Replace(" (Clone)", "").Trim();
-            data.augmentIds.Add(id);
-        }
-
-        // 카드 덱 수집 (PlayerManager.masterDeck의 현재 스탯)
-        foreach (var card in pm.masterDeck)
-        {
-            data.deck.Add(new CardSaveData
+            data.currentHP = pm.currentHP;
+            data.fullHP = pm.MaxHP;
+            data.baseStats = pm.GetBaseStats();
+            data.loopCount = pm.loopCount;
+            // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
+            foreach (var aug in pm.activeAugments)
             {
-                cardIndex = card.cardIndex,
-                positiveStatValue = card.positiveStatValue,
-                negativeStatValue = card.negativeStatValue,
-                cost = card.cost,
-                coolTime = card.coolTime
-            });
+                data.augmentIds.Add(aug.name.Replace("(Clone)", "").Trim());
+                data.augmentTexts.Add(aug.description);
+            }
         }
+
+        // 저장한 뒤 지도가 바뀌어도 저장은 그대로 남도록 복사한다. CPU는 지도가 없다.
+        if (ChapterManager.instance.GetCurrentChapter()?.normalStageCount > 0)
+            data.map = JsonUtility.FromJson<StageMap>(JsonUtility.ToJson(StageSaveManager.Map));
+
+        if (data.currentChapterId == 3 && LeakDataManager.Current)
+        {
+            data.collectedData = LeakDataManager.Current.CollectStacks;
+            data.highestCollection = LeakDataManager.Current.HighestCollection;
+        }
+        if (data.currentChapterId == 4 && GraphicOverloadManager.Current)
+            data.frameDropStacks = GraphicOverloadManager.Current.FrameDropStacks;
+
+        foreach (var card in CardDatabaseManager.instance.GetCurrentDeck()) data.deck.Add(ToSave(card));
+        foreach (var card in CardDatabaseManager.instance.bench) data.bench.Add(ToSave(card));
 
         return data;
     }
+
+    private static CardSaveData ToSave(CardObject card) => new CardSaveData
+    {
+        cardIndex = card.cardIndex,
+        positiveStatValue = card.positiveStatValue,
+        negativeStatValue = card.negativeStatValue,
+        cost = card.cost,
+        coolTime = card.coolTime
+    };
 }

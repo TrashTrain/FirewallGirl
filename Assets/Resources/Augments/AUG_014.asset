@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a8b2d13fcfa47db8626d490879d954c, type: 3}
+  m_Name: AUG_014
+  m_EditorClassIdentifier: 
+  augmentName: "\uC5F0\uC1C4 \uBC18\uC751"
+  description: "\uC801\uC744 \uCC98\uCE58\uD560 \uB54C\uB9C8\uB2E4\n\uB2E4\uC74C
+    \uD134 \uCF54\uC2A4\uD2B8 <color=#E24E3A>+1</color>\n\n\uADF8\uB54C\uB9C8\uB2E4\n\uCCB4\uB825
+    <color=#4152E5>-2</color>"
+  icon: {fileID: 21300000, guid: 12fa61c040072be4284d0bff2645ee3f, type: 3}
+  rank: 1
+  skill: 10
+  gain: 1
+  loss: -2

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: SPE_007
+  m_EditorClassIdentifier: 
+  cardIndex: 43
+  cardName: "\ubcf5\uc0ac \ubd99\uc5ec\ub123\uae30"
+  cardNameEng: COPY PASTE
+  cardImage: {fileID: 0}
+  positiveStatType: 2
+  negativeStatType: 1
+  cardType: 4
+  skill: 19
+  rank: 1
+  positiveStatValue: 1
+  negativeStatValue: -2
+  cost: 1
+  coolTime: 0
+  summaryDescription: "\uc190\uc758 \uce74\ub4dc\ub97c \uace8\ub77c \ubcf5\uc81c <color=#E24E3A>{0}</color>\n(\uc774\ubc88 \ud134\ub9cc)\n\ubc29\uc5b4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uac19\uc740 \uba85\ub839\uc744 \ud55c \ubc88 \ub354 \ubd99\uc5ec \ub123\ub294\ub2e4.\n\ubcf5\uc0ac\ubcf8\uc774 \ubc29\uc5b4\uc5d0 \uc4f8 \uc790\ub9ac\ub97c \ucc28\uc9c0\ud55c\ub2e4."

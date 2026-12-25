@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 6896116635211409877}
   - component: {fileID: -750411344266024442}
   - component: {fileID: 6399535470699811799}
+  - component: {fileID: 466138561630272463}
   m_Layer: 0
   m_Name: BombVirus
   m_TagString: Virus
@@ -336,7 +337,7 @@ SpriteRenderer:
   m_SortingOrder: -1
   m_Sprite: {fileID: 21300000, guid: 26e25f95a3dc4bf4ab9cd9a0b32447f3, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -766,3 +767,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 5397732200742372993}
   m_maskType: 0
+--- !u!114 &466138561630272463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5368261607086323737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 726603109513489583, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  - {fileID: 105697739154514288, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  - {fileID: 634495829430363795, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  - {fileID: 70058886300435795, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  - {fileID: 891256251105188612, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  - {fileID: 79799182490905257, guid: b90ef28d8b69489b9f7cc59a1f387960, type: 3}
+  poses:
+  - {fileID: 57964653901435553, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  - {fileID: 324368216764132349, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  - {fileID: 395708361393157832, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  - {fileID: 202799480955390746, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  - {fileID: 913035543499597947, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  - {fileID: 547305405855057182, guid: 44a63fcdc701cbd67e860114bdad3fea, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.2745, b: 0.1961, a: 1}

@@ -144,7 +144,7 @@ public class BossOverclock : Virus
         _enhanceBuff = new ActiveEffect(
             _iconEnhance, true,
             () => _currentPhase == 1 && _enhanceStack > 0,
-            () => $"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}"
+            () => $"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}", () => _enhanceStack
         );
         enemyUIController?.enemyStatusUI?.RegisterEffect(_selfDamageEffect);
         enemyUIController?.enemyStatusUI?.RegisterEffect(_enhanceBuff);
@@ -160,7 +160,7 @@ public class BossOverclock : Virus
             new ActiveEffect(
                 _iconHeat, false,
                 () => PlayerManager.instance != null && PlayerManager.instance.heatStacks > 0,
-                () => $"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}"
+                () => $"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}", () => PlayerManager.instance.heatStacks
             ),
             new ActiveEffect(
                 _iconCoolTempo, true,
@@ -180,7 +180,7 @@ public class BossOverclock : Virus
             new ActiveEffect(
                 _iconDigestAuth, true,
                 () => _currentPhase == 3,
-                () => $"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리"
+                () => $"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리", () => _digestAuthStacks
             ),
         };
 
@@ -214,6 +214,7 @@ public class BossOverclock : Virus
             if (total > 0)
             {
                 virusData.DefCnt += total * 3;
+                StatusPulse.Guard(this);
                 UpdateData();
                 Debug.Log($"[BossOverclock] 냉각-템포: 방어도 +{total * 3}");
             }
@@ -225,6 +226,7 @@ public class BossOverclock : Virus
         {
             if (vaccines > 0)
             {
+                if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
                 virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + vaccines * 40);
                 UpdateData();
                 Debug.Log($"[BossOverclock] 소화-템포: 체력 +{vaccines * 40}");
@@ -450,6 +452,7 @@ public class BossOverclock : Virus
         UpdateData();
         PlayerManager.instance.UpdateUI();
         enemyUIController?.state.OverrideDescriptions(Phase2Descriptions());
+        BattleTalk.Say("Tempo_Hurt", "템포", "이걸...! 받으시ㅈ...");
         Debug.Log("[BossOverclock] 2페이즈 진입");
     }
 
@@ -472,12 +475,15 @@ public class BossOverclock : Virus
         UpdateData();
         PlayerManager.instance.UpdateUI();
         enemyUIController?.state.OverrideDescriptions(Phase3Descriptions());
+        BattleTalk.Say("Tempo_Hurt", "템포", "여러분께... 맡기겠습니다...");
         Debug.Log("[BossOverclock] 3페이즈 진입");
     }
 
     // ══════════════════════════════════════════════════════════════
     // 행동 실행
     // ══════════════════════════════════════════════════════════════
+
+    protected override BossStrike Strike => BossStrike.Overclock;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -493,7 +499,8 @@ public class BossOverclock : Virus
 
         if (_action == OverclockAction.Stunned)
         {
-            yield return new WaitForSeconds(0.5f);
+            yield return CoMotionWindup("Stun");
+            yield return CoMotionRecover();
             yield break;
         }
 
@@ -534,15 +541,18 @@ public class BossOverclock : Virus
                 _enhanceStack++;
                 ChangeAtkValue(_enhanceStack);
                 virusData.DefCnt += _enhanceStack;
+                StatusPulse.Power(this);
                 UpdateData();
                 yield return CoAttack();
                 break;
 
             case OverclockAction.Debuf:
+                yield return CoMotionWindup("Heat");
                 PlayerManager.instance.heatStacks++;
+                StatusPulse.Weaken(PlayerManager.instance);
                 PlayerManager.instance.UpdateUI();
                 Debug.Log("[BossOverclock] 오버클럭-열기 +1");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 break;
         }
     }
@@ -555,12 +565,13 @@ public class BossOverclock : Virus
             yield break;
         }
 
+        yield return CoMotionWindup("Summon");
         VirusSpawn.instance.SpawnVirus(1, _decoyPrefab);
         _decoyRef = VirusSpawn.instance.spawns[1].GetComponentInChildren<OverclockDecoy>();
         VirusSpawn.instance.virusCnt++;
 
         Debug.Log("[BossOverclock] 오버클럭-디코이 소환");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     public void OnDecoyExpired(bool selfDestructed)
@@ -572,6 +583,7 @@ public class BossOverclock : Virus
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + 10);
             virusData.DefCnt += 10;
             ChangeAtkValue(3);
+            StatusPulse.Power(this);
             UpdateData();
             _nextMustSummonDecoy = true;
             Debug.Log("[BossOverclock] 분신 자폭: 체력+10, 방어도+10, ATK+3");
@@ -583,6 +595,7 @@ public class BossOverclock : Virus
             _atkHalveTurns = 2;
             _atkBeforeHalve = virusData.AtkDmg;
             virusData.AtkDmg = Mathf.Max(1, virusData.AtkDmg / 2);
+            StatusPulse.Weaken(this);
             UpdateData();
             _decoySealed = true;
             Debug.Log("[BossOverclock] 분신 처치: 행동불능 1턴, 공격력 반감 2턴, 봉인");
@@ -596,10 +609,12 @@ public class BossOverclock : Virus
         switch (_action)
         {
             case OverclockAction.Enhance:
+                yield return CoMotionWindup("Enhance");
                 _phase2EnhanceBuff = 20;
+                StatusPulse.Power(this);
                 _nextMustDirectAtk = true;
                 Debug.Log("[BossOverclock] 향상: ATK+20 예약, 다음 행동 직접공격 고정");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 break;
 
             case OverclockAction.DirectAtk:
@@ -639,6 +654,7 @@ public class BossOverclock : Virus
 
     private IEnumerator CoOverheat()
     {
+        yield return CoMotionWindup("Overheat");
         int selfDmg = Mathf.Max(0, _fireAtkBonus);
         if (selfDmg > 0)
         {
@@ -648,9 +664,10 @@ public class BossOverclock : Virus
         }
 
         _overheatStunTurns = 2;
+        StatusPulse.Weaken(this);
         _overheatDamageReceived = 0;
         Debug.Log("[BossOverclock] 초과열: 2턴 스턴 돌입");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ─── 3페이즈 행동 코루틴 ──────────────────────────────────────
@@ -663,34 +680,39 @@ public class BossOverclock : Virus
         switch (_action)
         {
             case OverclockAction.Explode:
+                yield return CoMotionWindup("Explode");
                 ApplyDamageToSelf(20);
                 if (virusData.CurHpCnt <= 0) yield break;
-                PlayerManager.instance.TakeDamage(20);
+                HitPlayer(20);
                 Debug.Log("[BossOverclock] 폭발: 보스·플레이어 각 20 피해");
                 break;
 
             case OverclockAction.Rampage:
+                yield return CoMotionWindup("Rampage");
                 if (roots > 0)
                     Debug.Log("[BossOverclock] 발악 실패 (루트 사용됨)");
                 else
                 {
+                    if (_digestAuthStacks > 0) StatusPulse.Weaken(PlayerManager.instance);
                     _digestAuthStacks = Mathf.Max(0, _digestAuthStacks - 1);
                     Debug.Log($"[BossOverclock] 발악: 소화-권한 → {_digestAuthStacks}");
                 }
                 break;
 
             case OverclockAction.Reignite:
+                yield return CoMotionWindup("Reignite");
                 if (patches > 0)
                     Debug.Log("[BossOverclock] 재발화 실패 (패치 사용됨)");
                 else
                 {
                     _reigniteStacks++;
+                    StatusPulse.Weaken(this);
                     Debug.Log($"[BossOverclock] 재발화: DoT 스택 {_reigniteStacks} (×10={_reigniteStacks * 10}/턴)");
                 }
                 break;
         }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ══════════════════════════════════════════════════════════════

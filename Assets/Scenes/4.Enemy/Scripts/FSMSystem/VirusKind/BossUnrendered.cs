@@ -16,6 +16,11 @@ public class BossUnrendered : Virus
     public Sprite phase3Sprite;
     public Sprite phase4Sprite;
 
+    [Header("인간형 대비 코뿔소, 호랑이, 고릴라의 배율")]
+    [SerializeField] private Vector3 beastScale = new Vector3(1.51f, 1.38f, 1.27f);
+    private Vector3? humanScale;
+    private Vector3 humanPosition;
+
     // ─── 디코이 ──────────────────────────────────────────────────
     [Header("디코이 설정")]
     [SerializeField] private GameObject _decoyPrefab;
@@ -76,6 +81,17 @@ public class BossUnrendered : Virus
 
     // ─── 페이즈 ──────────────────────────────────────────────────
     private int _currentPhase = 1;
+    protected override string IdleStateName => "Base Layer.Phase" + _currentPhase;
+    protected override string AttackStateName => MotionStateName("Attack");
+    protected override string MotionStateName(string motion) => IdleStateName + motion;
+    // 인간형 주먹, 코뿔소 뿔, 호랑이 앞발, 고릴라 주먹
+    protected override BossStrike Strike => _currentPhase switch
+    {
+        1 => BossStrike.Render,
+        2 => BossStrike.Rhino,
+        3 => BossStrike.Tiger,
+        _ => BossStrike.Gorilla
+    };
 
     // ─── 디코이 상태 ─────────────────────────────────────────────
     private List<UnrenderedDecoy> _activeDecoys = new List<UnrenderedDecoy>();
@@ -302,7 +318,7 @@ public class BossUnrendered : Virus
         if (_effectBluescreenBlock != null) PlayerManager.instance?.UnregisterEffect(_effectBluescreenBlock);
         if (_effectSkip != null) PlayerManager.instance?.UnregisterEffect(_effectSkip);
         PlayerManager.instance?.UpdateUI();
-        _collapseScreenEffect?.Remove();
+        if (_collapseScreenEffect) _collapseScreenEffect.Remove();
 
         if (_decoyPatternActive || _decoyAnnouncedActive)
         {
@@ -333,17 +349,17 @@ public class BossUnrendered : Virus
         _effectGraphicChange = new ActiveEffect(
             _iconGraphicChange, false,
             () => GraphicChangeLevel > 0,
-            () => $"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중"
+            () => $"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중", () => GraphicChangeLevel
         );
         _effectCopy = new ActiveEffect(
             _iconCopy, true,
             () => _copyTurnsLeft > 0,
-            () => $"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중"
+            () => $"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중", () => _copyTurnsLeft
         );
         _effectCooling = new ActiveEffect(
             _iconCooling, true,
             () => _coolingActive,
-            () => $"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소"
+            () => $"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소", () => _coolingTurnsLeft
         );
         _effectPermissionRecovery = new ActiveEffect(
             _iconPermissionRecovery, true,
@@ -455,6 +471,7 @@ public class BossUnrendered : Virus
                 FinishDecoyPattern();
                 _decoyHitActive = true;
                 ApplyDamage(decoyDmg);
+                PlayHitMotion();
                 _decoyHitActive = false;
             }
             else
@@ -523,6 +540,7 @@ public class BossUnrendered : Virus
         if (_currentPhase >= 2 && patches > 0)
         {
             int heal = patches * 10;
+            if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + heal);
             UpdateData();
             Debug.Log($"[BossUnrendered] 패치 카드 체력 회복: +{heal}");
@@ -533,7 +551,7 @@ public class BossUnrendered : Virus
         {
             if (CollapseDebuffActive)
             {
-                _collapseScreenEffect?.Remove(); // 붕괴 모자이크 해제
+                if (_collapseScreenEffect) _collapseScreenEffect.Remove(); // 붕괴 모자이크 해제
                 CollapseDebuffActive = false;
                 Debug.Log("[BossUnrendered] 그래픽-붕괴 디버프 해제");
             }
@@ -793,6 +811,7 @@ public class BossUnrendered : Virus
 
         // 그래픽-몰입: 공격력 +20
         virusData.AtkDmg += 20;
+        StatusPulse.Power(this);
 
         UpdateData();
         if (PlayerManager.instance != null)
@@ -802,6 +821,8 @@ public class BossUnrendered : Virus
         }
         enemyUIController?.state.OverrideDescriptions(Phase4Descriptions());
 
+        BattleTalk.Say("Render_Default", "렌더", "바, 바이러스가 제 권한을 포, 포기한 것 같아요..!");
+        BattleTalk.Say("Render_Smile", "렌더", "드, 드디어 권한이 돌아왔어요..! 조, 조금만 더 힘내세요..!");
         Debug.Log("[BossUnrendered] 4페이즈 진입 → 공격력 +20, 모든 기존 현상 해제");
     }
 
@@ -814,6 +835,7 @@ public class BossUnrendered : Virus
         // 4페이즈 패시브: 그래픽-몰입 — 매 CoRunStateAction 시작 시 방어도 20 설정
         if (_currentPhase >= 4)
         {
+            if (virusData.DefCnt < 20) StatusPulse.Guard(this);
             virusData.DefCnt = 20;
             UpdateData();
         }
@@ -838,7 +860,8 @@ public class BossUnrendered : Virus
 
         if (_action == UnrenderedAction.Stunned)
         {
-            yield return new WaitForSeconds(0.5f);
+            yield return CoMotionWindup("Stun");
+            yield return CoMotionRecover();
             yield break;
         }
 
@@ -959,6 +982,8 @@ public class BossUnrendered : Virus
             yield break;
         }
 
+        yield return CoMotionWindup("Chaos");
+
         _hitboxDecoyIndex = Random.Range(0, 5);
 
         // 스폰 루프 전에 패턴 활성화 — 루프 중 예외 발생 시에도 무적이 유지되어야 함
@@ -983,19 +1008,22 @@ public class BossUnrendered : Virus
 
             bool isHitbox = (i == _hitboxDecoyIndex);
             decoy.Setup(this, isHitbox, GetCurrentPhaseSprite());
+            PlayPhaseIdle(obj);
             _activeDecoys.Add(decoy);
         }
 
         Debug.Log($"[BossUnrendered] 그래픽-혼란: 디코이 5기 생성 (히트박스 인덱스 {_hitboxDecoyIndex})");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>픽셀-붕괴: 다음 플레이어 턴 드로우 후 카드 1장 모자이크 예약</summary>
     private IEnumerator CoPixelCollapse()
     {
+        yield return CoMotionWindup("Collapse");
         _pendingPixelCollapse = true;
+        StatusPulse.Weaken(PlayerManager.instance);
         Debug.Log("[BossUnrendered] 픽셀-붕괴: 다음 플레이어 턴 카드 픽셀화 예정");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>PreparePlayerTurn 드로우 완료 후 호출 — 픽셀화 예약 및 붕괴 모자이크 적용</summary>
@@ -1035,6 +1063,8 @@ public class BossUnrendered : Virus
             yield break;
         }
 
+        yield return CoMotionWindup("Copy");
+
         int currentAtk = PlayerManager.instance.AttackPower;
         int currentDef = PlayerManager.instance.DefensePower;
 
@@ -1050,10 +1080,12 @@ public class BossUnrendered : Virus
 
         virusData.AtkDmg += _copyAppliedAtk;
         virusData.DefCnt += _copyAppliedDef;
+        if (gainedAtk > 0) StatusPulse.Power(this);
+        else if (gainedDef > 0) StatusPulse.Guard(this);
         UpdateData();
 
         Debug.Log($"[BossUnrendered] 그래픽-복사: ATK+{gainedAtk}, DEF+{gainedDef} (2턴)");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>렌더 펀치!: ATK × multiplier (내림)</summary>
@@ -1082,6 +1114,8 @@ public class BossUnrendered : Virus
             yield break;
         }
 
+        yield return CoMotionWindup("Overheat");
+
         int cardCount = PlayerManager.instance.turnTotalCardCount;
         int dmg       = cardCount * 5;
 
@@ -1091,63 +1125,75 @@ public class BossUnrendered : Virus
             Debug.Log("[BossUnrendered] 그래픽-과열: 사용 카드 없음, 피해 없음");
 
         if (dmg > 0)
-            PlayerManager.instance.TakeDamage(dmg);
+            HitPlayer(dmg);
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-냉각: 2턴간 받는 피해 50% 감소</summary>
     private IEnumerator CoGraphicCooling()
     {
+        yield return CoMotionWindup("Cooling");
         _coolingActive    = true;
         _coolingTurnsLeft = 2;
+        StatusPulse.Guard(this);
         Debug.Log("[BossUnrendered] 그래픽-냉각 발동: 2턴간 피해 50% 감소");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-레이어 분리: 방어도 +20</summary>
     private IEnumerator CoGraphicLayerSep()
     {
+        yield return CoMotionWindup("Layer");
         virusData.DefCnt += 20;
+        StatusPulse.Guard(this);
         UpdateData();
         Debug.Log("[BossUnrendered] 그래픽-레이어 분리: 방어도 +20");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-블루스크린: 다음 플레이어 턴에 블루스크린 패널 표시 후 5초 강제 턴 종료</summary>
     private IEnumerator CoGraphicBlueScreen()
     {
+        yield return CoMotionWindup("Bluescreen");
         _pendingBluescreen = true;
+        StatusPulse.Weaken(PlayerManager.instance);
         Debug.Log("[BossUnrendered] 그래픽-블루스크린 예약 (다음 플레이어 턴 5초 강제 종료)");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-복원: 잃은 HP의 5% 회복, 3턴 쿨타임</summary>
     private IEnumerator CoGraphicRestore()
     {
+        yield return CoMotionWindup("Restore");
         int lost = virusData.HpCnt - virusData.CurHpCnt;
         int heal = Mathf.FloorToInt(lost * 0.05f);
 
         if (heal > 0)
         {
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + heal);
+            StatusPulse.Heal(this);
             UpdateData();
         }
 
         _restoreCooldown = 3;
         Debug.Log($"[BossUnrendered] 그래픽-복원: +{heal} 회복, 쿨타임 3턴");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-시스템 페이크: 다음 플레이어 턴 손패에 페이크 카드 1장 추가.</summary>
     /// <remarks>페이크 카드를 조합에 포함하면 이번 턴 모든 카드 효과·공격력·방어도가 0이 됨.</remarks>
     private IEnumerator CoGraphicSystemFake()
     {
+        yield return CoMotionWindup("Fake");
         if (PlayerManager.instance != null)
+        {
             PlayerManager.instance.pendingFakeCardCount += 1;
+            StatusPulse.Weaken(PlayerManager.instance);
+        }
 
         Debug.Log("[BossUnrendered] 그래픽-시스템 페이크: 다음 플레이어 턴에 페이크 카드 1장 예약");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     /// <summary>그래픽-일격: ATK만큼 공격, 방어도 차감 후 실제 HP 피해의 절반 자해</summary>
@@ -1184,12 +1230,13 @@ public class BossUnrendered : Virus
 
         int prevHP = PlayerManager.instance.currentHP;
 
-        yield return CoAttack();
+        yield return CoAttack(MotionStateName("Recover"), strike: BossStrike.Drain);
 
         int hpDamage = Mathf.Max(0, prevHP - PlayerManager.instance.currentHP);
 
         if (hpDamage > 0)
         {
+            if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + hpDamage);
             UpdateData();
             Debug.Log($"[BossUnrendered] 그래픽-리소스 회수: {hpDamage} 회복");
@@ -1204,6 +1251,7 @@ public class BossUnrendered : Virus
         yield return CoAttack();
 
         _stunTurns = 1;
+        StatusPulse.Weaken(this);
         Debug.Log("[BossUnrendered] 그래픽-박살: 2회 공격 후 다음 턴 행동불능");
     }
 
@@ -1277,7 +1325,7 @@ public class BossUnrendered : Virus
 
     private void SetEndTurnInteractable(bool interactable)
     {
-        if (_turnChanger != null)
+        if (_turnChanger && _turnChanger.turnChangeBT)
             _turnChanger.turnChangeBT.interactable = interactable;
     }
 
@@ -1327,7 +1375,8 @@ public class BossUnrendered : Virus
             if (PlayerManager.instance == null) yield break;
             if (!GameManager.PlayerTurn) yield break;
 
-            PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - 5);
+            PlayerManager.instance.Harm(5);
+            PlayerManager.instance.PlayHitMotion();
             PlayerManager.instance.UpdateUI();
             Debug.Log("[BossUnrendered] 그래픽-스킵: 방어도 무시 5 피해");
 
@@ -1365,7 +1414,7 @@ public class BossUnrendered : Virus
             _bluescreenCoroutine = null;
         }
 
-        _bluescreenUI?.Hide();
+        if (_bluescreenUI) _bluescreenUI.Hide();
         BluescreenAttackBlocked = false;
         SetEndTurnInteractable(true);
         PlayerManager.instance?.SetHandCardsInteractable(true);
@@ -1452,7 +1501,7 @@ public class BossUnrendered : Virus
         {
             Debug.Log("[BossUnrendered] 체력 0 → 플레이어 승리!");
             CleanupEffects();
-            GameManager.Instance.GameClear();
+            InvokeOnDeathBoss();
         }
     }
 
@@ -1480,7 +1529,7 @@ public class BossUnrendered : Virus
         _sepFlipState           = false;
         ApplySepFlip(false);
         StopBluescreen(); // BluescreenAttackBlocked도 내부에서 false로 초기화
-        _collapseScreenEffect?.Remove();
+        if (_collapseScreenEffect) _collapseScreenEffect.Remove();
 
         _decoyAnnouncedActive = false;
         if (_decoyPatternActive)
@@ -1504,7 +1553,7 @@ public class BossUnrendered : Virus
         VirusSpawn.instance.SetDiscountVirusCount();
 
         if (VirusSpawn.instance.virusCnt <= 0)
-            GameManager.Instance.GameClear();
+            InvokeOnDeathBoss();
 
         if (enemyUIController != null) enemyUIController.panel.SetActive(false);
         Destroy(gameObject);
@@ -1514,87 +1563,48 @@ public class BossUnrendered : Virus
     // 유틸
     // ══════════════════════════════════════════════════════════════
 
-    /// <summary>보스가 빨갛게 물들며 플레이어 위치까지 돌진했다 돌아오는 가짜 공격 모션.</summary>
+    /// <summary>붉게 물든 채 기본 공격 모션으로 달려들었다가 피해 없이 돌아가는 가짜 공격.</summary>
     private IEnumerator CoFakeAttack()
     {
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        Vector3 origin = transform.position;
-
-        // 플레이어 실제 위치를 목표로 (없으면 왼쪽 3칸 fallback)
-        Vector3 target = PlayerManager.instance != null
-            ? PlayerManager.instance.transform.position
-            : origin + new Vector3(-3f, 0f, 0f);
-
-        // 이동 시작과 동시에 빨간색으로 변경
         if (sr != null) sr.color = new Color(1f, 0.3f, 0.3f, 1f);
+        HoldAction(Strike.Duration);
 
-        // 플레이어 위치까지 빠르게 돌진
-        float t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / 0.15f;
-            transform.position = Vector3.Lerp(origin, target, Mathf.SmoothStep(0f, 1f, t));
-            yield return null;
-        }
+        yield return CoAttack(feint: true);
 
-        yield return new WaitForSeconds(0.05f);
-
-        // 원위치로 복귀
-        t = 0f;
-        while (t < 1f)
-        {
-            t += Time.deltaTime / 0.22f;
-            transform.position = Vector3.Lerp(target, origin, t);
-            yield return null;
-        }
-        transform.position = origin;
-
-        // 색상 복원
         if (sr != null) sr.color = Color.white;
-
         Debug.Log("[BossUnrendered] 그래픽-페이크 어택 발동");
     }
 
-    /// <summary>보스가 쓰러지는 척하다 복귀하는 사망 페이크 모션.</summary>
+    /// <summary>피격 모션이 끝나면 쓰러진 척하다 다시 일어나는 사망 페이크 모션.</summary>
     private IEnumerator CoDeathFake()
     {
+        const float fall = 0.6f, lie = 0.8f, rise = 0.4f;
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        Vector3 originScale = transform.localScale;
-        Vector3 originPos   = transform.position;
+        Color dead = new Color(0.45f, 0.45f, 0.45f, 0.75f);
 
-        // 페이드 + 기울기 (쓰러짐)
-        float elapsed = 0f;
-        float fallDur = 0.6f;
-        while (elapsed < fallDur)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / fallDur;
-            if (sr != null) sr.color = Color.Lerp(Color.white, new Color(0.3f, 0.3f, 0.3f, 0.4f), t);
-            transform.localScale = Vector3.Lerp(originScale, new Vector3(originScale.x * 0.6f, originScale.y * 0.2f, 1f), t);
-            transform.position   = Vector3.Lerp(originPos, originPos + new Vector3(0f, -0.8f, 0f), t);
-            yield return null;
-        }
+        // 일어날 때까지 보스 행동을 미뤄 공격 모션과 겹치지 않게 한다.
+        HoldAction(HitLength + fall + lie + rise);
+        yield return new WaitForSeconds(HitLength);
 
-        yield return new WaitForSeconds(0.8f);
-
-        // 복귀
-        elapsed = 0f;
-        float riseDur = 0.4f;
-        while (elapsed < riseDur)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / riseDur;
-            if (sr != null) sr.color = Color.Lerp(new Color(0.3f, 0.3f, 0.3f, 0.4f), Color.white, t);
-            transform.localScale = Vector3.Lerp(new Vector3(originScale.x * 0.6f, originScale.y * 0.2f, 1f), originScale, t);
-            transform.position   = Vector3.Lerp(originPos + new Vector3(0f, -0.8f, 0f), originPos, t);
-            yield return null;
-        }
-
-        if (sr != null) sr.color = Color.white;
-        transform.localScale = originScale;
-        transform.position   = originPos;
+        StartCoroutine(CoTint(sr, Color.white, dead, fall));
+        yield return CoMotionRange("Fall", 0f, 0.55f, fall);
+        yield return new WaitForSeconds(lie);
+        StartCoroutine(CoTint(sr, dead, Color.white, rise));
+        yield return CoMotionRange("Fall", 0.6f, 1f, rise);
 
         Debug.Log("[BossUnrendered] 그래픽-사망 페이크 발동");
+    }
+
+    private static IEnumerator CoTint(SpriteRenderer sr, Color from, Color to, float duration)
+    {
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            if (sr == null) yield break;
+            sr.color = Color.Lerp(from, to, t / duration);
+            yield return null;
+        }
+        if (sr != null) sr.color = to;
     }
 
     /// <summary>3페이즈~: ATK·DEF·HP 수치 텍스트를 ???로 가림. HP 블록 바는 시각 유지.</summary>
@@ -1634,7 +1644,46 @@ public class BossUnrendered : Virus
         if (sp == null) return;
         SpriteRenderer sr = GetComponent<SpriteRenderer>();
         if (sr != null) sr.sprite = sp;
+        PlayPhaseIdle(gameObject);
     }
+
+    // Both the boss and its copies use the same four idle states.
+    private void PlayPhaseIdle(GameObject target)
+    {
+        // 분신의 크기와 위치는 각 스폰 슬롯의 설정을 유지한다.
+        if (target == gameObject)
+        {
+            if (!humanScale.HasValue)
+            {
+                humanScale = transform.localScale;
+                humanPosition = transform.localPosition;
+            }
+            float ratio = _currentPhase switch
+            {
+                2 => beastScale.x,
+                3 => beastScale.y,
+                4 => beastScale.z,
+                _ => 1f
+            };
+            Vector3 size = humanScale.Value * ratio;
+            transform.localScale = size;
+            // 몸집이 커져도 발이 카드 영역까지 내려가지 않도록 중심을 조금 올린다.
+            transform.localPosition = humanPosition + Vector3.up * ((size.y - humanScale.Value.y) * .40f);
+        }
+        if (target.TryGetComponent(out Animator animator) && animator.runtimeAnimatorController)
+            animator.Play(IdleStateName, 0, 0f);
+    }
+
+    // 낮은 네발짐승은 머리 위 투명 여백을 제외하고 대기 자세를 기준으로 HUD를 배치한다.
+    public float StatusTop => _currentPhase switch { 2 => .41f, 3 => .58f, _ => .75f };
+
+    public override Vector2 ShotAnchor => _currentPhase switch
+    {
+        2 => new Vector2(-.30f, -.14f),
+        3 => new Vector2(-.25f, -.09f),
+        4 => new Vector2(-.17f, -.04f),
+        _ => base.ShotAnchor
+    };
 
     private Sprite GetCurrentPhaseSprite()
     {

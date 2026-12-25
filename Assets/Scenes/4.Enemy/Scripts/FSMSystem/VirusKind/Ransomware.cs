@@ -39,8 +39,11 @@ public class Ransomware : Virus
 
     private IEnumerator CoApplyRansomware()
     {
-        yield return new WaitForSeconds(0.5f);
+        yield return CoSpecial(ApplyDemand);
+    }
 
+    private void ApplyDemand()
+    {
         bool isDebuffActive = true;
 
         ActiveEffect effect = new ActiveEffect(
@@ -52,16 +55,21 @@ public class Ransomware : Virus
         PlayerManager.instance.RegisterEffect(effect);
         PlayerManager.instance.UpdateUI();
 
+        var affectedPlayer = PlayerManager.instance;
         System.Action handler = null;
         System.Action cleanseHandler = null;
 
         handler = () =>
         {
-            int costSpent = PlayerManager.instance.TotalCost - PlayerManager.instance.currentCost;
+            EnemyTurnManager.OnPlayerTurnEnded -= handler;
+            if (affectedPlayer) affectedPlayer.OnStatusEffectsCleared -= cleanseHandler;
+            if (!affectedPlayer || affectedPlayer != PlayerManager.instance) return;
+            int costSpent = affectedPlayer.TurnCostSpent;
 
             if (costSpent < RequiredCost)
             {
-                PlayerManager.instance.currentHP = Mathf.Max(0, PlayerManager.instance.currentHP - PenaltyDamage);
+                PlayerManager.instance.Harm(PenaltyDamage);
+                PlayerManager.instance.PlayHitMotion();
                 Debug.Log($"[Ransomware] 요구 미충족 (사용 코스트: {costSpent}) → 체력 {PenaltyDamage} 피해");
 
                 if (PlayerManager.instance.currentHP <= 0)
@@ -75,8 +83,6 @@ public class Ransomware : Virus
             isDebuffActive = false;
             PlayerManager.instance.UnregisterEffect(effect);
             PlayerManager.instance.UpdateUI();
-            EnemyTurnManager.OnPlayerTurnEnded -= handler;
-            PlayerManager.instance.OnStatusEffectsCleared -= cleanseHandler;
         };
 
         // 강제 재부팅 등으로 상태 효과가 일괄 정리되면, 이 디버프의 피해 판정도 함께 취소한다.
@@ -86,12 +92,10 @@ public class Ransomware : Virus
             PlayerManager.instance.UnregisterEffect(effect);
             PlayerManager.instance.UpdateUI();
             EnemyTurnManager.OnPlayerTurnEnded -= handler;
-            PlayerManager.instance.OnStatusEffectsCleared -= cleanseHandler;
+            affectedPlayer.OnStatusEffectsCleared -= cleanseHandler;
         };
 
         EnemyTurnManager.OnPlayerTurnEnded += handler;
-        PlayerManager.instance.OnStatusEffectsCleared += cleanseHandler;
-
-        yield return new WaitForSeconds(0.5f);
+        affectedPlayer.OnStatusEffectsCleared += cleanseHandler;
     }
 }

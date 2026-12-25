@@ -43,12 +43,12 @@ public class OverclockDecoy : Virus
             _enhanceBuff = new ActiveEffect(
                 _iconEnhance, true,
                 () => _enhanceStack > 0,
-                () => $"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}"
+                () => $"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}", () => _enhanceStack
             );
             _timerBuff = new ActiveEffect(
                 _iconTimer, true,
                 () => true,
-                () => $"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회"
+                () => $"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회", () => Mathf.Max(0, 4 - _actedTurns)
             );
             enemyUIController.enemyStatusUI?.RegisterEffect(new ActiveEffect(
                 _penaltyIcon,
@@ -78,6 +78,8 @@ public class OverclockDecoy : Virus
     }
 
     // ─── 행동 실행 ────────────────────────────────────────────────
+
+    protected override BossStrike Strike => BossStrike.Overclock;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -116,19 +118,25 @@ public class OverclockDecoy : Virus
     // 오버클럭-열기 +1 부여
     private IEnumerator CoApplyHeat()
     {
+        yield return CoMotionWindup("Heat");
         if (PlayerManager.instance != null)
+        {
             PlayerManager.instance.heatStacks++;
+            StatusPulse.Weaken(PlayerManager.instance);
+        }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // 5턴 자폭: 플레이어에게 10 피해, 본체에 자폭 알림
     private IEnumerator CoSelfDestruct()
     {
-        yield return new WaitForSeconds(0.3f);
+        yield return CoMotionWindup("Explode");
 
-        if (PlayerManager.instance != null)
-            PlayerManager.instance.TakeDamage(10);
+        HitPlayer(10);
+
+        // 폭발이 가장 크게 퍼진 뒤 사라진다.
+        yield return CoMotionRecover(0.6f);
 
         _boss?.OnDecoyExpired(selfDestructed: true);
 

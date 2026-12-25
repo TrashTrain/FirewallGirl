@@ -1,50 +1,16 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 public class EnemyHPControl : MonoBehaviour
 {
     public TextMeshProUGUI hpText;
-
-    [Header("Enemy Health Blocks Setup")]
-    [Tooltip("16°³ÀÇ Àû Ã¼·Â Ä­ °ÔÀÓ ¿ÀºêÁ§Æ®¸¦ ¼ø¼­´ë·Î ³Ö¾îÁÖ¼¼¿ä.")]
-    public GameObject[] healthBlocks; // 16°³ÀÇ Ä­À» ´ãÀ» ¹è¿­
-    private readonly int maxBlocks = 16;
-
-    // ÃÊ±âÈ­ÇÒ °ü¸®ÀÚ Å¬·¡½º³ª ½½¶óÀÌ´õ°¡ ¾øÀ¸¹Ç·Î Start ÇÔ¼ö´Â »èÁ¦ÇÏ°Å³ª ºñ¿öµÓ´Ï´Ù.
-    public void Start()
-    {
-        // ÇÊ¿ä½Ã ´Ù¸¥ ÃÊ±âÈ­ ÄÚµå¸¦ ¿©±â¿¡ ÀÛ¼ºÇÏ¼¼¿ä.
-    }
+    [SerializeField] private GameObject[] healthBlocks;
 
     public void UpdateHPBar(int current, int max)
     {
-        // 1. Ã¼·Â ÅØ½ºÆ® ¾÷µ¥ÀÌÆ®
         hpText.text = $"{current}/{max}";
-
-        // ¹æ¾î ÄÚµå: max°¡ 0ÀÏ °æ¿ì 0À¸·Î ³ª´©´Â ¿À·ù ¹æÁö
-        if (max <= 0) return;
-
-        // 2. ÇöÀç Ã¼·Â ºñÀ² °è»ê (0.0 ~ 1.0)
-        float percent = (float)current / max;
-
-        // 3. ÄÑÁ®¾ß ÇÒ Ä­ÀÇ °³¼ö °è»ê (Á¶±İÀÌ¶óµµ Ã¼·ÂÀÌ ³²À¸¸é 1Ä­ À¯Áö)
-        int activeBlockCount = Mathf.CeilToInt(percent * maxBlocks);
-        activeBlockCount = Mathf.Clamp(activeBlockCount, 0, maxBlocks);
-
-        // 4. ¹è¿­À» µ¹¸é¼­ Á¶°Ç¿¡ ¸Â°Ô Ä­À» ÄÑ°í ²ü´Ï´Ù.
-        for (int i = 0; i < healthBlocks.Length; i++)
-        {
-            if (i < activeBlockCount)
-            {
-                healthBlocks[i].SetActive(true);  // Ä­ ÄÑ±â
-            }
-            else
-            {
-                healthBlocks[i].SetActive(false); // Ä­ ²ô±â
-            }
-        }
+        // ì¡°ê¸ˆì´ë¼ë„ ë‚¨ì•„ ìˆìœ¼ë©´ í•œ ì¹¸ì€ ë³´ì¸ë‹¤.
+        int on = max <= 0 ? 0 : Mathf.CeilToInt((float)current / max * healthBlocks.Length);
+        for (int i = 0; i < healthBlocks.Length; i++) healthBlocks[i].SetActive(i < on);
     }
 }

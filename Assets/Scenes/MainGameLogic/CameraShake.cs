@@ -3,7 +3,6 @@ using UnityEngine;
 
 public class CameraShake : MonoBehaviour
 {
-    // ¾îµð¼­µç ½±°Ô Á¢±ÙÇÒ ¼ö ÀÖµµ·Ï ½Ì±ÛÅæ ÆÐÅÏ Àû¿ë
     public static CameraShake Instance;
 
     private Vector3 _originalPos;
@@ -12,59 +11,47 @@ public class CameraShake : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        else Destroy(this.gameObject);
+        else Destroy(gameObject);
     }
 
-    private void Start()
+    private void OnDisable()
     {
-        // Æò»ó½Ã Ä«¸Þ¶óÀÇ À§Ä¡¸¦ ÀúÀåÇØµÓ´Ï´Ù. (¸Å¿ì Áß¿ä)
-        _originalPos = transform.localPosition;
+        if (_shakeCo == null) return;
+        StopCoroutine(_shakeCo);
+        transform.localPosition = _originalPos;
+        _shakeCo = null;
     }
 
-    /// <summary>
-    /// È­¸éÀ» Èçµì´Ï´Ù.
-    /// </summary>
-    /// <param name="duration">Èçµé¸± ½Ã°£(ÃÊ)</param>
-    /// <param name="magnitude">Èçµé¸²ÀÇ °­µµ</param>
-    public void Shake(float duration, float magnitude)
+    private void OnDestroy()
     {
-        // ÀÌ¹Ì Èçµé¸®°í ÀÖ´Ù¸é ±âÁ¸ ÄÚ·çÆ¾À» ÁßÁöÇÏ°í »õ °ÍÀ¸·Î ½ÃÀÛ (ÁßÃ¸ ¹æÁö)
+        if (Instance == this) Instance = null;
+    }
+
+    public void Shake(float duration, float magnitude) => BeginShake(duration, magnitude, false);
+
+    public void ShakeImpact() => BeginShake(0.16f, 0.05f, true);
+
+    private void BeginShake(float duration, float magnitude, bool impact)
+    {
+        if (!isActiveAndEnabled || duration <= 0f) return;
         if (_shakeCo != null) StopCoroutine(_shakeCo);
-        _shakeCo = StartCoroutine(CoShake(duration, magnitude));
+        else _originalPos = transform.localPosition;
+        _shakeCo = StartCoroutine(CoShake(duration, magnitude, impact));
     }
 
-    private IEnumerator CoShake(float duration, float magnitude)
+    private IEnumerator CoShake(float duration, float magnitude, bool impact)
     {
-        float elapsed = 0f;
-
-        while (elapsed < duration)
+        for (float elapsed = 0f; elapsed < duration; elapsed += impact ? Time.unscaledDeltaTime : Time.deltaTime)
         {
-            // ½Ã°£ °æ°ú¿¡ µû¶ó 0f~1f·Î º¯ÇÏ´Â t
             float t = elapsed / duration;
-
-            // Èçµé¸² °­µµ¸¦ ¼­¼­È÷ ÁÙ¿©¼­ ÀÚ¿¬½º·´°Ô ¸ØÃßµµ·Ï (Optional)
-            // linearFadeoutÀ» true·Î ÇÏ¸é Èçµé¸²ÀÌ ³¡³ª°¥¼ö·Ï ¾àÇØÁý´Ï´Ù.
-            bool linearFadeout = true;
-            float currentMagnitude = linearFadeout ? Mathf.Lerp(magnitude, 0f, t) : magnitude;
-
-            // -1~1 »çÀÌÀÇ ·£´ýÇÑ º¤ÅÍ¿¡ °­µµ¸¦ °öÇØ¼­ ·£´ý ÁÂÇ¥ »ý¼º
-            Vector3 randomOffset = new Vector3(
-                Random.Range(-1f, 1f),
-                Random.Range(-1f, 1f),
-                0f // 2D °ÔÀÓÀÌ¸é zÃàÀº ÈçµéÁö ¾ÊÀ½
-            );
-
-            // Ä«¸Þ¶óÀÇ localPositionÀ» ·£´ý ÁÂÇ¥·Î ¼ø°£ÀÌµ¿
-            transform.localPosition = _originalPos + (randomOffset * currentMagnitude);
-
-            // ½Ã°£ ¾÷µ¥ÀÌÆ®
-            elapsed += Time.deltaTime;
-
-            // ´ÙÀ½ ÇÁ·¹ÀÓ±îÁö ´ë±â
+            // ì§§ì€ íƒ€ê²© ì—°ì¶œì€ ì „íˆ¬ í–‰ë™ì„ ê²°ì •í•˜ëŠ” ë‚œìˆ˜ ìƒíƒœë¥¼ ë°”ê¾¸ì§€ ì•ŠëŠ”ë‹¤.
+            Vector3 direction = impact
+                ? new Vector3(Mathf.Cos(t * 5f * Mathf.PI), 0.55f * Mathf.Sin(t * 4f * Mathf.PI), 0f)
+                : new Vector3(Random.Range(-1f, 1f), Random.Range(-1f, 1f), 0f);
+            transform.localPosition = _originalPos + direction * (magnitude * (1f - t));
             yield return null;
         }
 
-        // Èçµé¸²ÀÌ ³¡³ª¸é ¹Ýµå½Ã ¿ø·¡ À§Ä¡·Î ¿øº¹
         transform.localPosition = _originalPos;
         _shakeCo = null;
     }

@@ -12,6 +12,8 @@ public class BossZipp : Virus
     public Sprite phase2Sprite; // 사람과 비슷한 형태
     public Sprite phase3Sprite; // 지퍼가 열린 검은색 형체
 
+    protected override BossStrike Strike => BossStrike.Zip;
+
     private int _currentPhase = 1;
     private int _turnInPhase = 0; // 현재 페이즈에서 진행된 턴 수
     private int _phase3DotDamage = 1; // 3페이즈 누적 지속 피해량
@@ -110,6 +112,8 @@ public class BossZipp : Virus
         // 💡 1. 3페이즈 지속 피해 (도트 데미지 흡혈)
         if (_currentPhase == 3)
         {
+            yield return CoMotionWindup("Drain");
+
             int hpBeforeDot = PlayerManager.instance.currentHP; // 피해 전 체력 저장
 
             Debug.Log($"[바이러스 침투] 플레이어에게 {_phase3DotDamage}의 지속 피해를 입힙니다.");
@@ -123,6 +127,7 @@ public class BossZipp : Virus
                 int healAmount = dotDamageDealt / 2; // 절반 회복 (소수점 버림)
                 if (healAmount > 0)
                 {
+                    if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Drain")) StatusPulse.Heal(this);
                     virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmount);
                     UpdateData();
                     Debug.Log($"[침투 흡혈] 지속 피해의 절반인 {healAmount}만큼 보스가 회복했습니다!");
@@ -130,7 +135,7 @@ public class BossZipp : Virus
             }
 
             _phase3DotDamage++;
-            yield return new WaitForSeconds(0.5f);
+            yield return CoMotionRecover();
         }
 
         // 💡 2. 상태에 따른 실제 행동 실행 및 기본 공격 흡혈
@@ -150,6 +155,7 @@ public class BossZipp : Virus
                         int healAmount = atkDamageDealt / 2; // 절반 회복
                         if (healAmount > 0)
                         {
+                            if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Drain")) StatusPulse.Heal(this);
                             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmount);
                             UpdateData();
                             Debug.Log($"[공격 흡혈] 입힌 피해({atkDamageDealt})의 절반인 {healAmount}만큼 보스가 회복했습니다!");
@@ -181,6 +187,8 @@ public class BossZipp : Virus
     {
         Debug.Log("[보스 패턴] 압축 풀기! 몬스터를 소환합니다.");
 
+        yield return CoMotionWindup("Summon");
+
         int summonCount = (_currentPhase == 1) ? 2 : 1;
         int spawned = 0;
 
@@ -203,7 +211,7 @@ public class BossZipp : Virus
             Debug.Log("모든 스폰 공간이 차있어 소환을 건너뜁니다.");
         }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // 💡 [수정] 스포너의 SpawnVirus를 호출하여 몬스터 생성과 UI 할당을 동시에 처리합니다.
@@ -226,18 +234,23 @@ public class BossZipp : Virus
 
     private IEnumerator CoZipHeal()
     {
+        yield return CoMotionWindup("Compress");
+
         int healAmt = Random.Range(10, 21);
 
+        if (virusData.CurHpCnt < virusData.HpCnt && HasMotion("Compress")) StatusPulse.Heal(this);
         virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + healAmt);
 
         Debug.Log($"[보스 패턴] 압축 하기! 체력을 {healAmt} 회복했습니다. (현재 체력: {virusData.CurHpCnt})");
         UpdateData();
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     private IEnumerator CoCapacitySecure()
     {
+        yield return CoMotionWindup("Reform");
+
         int consumeHp = virusData.CurHpCnt / 10;
 
         if (consumeHp < 1) consumeHp = 1;
@@ -246,6 +259,7 @@ public class BossZipp : Virus
         virusData.CurHpCnt -= consumeHp;
 
         ChangeAtkValue(5);
+        if (HasMotion("Reform")) StatusPulse.Power(this);
 
         int addDef = Mathf.Max(0, consumeHp - 1);
         if (addDef > 0)
@@ -256,7 +270,7 @@ public class BossZipp : Virus
         Debug.Log($"[보스 패턴] 용량 확보! 체력을 {consumeHp} 소모하여 공격력 5, 방어력 {addDef} 증가!");
         UpdateData();
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     protected override void OnDeath()

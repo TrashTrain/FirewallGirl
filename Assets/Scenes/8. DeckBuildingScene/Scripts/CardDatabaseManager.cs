@@ -13,6 +13,9 @@ public class CardDatabaseManager : MonoBehaviour
     // public List<int> currentDeckIds = new List<int>();
     public List<CardObject> masterDeck = new List<CardObject>();
 
+    [Tooltip("가지고 있지만 덱에 넣지 않은 카드입니다.")]
+    public List<CardObject> bench = new List<CardObject>();
+
     [Header("Player Progress (Optional)")]
     [Tooltip("플레이어가 현재 보유 중인 카드 ID 리스트 (컬렉션 표시용)")]
     public List<int> ownedCardIds = new List<int>();
@@ -86,10 +89,43 @@ public class CardDatabaseManager : MonoBehaviour
         return new List<CardObject>(cardDictionary.Values);
     }
 
-    /// <summary>세이브 데이터로부터 덱을 복원한다. 증강체 적용 후 최종 스탯이 반영된다.</summary>
-    public void RestoreDeckFromSave(List<CardSaveData> savedDeck)
+    /// <summary>전투 보상으로 얻은 카드를 덱에 넣는다. 같은 카드도 여러 장 가질 수 있다.</summary>
+    public void AddCard(CardObject original)
     {
-        masterDeck.Clear();
+        CardObject card = Instantiate(original);
+        card.name = original.cardName;
+        masterDeck.Add(card);
+        RunRecord.Current.gained.Add(original.cardIndex);
+    }
+
+    /// <summary>덱을 짤 때 고를 수 있는 카드. 커먼은 처음부터 한 장씩 있고, 새 게임에서는 지난 게임의 카드를 버리고 이어받은 카드만 더한다.</summary>
+    public List<CardObject> GetOwnedCards(bool newRun)
+    {
+        var owned = new List<CardObject>();
+        if (!newRun)
+        {
+            owned.AddRange(masterDeck);
+            owned.AddRange(bench);
+        }
+        foreach (CardObject card in cardDictionary.Values)
+            if (card.rank == AugmentRank.Common && !owned.Exists(mine => mine.cardIndex == card.cardIndex)) owned.Add(card);
+        // 지난 게임이 끝날 때 고른 카드. 커먼을 골랐으면 같은 카드가 한 장 더 생긴다.
+        if (newRun && TutorialManager.instance == null)
+            owned.InsertRange(0, RunRecord.NextCards.ConvertAll(GetCardById).FindAll(card => card));
+        return owned;
+    }
+
+    /// <summary>세이브 데이터로부터 덱을 복원한다. 증강체 적용 후 최종 스탯이 반영된다.</summary>
+    public void RestoreDeckFromSave(List<CardSaveData> savedDeck, List<CardSaveData> savedBench)
+    {
+        Restore(masterDeck, savedDeck);
+        Restore(bench, savedBench);
+        Debug.Log($"[CardDatabaseManager] 덱 복원 완료: {masterDeck.Count}장");
+    }
+
+    private void Restore(List<CardObject> cards, List<CardSaveData> savedDeck)
+    {
+        cards.Clear();
         if (savedDeck == null) return;
 
         foreach (CardSaveData cardSave in savedDeck)
@@ -102,13 +138,16 @@ public class CardDatabaseManager : MonoBehaviour
             }
             CardObject clone = Instantiate(original);
             clone.name = original.cardName;
-            clone.positiveStatValue = cardSave.positiveStatValue;
-            clone.negativeStatValue = cardSave.negativeStatValue;
+            // 부정 수치가 없던 때에 저장한 특수 카드는 지금 수치를 쓴다.
+            if (cardSave.positiveStatValue != 0 || cardSave.negativeStatValue != 0)
+            {
+                clone.positiveStatValue = cardSave.positiveStatValue;
+                clone.negativeStatValue = cardSave.negativeStatValue;
+            }
             clone.cost              = cardSave.cost;
             clone.coolTime          = cardSave.coolTime;
-            masterDeck.Add(clone);
+            cards.Add(clone);
         }
-        Debug.Log($"[CardDatabaseManager] 덱 복원 완료: {masterDeck.Count}장");
     }
     
     // 테스트용

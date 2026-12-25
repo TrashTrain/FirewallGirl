@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_011
+  m_EditorClassIdentifier: 
+  cardIndex: 34
+  cardName: "\ud3ec\ud2b8 \ucc28\ub2e8"
+  cardNameEng: PORT BLOCK
+  cardImage: {fileID: 0}
+  positiveStatType: 1
+  negativeStatType: 0
+  cardType: 2
+  skill: 10
+  rank: 0
+  positiveStatValue: 3
+  negativeStatValue: -2
+  cost: 1
+  coolTime: 0
+  summaryDescription: "\uc774\ubc88 \uc801 \ud134\uc5d0 \ub9e8 \uc55e \uc801\uc758\n\uacf5\uaca9 \ud53c\ud574 \uac10\uc18c <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ub4dc\ub098\ub4dc\ub294 \ud3ec\ud2b8\ub97c \ub2eb\ub294\ub2e4.\n\ub0b4 \uacf5\uaca9\uc774 \ub098\uac08 \uae38\ub3c4 \uc881\uc544\uc9c4\ub2e4."

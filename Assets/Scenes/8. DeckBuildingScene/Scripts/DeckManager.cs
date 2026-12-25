@@ -49,14 +49,13 @@ public class DeckManager : MonoBehaviour
     
     private void Start()
     {
-        List<CardObject> cardsToLoad = new List<CardObject>();
-
-        // 1. 카드 데이터 가져오기
-        if (CardDatabaseManager.instance != null)
-        {
-            cardsToLoad = CardDatabaseManager.instance.GetAllCards();
-            Debug.Log($"[DeckManager] DB에서 {cardsToLoad.Count}장의 카드를 성공적으로 불러왔습니다.");
-        }
+        // 챕터를 넘어올 때는 증강이 바꾼 카드와 전투에서 얻은 카드를 그대로 이어 간다.
+        bool nextChapter = ChapterManager.instance.IsChapterTransition;
+        CardDatabaseManager database = CardDatabaseManager.instance;
+        var cardsToLoad = database ? database.GetOwnedCards(!nextChapter) : new List<CardObject>();
+        // 지금 덱을 앞에 보여 주고, 덱이 넘치면 앞에서부터 고른 상태로 시작한다.
+        int inDeck = nextChapter && database ? Mathf.Min(database.GetCurrentDeck().Count, maxDeckSize) : 0;
+        var preselected = new List<CardController>();
 
         foreach (CardObject cardData in cardsToLoad)
         {
@@ -81,54 +80,16 @@ public class DeckManager : MonoBehaviour
             {
                 cardCtrl.SetupForDeckBuilding(this);
                 cardCtrl.SetCollectionState(true);
+                if (preselected.Count < inDeck) preselected.Add(cardCtrl);
             }
 
             UpdateCardVisuals(cardObj, cardData);
         }
 
-        // 챕터 클리어 후 진입 시 현재 덱을 사전 선택 상태로 표시
-        if (ChapterManager.instance.IsChapterTransition)
-        {
-            PreSelectCurrentDeck();
-            ChapterManager.instance.IsChapterTransition = false;
-        }
+        foreach (CardController card in preselected) SelectCard(card);
+        ChapterManager.instance.IsChapterTransition = false;
     }
 
-    /// <summary>챕터 전환 시 현재 masterDeck의 카드들을 사전 선택 상태로 표시한다.</summary>
-    private void PreSelectCurrentDeck()
-    {
-        List<CardObject> savedDeck = CardDatabaseManager.instance?.GetCurrentDeck();
-        if (savedDeck == null || savedDeck.Count == 0) return;
-
-        // cardIndex 기준 선택 횟수 카운트 (중복 카드 지원)
-        Dictionary<int, int> indexCount = new Dictionary<int, int>();
-        foreach (CardObject card in savedDeck)
-        {
-            if (!indexCount.ContainsKey(card.cardIndex))
-                indexCount[card.cardIndex] = 0;
-            indexCount[card.cardIndex]++;
-        }
-
-        foreach (Transform child in collectionContainer)
-        {
-            if (selectedCards.Count >= maxDeckSize) break;
-            PlayerCard pc = child.GetComponent<PlayerCard>();
-            if (pc == null || pc.cardData == null) continue;
-            int idx = pc.cardData.cardIndex;
-            if (indexCount.TryGetValue(idx, out int cnt) && cnt > 0)
-            {
-                CardController cc = child.GetComponent<CardController>();
-                if (cc != null && !cc.isSelected)
-                {
-                    SelectCard(cc);
-                    indexCount[idx]--;
-                }
-            }
-        }
-
-        Debug.Log($"[DeckManager] 챕터 전환 사전 선택 완료: {selectedCards.Count}장");
-    }
-    
     void InitializeCollection(List<CardObject> dataList)
     {
         // 기존에 배치된 테스트용 카드가 있다면 삭제 (선택 사항)
@@ -195,28 +156,28 @@ public class DeckManager : MonoBehaviour
         if (detailNameText != null) detailNameText.text = data.cardNameEng;
         
         TextMeshProUGUI detailNameTextBody = FindChild<TextMeshProUGUI>(cardObj.transform, "CardNameBody/Text");
-        if (detailNameTextBody != null) detailNameTextBody.text = $"{data.cardNameEng}\n{data.cardName}";
+        if (detailNameTextBody != null) detailNameTextBody.text = $"{data.cardNameEng}\n{data.cardName}  <size=70%>{RewardTable.Label(data.rank)}</size>";
         
         // Image detailIconImg = FindChild<Image>(cardObj.transform, "Content");
         // if (detailIconImg != null) detailIconImg.sprite = data.cardImage;
         
-        string posStatName = GetStatNameKorean(data.positiveStatType);
+        string posStatName = data.PositiveName;
         
         TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(cardObj.transform, "PositiveStat/Text");
         if (detailPosText != null)
         {
-            detailPosText.text = $"{posStatName} <color=#E24E3A>{data.positiveStatValue.ToString("+#;-#;0")}</color>";
+            detailPosText.text = CardObject.StatLine(posStatName, data.positiveStatValue, data.positiveStatValue.ToString("+#;-#;0"), "#E24E3A");
         }
 
         Image detailPosIcon = FindChild<Image>(cardObj.transform, "PositiveStat");
         if (detailPosIcon != null) detailPosIcon.sprite = GetStatIcon(data.positiveStatType);
         
-        string negStatName = GetStatNameKorean(data.negativeStatType);
+        string negStatName = data.NegativeName;
     
         TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(cardObj.transform, "NegativeStat/Text");
         if (detailNegText != null)
         {
-            detailNegText.text = $"{negStatName} <color=#4152E5>{data.negativeStatValue.ToString("+#;-#;0")}</color>";
+            detailNegText.text = CardObject.StatLine(negStatName, data.negativeStatValue, data.negativeStatValue.ToString("+#;-#;0"), "#4152E5");
         }
     
         Image detailNegIcon = FindChild<Image>(cardObj.transform, "NegativeStat");
@@ -228,7 +189,7 @@ public class DeckManager : MonoBehaviour
         TextMeshProUGUI detailDescText = FindChild<TextMeshProUGUI>(cardObj.transform, "Description");
         if (detailDescText != null)
         {
-            string dynamicDesc = data.description
+            string dynamicDesc = data.DetailText
                 .Replace("{0}", data.positiveStatValue.ToString("+#;-#;0"))
                 .Replace("{1}", data.negativeStatValue.ToString("+#;-#;0"));
             detailDescText.text = dynamicDesc;
@@ -411,6 +372,11 @@ public class DeckManager : MonoBehaviour
         if (CardDatabaseManager.instance != null)
         {
             CardDatabaseManager.instance.SetCurrentDeck(finalDeck);
+            var bench = new List<CardObject>();
+            foreach (Transform child in collectionContainer)
+                if (child.TryGetComponent(out CardController card) && !selectedCards.Exists(chosen => chosen.originalCard == card))
+                    bench.Add(child.GetComponent<PlayerCard>().cardData);
+            CardDatabaseManager.instance.bench = bench;
             Debug.Log($"덱 저장 완료: {finalDeck.Count}장");
 
             OnDeckConfirmed?.Invoke();
@@ -418,6 +384,7 @@ public class DeckManager : MonoBehaviour
             // 튜토리얼 씬에서는 TutorialManager가 씬 전환을 담당
             if (TutorialManager.instance == null)
             {
+                PlayerStateSaveManager.instance.SaveChapterStart();
                 Debug.Log(nextSceneName);
                 SceneManager.LoadScene(nextSceneName);
             }

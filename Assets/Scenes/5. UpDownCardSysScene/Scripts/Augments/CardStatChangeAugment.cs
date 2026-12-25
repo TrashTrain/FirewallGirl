@@ -20,6 +20,7 @@ public class CardStatChangeAugment : AugmentBase
         
         foreach (CardObject cardData in deck)
         {
+            if (!cardData.Scalable) continue;
             cardData.positiveStatValue += posChangeValue;
             cardData.negativeStatValue -= negChangeValue;
         }

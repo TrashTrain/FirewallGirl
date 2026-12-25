@@ -159,7 +159,7 @@ public class BossNull : Virus
             new ActiveEffect(
                 _iconSelfProtect, true,
                 () => _selfProtectCount > 0,
-                () => $"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단"
+                () => $"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단", () => _selfProtectCount
             ),
             new ActiveEffect(
                 _iconDataAcquisition, true,
@@ -301,6 +301,9 @@ public class BossNull : Virus
 
         // 보스 의도 아이콘을 즉시 업데이트하여 첫 발악 공격력(20) 표시
         RollNextActionAndUpdateIcon();
+
+        // 플래시가 방벽을 펼치는 장면. 방어도 5배의 이유를 알려 준다.
+        StoryFlow.Once("2_Desperate");
     }
 
     // ─── 페이즈별 행동 결정 로직 ──────────────────────────────
@@ -360,6 +363,8 @@ public class BossNull : Virus
     // 행동 실행 (CoRunStateAction)
     // ══════════════════════════════════════════════════════════
 
+    protected override BossStrike Strike => BossStrike.Null;
+
     protected override IEnumerator CoRunStateAction(State s)
     {
         // ─── 발악 페이즈 처리 ────────────────────────────────
@@ -368,11 +373,12 @@ public class BossNull : Virus
             // 경고 대기 턴: 공격 없이 플래시 카드만 지급
             if (_nullAction == NullAction.DesperateWarning)
             {
+                yield return CoMotionWindup("Desperate");
                 if (_flashCardData != null)
                     PlayerManager.instance.pendingFlashCards.Add(_flashCardData);
                 _desperateWarningDone = true;
                 Debug.Log("[BossNull] 발악 경고: 플래시 카드 예약, 다음 턴부터 자아 폭주 개시");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 yield break;
             }
 
@@ -381,7 +387,8 @@ public class BossNull : Virus
 
             if (_desperateTurn > 3 || _nullAction == NullAction.SelfDestruct)
             {
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionWindup("Destruct");
+                yield return CoMotionRecover(0.78f); // 파편이 흩어진 채로 사라진다.
                 _desperateActive = false;
                 OnDeath();
                 yield break;
@@ -400,7 +407,8 @@ public class BossNull : Virus
             // 3턴 후 자멸
             if (_desperateTurn >= 3)
             {
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionWindup("Destruct");
+                yield return CoMotionRecover(0.78f); // 파편이 흩어진 채로 사라진다.
                 _desperateActive = false;
                 OnDeath();
             }
@@ -431,6 +439,7 @@ public class BossNull : Virus
             {
                 _costDebuffApplied = true;
                 PlayerManager.instance.AddPermanentStat(StatType.Cost, -1);
+                StatusPulse.Weaken(PlayerManager.instance);
                 Debug.Log("[BossNull] 데이터 억제: 플레이어 최대 코스트 -1");
             }
 
@@ -444,6 +453,7 @@ public class BossNull : Virus
             if (virusData.DefCnt > 0)
             {
                 // 자아안정: 방어도가 있는 동안 매 턴 5 회복
+                if (virusData.CurHpCnt < virusData.HpCnt) StatusPulse.Heal(this);
                 virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + 5);
                 UpdateData();
                 Debug.Log("[BossNull] 자아안정: 5 회복");
@@ -483,11 +493,13 @@ public class BossNull : Virus
 
     private IEnumerator CoPhase1Action()
     {
+        yield return CoMotionWindup("Guard");
         // 덧씌우기: 매 턴 방어도 +5 획득 유지
         virusData.DefCnt += 5;
+        StatusPulse.Guard(this);
         UpdateData();
         Debug.Log("[BossNull] 덧씌우기: 방어도 +5");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ─── 2페이즈 행동 코루틴 ──────────────────────────────────
@@ -501,12 +513,14 @@ public class BossNull : Virus
                 break;
 
             case NullAction.SelfStabilize:
+                yield return CoMotionWindup("Guard");
                 // 자아안정: 방어도 +10, 쿨다운 3턴
                 virusData.DefCnt += 10;
+                StatusPulse.Guard(this);
                 UpdateData();
                 _selfStabilizeCooldown = 3;
                 Debug.Log("[BossNull] 자아안정: 방어도 +10 (쿨다운 3턴)");
-                yield return new WaitForSeconds(0.5f);
+                yield return CoMotionRecover();
                 break;
 
             case NullAction.WeakAtk:
@@ -525,6 +539,7 @@ public class BossNull : Virus
         if (penetrated > 0)
         {
             PlayerManager.instance.reducedDrawCount++;
+            StatusPulse.Weaken(PlayerManager.instance);
             PlayerManager.instance.UpdateUI(); // 디버프 아이콘 즉시 갱신
             Debug.Log("[BossNull] 패킷손실: 다음 턴 드로우 -1");
         }
@@ -533,13 +548,16 @@ public class BossNull : Virus
     // 2페이즈 약공격: 1 피해 + 다음 턴 방어도 획득 불가 + 자신 공격력 +2
     private IEnumerator CoPhase2DebufAttack()
     {
-        PlayerManager.instance.TakeDamage(1);
+        yield return CoMotionWindup("Wave");
+        HitPlayer(1);
         // 다음 적 턴 종료 시 1 감소하므로 2로 설정해야 1 플레이어 턴에 효과 유지
         PlayerManager.instance.cannotGainDefenseTurns = 2;
         ChangeAtkValue(2);
+        StatusPulse.Weaken(PlayerManager.instance);
+        StatusPulse.Power(this);
         UpdateData();
         Debug.Log("[BossNull] 약공격: 플레이어 1 피해 + 방어도 획득 불가 + 자신 공격력 +2");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ─── 3페이즈 행동 코루틴 ──────────────────────────────────
@@ -574,6 +592,7 @@ public class BossNull : Virus
         if (penetrated > 0)
         {
             ChangeAtkValue(penetrated);
+            StatusPulse.Power(this);
             UpdateData();
             Debug.Log($"[BossNull] 관통 피해 {penetrated} → 자신 공격력 +{penetrated}");
         }
@@ -582,25 +601,29 @@ public class BossNull : Virus
     // 안정화: 공격력 2배 방어도 획득, 전체 공격력 기본값으로 초기화
     private IEnumerator CoStabilize()
     {
+        yield return CoMotionWindup("Guard");
         int shield = virusData.AtkDmg * 2;
         virusData.DefCnt += shield;
+        if (shield > 0) StatusPulse.Guard(this);
 
         virusData.AtkDmg = virusObjectSO.virusAtk; // 기본값 3으로 완전 초기화
         _dataAcquisitionBonus = 0;
 
         UpdateData();
         Debug.Log($"[BossNull] 안정화: 방어도 +{shield}, 공격력 기본값으로 초기화");
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // 강화된 자아안정: 보유 방어도만큼 회복 + 공격력 +5, 이후 방어도 소멸
     private IEnumerator CoEnhancedSelfStabilize()
     {
+        yield return CoMotionWindup("Absorb");
         int currentDef = virusData.DefCnt;
         if (currentDef > 0)
         {
             virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + currentDef);
             ChangeAtkValue(5);
+            StatusPulse.Power(this);
             virusData.DefCnt = 0;
             UpdateData();
             Debug.Log($"[BossNull] 강화된 자아안정: {currentDef} 회복 + 공격력 +5, 방어도 소멸");
@@ -609,7 +632,7 @@ public class BossNull : Virus
         {
             Debug.Log("[BossNull] 강화된 자아안정: 방어도 없음 — 효과 발동 안 됨");
         }
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // ══════════════════════════════════════════════════════════

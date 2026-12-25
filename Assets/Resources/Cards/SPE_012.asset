@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: SPE_012
+  m_EditorClassIdentifier: 
+  cardIndex: 48
+  cardName: "\uc808\uc804 \ubaa8\ub4dc"
+  cardNameEng: SLEEP MODE
+  cardImage: {fileID: 0}
+  positiveStatType: 2
+  negativeStatType: 0
+  cardType: 4
+  skill: 24
+  rank: 1
+  positiveStatValue: 3
+  negativeStatValue: -3
+  cost: 0
+  coolTime: 0
+  summaryDescription: "\ub0a8\uc740 \ucf54\uc2a4\ud2b8\ub97c \ub2e4\uc74c \ud134\uc73c\ub85c\n\ub118\uae40, \ucd5c\ub300 <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ub0a8\uc740 \uc804\ub825\uc744 \uc544\uaef4 \ub454\ub2e4.\n\uc808\uc804 \uc911\uc5d0\ub294 \uacf5\uaca9 \uc131\ub2a5\uc774 \ub5a8\uc5b4\uc9c4\ub2e4."

@@ -50,16 +50,12 @@ public class MemoryLeak : Virus
     // 자신 체력 회복 + 방어도 획득
     private IEnumerator CoSelfRecover()
     {
-        virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + SelfHealAmount);
-        virusData.DefCnt += SelfDefGain;
-        UpdateData();
-
-        Vector3 start = _originPos;
-        Vector3 up = start + new Vector3(0f, 0.20f, 0f);
-
-        yield return LerpPos(start, up, 0.3f);
-        yield return LerpPos(up, start, 0.3f);
-
-        transform.position = start;
+        // 껍질을 닫아 막은 뒤 새는 데이터로 몸을 고친다.
+        yield return CoSpecial(() =>
+        {
+            virusData.CurHpCnt = Mathf.Min(virusData.HpCnt, virusData.CurHpCnt + SelfHealAmount);
+            virusData.DefCnt += SelfDefGain;
+            UpdateData();
+        }, MobMotion.Pose.Guard);
     }
 }

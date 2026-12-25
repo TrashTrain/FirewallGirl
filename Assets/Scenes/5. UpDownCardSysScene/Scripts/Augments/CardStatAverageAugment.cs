@@ -17,6 +17,7 @@ public class CardStatAverageAugment : AugmentBase
         
         foreach (CardObject cardData in deck)
         {
+            if (!cardData.Scalable) continue;
             int posMagnitude = Mathf.Abs(cardData.positiveStatValue);
             int negMagnitude = Mathf.Abs(cardData.negativeStatValue);
             

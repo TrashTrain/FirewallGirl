@@ -16,12 +16,13 @@ MonoBehaviour:
   cardName: "긴급 정리"
   cardNameEng: EMERGENCY CLEANUP
   cardImage: {fileID: 0}
-  positiveStatType: 0
-  negativeStatType: 0
+  positiveStatType: 2
+  negativeStatType: 1
   cardType: 4
-  positiveStatValue: 0
-  negativeStatValue: 0
+  positiveStatValue: 3
+  negativeStatValue: -2
   cost: 1
   coolTime: 0
-  summaryDescription: "손에 있는 카드를 모두 버리고 3장을 새로 뽑는다."
-  description: "불필요한 데이터를 비우고 작업을 다시 시작한다."
+  summaryDescription: "\uc190\ud328\ub97c \ubaa8\ub450 \ubc84\ub9ac\uace0\n\uc0c8\ub85c \ubf51\ub294 \uce74\ub4dc <color=#E24E3A>{0}</color>\n\ubc29\uc5b4\ub825 <color=#4152E5>{1}</color>"
+  description: "\ubd88\ud544\uc694\ud55c \ub370\uc774\ud130\ub97c \ube44\uc6b0\uace0 \ub2e4\uc2dc \uc2dc\uc791\ud55c\ub2e4.\n\ube44\uc6b0\ub294 \ub3d9\uc548 \ubc29\uc5b4\uc5d0 \ud2c8\uc774 \uc0dd\uae34\ub2e4."
+  rank: 0

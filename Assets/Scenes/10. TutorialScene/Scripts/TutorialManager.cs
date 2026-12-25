@@ -463,7 +463,7 @@ public class TutorialManager : MonoBehaviour
         // ═══════════════════════════════════════
         _currentPhase = TutorialPhase.FirstBattle;
 
-        dialogPanel.MoveToTarget(combineInfoTarget);
+        dialogPanel.MoveToTarget(combineInfoTarget, PanelCorner.TopLeft, PanelCorner.TopRight);
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("그럼 이제 직접 카드를 써볼까요? '적용' 버튼을 눌러보세요!", aiSmileSprite),
@@ -520,7 +520,7 @@ public class TutorialManager : MonoBehaviour
             DrawTutorialHand(); // BattleUI 첫 진입 시 지정 카드 지급
         }
 
-        dialogPanel.MoveToTarget(combineInfoTarget);
+        dialogPanel.MoveToTarget(combineInfoTarget, PanelCorner.TopLeft, PanelCorner.TopRight);
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("이번엔 카드를 여러 장 써볼게요! 최대 3장까지 동시에 조합할 수 있어요.", aiSmileSprite),
@@ -541,7 +541,7 @@ public class TutorialManager : MonoBehaviour
         {
             MakeLine("보셨어요?! 백신이랑 패치 카드를 같이 쓰면 효과가 1.5배가 돼요! 훨씬 강하죠?", aiSmileSprite),
             MakeLine("루트 카드는 조금 특별해요. 어떻게 조합하느냐에 따라 배율이 달라지니까 나중에 직접 실험해봐요!", aiThinkingSprite),
-            MakeLine("코스트는 선택한 카드들의 합산이에요. 코스트가 부족하면 효과 적용 버튼이 빨간색으로 바뀌니까 잘 보세요!", aiDefaultSprite),
+            MakeLine("코스트는 선택한 카드들의 합산이에요. 모자라면 코스트 칸에 '부족'이라고 뜨고 효과를 적용할 수 없으니까 잘 보세요!", aiDefaultSprite),
             MakeLine("그리고 효과 적용은 한 턴에 딱 한 번만 쓸 수 있어요. 신중하게 조합을 맞춰서 사용해야 해요!", aiDefaultSprite),
         });
 
@@ -673,7 +673,14 @@ public class TutorialManager : MonoBehaviour
         // ═══════════════════════════════════════
         // 완료 → 덱 빌딩 씬으로 이동
         // ═══════════════════════════════════════
+        Complete();
+    }
+
+    /// <summary>튜토리얼을 마치거나 건너뛸 때 덱 구성으로 넘어간다.</summary>
+    private void Complete()
+    {
         _currentPhase = TutorialPhase.Complete;
+        StoryFlow.PrologueDone = true;
         if (PlayerManager.instance != null)
         {
             PlayerManager.instance.isTutorialMode = false;

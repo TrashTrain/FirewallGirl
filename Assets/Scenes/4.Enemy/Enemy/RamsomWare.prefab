@@ -624,6 +624,7 @@ GameObject:
   - component: {fileID: 6173765554792241101}
   - component: {fileID: 1757145976030286446}
   - component: {fileID: 3325471267698268425}
+  - component: {fileID: 620059171147751422}
   m_Layer: 0
   m_Name: RamsomWare
   m_TagString: Virus
@@ -692,7 +693,7 @@ SpriteRenderer:
   m_SortingOrder: -1
   m_Sprite: {fileID: 21300000, guid: e780c5bae3142734b882dd9e9ec662b1, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -765,3 +766,32 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &620059171147751422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7477918605917580945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 558296550702808732, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  - {fileID: 711112240054587417, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  - {fileID: 324988398379827743, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  - {fileID: 311744542810853347, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  - {fileID: 373375778084794020, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  - {fileID: 887992013009845548, guid: cf100bb1620246190af5515d930a5147, type: 3}
+  poses:
+  - {fileID: 51533206168346448, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 909411042590591998, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 250554339171863413, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 949846770326330929, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 359336216885100585, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 395628728327531099, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 0.902, g: 0.1569, b: 0.3529, a: 1}

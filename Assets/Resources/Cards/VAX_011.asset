@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: VAX_011
+  m_EditorClassIdentifier: 
+  cardIndex: 28
+  cardName: "\uc815\ubc00 \uce58\ub8cc"
+  cardNameEng: PRECISION CURE
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 1
+  cardType: 1
+  skill: 4
+  rank: 2
+  positiveStatValue: 2
+  negativeStatValue: -4
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\ub9e8 \uc55e \uc801\uc758 \uac80\uc5ed\uc744 \ubaa8\ub450\n\ud130\ub728\ub9bc, \ud53c\ud574 \ubc30\uc728 <color=#E24E3A>{0}</color>\n\ubc29\uc5b4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uaca9\ub9ac\ud55c \uac10\uc5fc\uc6d0\uc744 \ud55c \ubc88\uc5d0 \ub3c4\ub824\ub0b8\ub2e4.\n\uc218\uc220\ud558\ub294 \ub3d9\uc548 \ubc29\uc5b4\ub97c \ub0b4\ub9b0\ub2e4."

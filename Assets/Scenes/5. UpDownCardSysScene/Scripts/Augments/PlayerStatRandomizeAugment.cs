@@ -21,7 +21,7 @@ public class PlayerStatRandomizeAugment : AugmentBase
         string incStatName = GetStatNameKorean(savedIncreaseStat);
         string decStatName = GetStatNameKorean(savedDecreaseStat);
         
-        description = $"{incStatName} {savedIncreaseValue} 증가, {decStatName} {Mathf.Abs(savedDecreaseValue)} 감소";
+        description = $"{incStatName} <color={RewardText.Red}>+{savedIncreaseValue}</color>\n\n{decStatName} <color={RewardText.Blue}>{savedDecreaseValue}</color>";
     }
     
     public override void OnEquip(BattleContext context)

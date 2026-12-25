@@ -624,6 +624,8 @@ GameObject:
   - component: {fileID: 3988711367872503055}
   - component: {fileID: 4725626776671033016}
   - component: {fileID: 8560172551786634854}
+  - component: {fileID: 9062402487635407740}
+  - component: {fileID: 1100576051984046645}
   m_Layer: 0
   m_Name: BossNull
   m_TagString: Virus
@@ -640,8 +642,8 @@ Transform:
   m_GameObject: {fileID: 8051779996484000269}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
+  m_LocalPosition: {x: 0, y: 0.12, z: 0}
+  m_LocalScale: {x: 1.58, y: 1.58, z: 1.58}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3910931712488401579}
@@ -690,9 +692,9 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: -1
-  m_Sprite: {fileID: 21300000, guid: f63c6c61b366ee34281b809e7cd68cda, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 48b911da7d3d63024e08db4b97d8c797, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 1
+  m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1, y: 1}
@@ -719,10 +721,10 @@ MonoBehaviour:
   spawnNum: 0
   virusState: 0
   enemyUIController: {fileID: 0}
-  phase1Sprite: {fileID: 21300000, guid: f63c6c61b366ee34281b809e7cd68cda, type: 3}
-  phase2Sprite: {fileID: 21300000, guid: 900303ce17e87fa4fa574d6960cee6ec, type: 3}
-  phase3Sprite: {fileID: 21300000, guid: 326024bbbd0360643a386aed8b93942c, type: 3}
-  desperateSprite: {fileID: 21300000, guid: 26e25f95a3dc4bf4ab9cd9a0b32447f3, type: 3}
+  phase1Sprite: {fileID: 21300000, guid: 48b911da7d3d63024e08db4b97d8c797, type: 3}
+  phase2Sprite: {fileID: 21300000, guid: 48b911da7d3d63024e08db4b97d8c797, type: 3}
+  phase3Sprite: {fileID: 21300000, guid: 48b911da7d3d63024e08db4b97d8c797, type: 3}
+  desperateSprite: {fileID: 21300000, guid: 48b911da7d3d63024e08db4b97d8c797, type: 3}
   _flashCardData: {fileID: 11400000, guid: 96f4bd97f7fec5d4dacae5d5d14f7412, type: 2}
   _iconPhase1Damage: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
   _iconCostReduction: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
@@ -768,7 +770,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 4.76, y: 5.24}
+    oldSize: {x: 1.6, y: 1.6}
     newSize: {x: 1, y: 1}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -777,3 +779,43 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!95 &9062402487635407740
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8051779996484000269}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: cf3c67ceebac48a4a9bb758fbed26320, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage:
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1100576051984046645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8051779996484000269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea85616a245ac12b780492ba198d3962, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  burst:
+  - {fileID: 607405322375077184, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 559683975057931166, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 550137532693742348, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 708881285562687585, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 749593947655586782, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}
+  - {fileID: 606747625873335598, guid: 967bffe49eb2014b9f94c1ef38e79059, type: 3}

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 894934282596416935}
   - component: {fileID: 4557037771983816653}
   - component: {fileID: 5481278553165050541}
+  - component: {fileID: 1093120488908106331}
   m_Layer: 0
   m_Name: TestTroy
   m_TagString: Virus
@@ -772,3 +773,32 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_renderer: {fileID: 3828939261314279008}
   m_maskType: 0
+--- !u!114 &1093120488908106331
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1786381171166047068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0132f9d240c4da554eb53eed3bca9a57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  idle:
+  - {fileID: 111292709893752291, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  - {fileID: 192986875531766621, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  - {fileID: 312566359706553677, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  - {fileID: 326120629332701026, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  - {fileID: 887832247078798726, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  - {fileID: 1041209313223349721, guid: 12c96e574f30c5f7ed42df56c4cc3c34, type: 3}
+  poses:
+  - {fileID: 106399327670306353, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  - {fileID: 1134512848142824400, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  - {fileID: 950091211863434963, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  - {fileID: 165912550094317835, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  - {fileID: 943364161532335817, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  - {fileID: 716020561001837929, guid: 7d5c6f4473a47578b81cecce1a48b595, type: 3}
+  mergedIdle: []
+  mergedPoses: []
+  accent: {r: 1, g: 0.6902, b: 0.2353, a: 1}

@@ -17,6 +17,7 @@ public class CardStatExchangeAugment : AugmentBase
         
         foreach (CardObject cardData in deck)
         {
+            if (!cardData.Scalable) continue;
             int oldPos = cardData.positiveStatValue;
             int oldNeg = cardData.negativeStatValue;
             

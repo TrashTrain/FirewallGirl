@@ -14,5 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chapterId: 4
   normalStageCount: 6
+  encounters:
+  - enemies:
+    - {fileID: 2607271845062905676, guid: 854fff0cee879234bb817888c931a82d, type: 3}
+  - enemies:
+    - {fileID: 2607271845062905676, guid: 854fff0cee879234bb817888c931a82d, type: 3}
+    - {fileID: 2607271845062905676, guid: 854fff0cee879234bb817888c931a82d, type: 3}
+  - enemies:
+    - {fileID: 2154989996925970746, guid: 8a17e3b2e8d2578408ffa645edf39e8f, type: 3}
+  - enemies:
+    - {fileID: 7656661256119196720, guid: ccba27e8529dfff43adc688257c8d524, type: 3}
+  - enemies:
+    - {fileID: 2607271845062905676, guid: 854fff0cee879234bb817888c931a82d, type: 3}
+    - {fileID: 7656661256119196720, guid: ccba27e8529dfff43adc688257c8d524, type: 3}
+  - enemies:
+    - {fileID: 2154989996925970746, guid: 8a17e3b2e8d2578408ffa645edf39e8f, type: 3}
+    - {fileID: 7656661256119196720, guid: ccba27e8529dfff43adc688257c8d524, type: 3}
   bossSceneName: Stage4BossScene
   isFinalChapter: 0

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: VAX_010
+  m_EditorClassIdentifier: 
+  cardIndex: 27
+  cardName: "\ud56d\uccb4 \ud615\uc131"
+  cardNameEng: ANTIBODY
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 1
+  skill: 3
+  rank: 1
+  positiveStatValue: 2
+  negativeStatValue: -4
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\uacf5\uaca9\ub825 <color=#E24E3A>{0}</color>\n\uac80\uc5ed\uc5d0 \uac78\ub9b0 \uc801\uc774 \uc788\uc73c\uba74\n3 \ub354\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uac10\uc5fc \uc815\ubcf4\ub97c \ubd84\uc11d\ud574 \ud56d\uccb4\ub97c \ub9cc\ub4e0\ub2e4.\n\ubab8\uc774 \uba3c\uc800 \uc5f4\uc744 \uc553\ub294\ub2e4."
