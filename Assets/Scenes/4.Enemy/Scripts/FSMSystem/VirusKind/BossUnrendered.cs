@@ -1330,14 +1330,17 @@ public class BossUnrendered : Virus
             _turnChanger.turnChangeBT.interactable = interactable;
     }
 
+    /// <summary>분신 패턴 동안 본체와 상태 창을 함께 감춰 분신 5기만 보이게 한다.</summary>
     private void HideBossUI()
     {
+        if (TryGetComponent(out SpriteRenderer body)) body.forceRenderingOff = true;
         if (enemyUIController != null)
             enemyUIController.panel.SetActive(false);
     }
 
     private void ShowBossUI()
     {
+        if (TryGetComponent(out SpriteRenderer body)) body.forceRenderingOff = false;
         if (enemyUIController != null)
             enemyUIController.panel.SetActive(true);
     }
