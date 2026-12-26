@@ -1011,6 +1011,7 @@ public class BossUnrendered : Virus
             PlayPhaseIdle(obj);
             _activeDecoys.Add(decoy);
         }
+        VirusSpawn.SortByHeight(_activeDecoys.ConvertAll(decoy => decoy.GetComponent<SpriteRenderer>()));
 
         Debug.Log($"[BossUnrendered] 그래픽-혼란: 디코이 5기 생성 (히트박스 인덱스 {_hitboxDecoyIndex})");
         yield return CoMotionRecover();

@@ -252,7 +252,11 @@ public class Fragment : Virus
     private void LateUpdate()
     {
         foreach (var copy in _extraSprites)
-            if (copy && copy.gameObject.activeSelf) copy.sprite = _mainRenderer.sprite;
+        {
+            if (!copy || !copy.gameObject.activeSelf) continue;
+            copy.sprite = _mainRenderer.sprite;
+            copy.sortingOrder = _mainRenderer.sortingOrder - 1; // 메인보다 뒤, 뒤에 선 적보다 앞
+        }
     }
 
     // 파편 수만큼 스프라이트를 겹쳐 표시 (메인 렌더러 1개 + 추가 복제본 (파편수-1)개)
@@ -287,14 +291,13 @@ public class Fragment : Virus
     {
         var go = new GameObject($"FragmentStack_{index}");
         go.transform.SetParent(transform, false);
-        go.transform.localPosition = _stackOffset * index; // 뒤로 갈수록 오프셋 누적
+        go.transform.localPosition = _stackOffset * index + Vector3.forward * (.01f * index); // 뒤로 갈수록 오프셋 누적
         go.transform.localScale = Vector3.one;
 
         var sr = go.AddComponent<SpriteRenderer>();
         sr.sprite         = _mainRenderer.sprite;
         sr.sharedMaterial = _mainRenderer.sharedMaterial;
         sr.sortingLayerID = _mainRenderer.sortingLayerID;
-        sr.sortingOrder   = _mainRenderer.sortingOrder - index; // 메인보다 뒤에 깔림
         sr.color          = _mainRenderer.color;
         return sr;
     }

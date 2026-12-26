@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class VirusSpawn : MonoBehaviour
@@ -62,6 +63,8 @@ public class VirusSpawn : MonoBehaviour
         }
 
         GameObject virusInstance = Instantiate(targetPrefab, spawns[virusIdx]);
+        SortByHeight(spawns.Select(slot => slot.GetComponentInChildren<Virus>())
+                           .Where(enemy => enemy).Select(enemy => enemy.GetComponent<SpriteRenderer>()));
 
         if (virusInstance.TryGetComponent(out Virus virus))
         {
@@ -83,6 +86,20 @@ public class VirusSpawn : MonoBehaviour
         else
         {
             enemyUIController[virusIdx].panel.SetActive(false);
+        }
+    }
+
+    /// <summary>
+    /// 겹친 적은 화면에서 더 아래에 선 쪽을 앞에 그린다. HUD(0)보다 뒤, 배경(-10)보다 앞에 둔다.
+    /// 잔상과 바닥 문양이 본체 바로 뒤(-1)에 깔리므로 두 칸씩 띄운다.
+    /// </summary>
+    public static void SortByHeight(IEnumerable<SpriteRenderer> bodies)
+    {
+        int order = -1;
+        foreach (var body in bodies.Where(b => b).OrderBy(b => b.transform.position.y).ToList())
+        {
+            body.sortingOrder = order;
+            order = Mathf.Max(order - 2, -9);
         }
     }
 

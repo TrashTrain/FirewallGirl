@@ -28,7 +28,7 @@ public sealed class StatusPulse : MonoBehaviour
         go.transform.SetParent(body.transform, false);
         var layer = go.GetComponent<MeshRenderer>();
         layer.sortingLayerID = body.sortingLayerID;
-        layer.sortingOrder = body.sortingOrder + 6;
+        layer.sortingOrder = Mathf.Max(body.sortingOrder + 6, 5); // 뒤쪽에 선 적의 표시도 HUD 앞에 나온다.
         layer.sharedMaterial = body.sharedMaterial;
         var pulse = go.AddComponent<StatusPulse>();
         pulse.mesh = new Mesh { name = "Status pulse" };
