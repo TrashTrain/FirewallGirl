@@ -273,6 +273,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f0f5d3cc610fdd48806045c632c5fb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hitboxMaterial: {fileID: 2100000, guid: b8cca8c9abba4f91ba1222f2f77d3371, type: 2}
 --- !u!61 &4421846781414113116
 BoxCollider2D:
   m_ObjectHideFlags: 0
