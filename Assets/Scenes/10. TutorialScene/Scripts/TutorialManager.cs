@@ -296,15 +296,22 @@ public class TutorialManager : MonoBehaviour
         virus.UpdateData();
     }
 
+    /// <summary>세 마리가 겹치거나 화면 끝에서 잘리지 않게 조금 작게 세운다.</summary>
+    private void SpawnWorm(int slot)
+    {
+        VirusSpawn.instance.spawns[slot].localScale = Vector3.one * .85f;
+        VirusSpawn.instance.SpawnVirus(slot, tutorialVirusPrefab);
+    }
+
     private void SpawnPhase46Enemy()
     {
         if (VirusSpawn.instance == null) return;
         VirusSpawn.instance.ResetVirusCount();
-        VirusSpawn.instance.SpawnVirus(0, tutorialVirusPrefab);
+        SpawnWorm(0);
         ApplyVirusStats(0, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-        VirusSpawn.instance.SpawnVirus(1, tutorialVirusPrefab);
+        SpawnWorm(1);
         ApplyVirusStats(1, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-        VirusSpawn.instance.SpawnVirus(2, tutorialVirusPrefab);
+        SpawnWorm(2);
         ApplyVirusStats(2, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
         VirusSpawn.instance.virusCnt = 3;
     }
@@ -580,6 +587,7 @@ public class TutorialManager : MonoBehaviour
             VirusSpawn.instance.CleanVirus();
             yield return null;
             VirusSpawn.instance.ResetVirusCount();
+            VirusSpawn.instance.spawns[0].localScale = Vector3.one;
             VirusSpawn.instance.SpawnVirus(0, errorVirusPrefab);
             ApplyVirusStats(0, errorVirusHp, errorVirusAtk, errorVirusDef);
             VirusSpawn.instance.virusCnt = 1;
@@ -622,9 +630,9 @@ public class TutorialManager : MonoBehaviour
             VirusSpawn.instance.CleanVirus();
             yield return null;
             VirusSpawn.instance.ResetVirusCount();
-            VirusSpawn.instance.SpawnVirus(0, tutorialVirusPrefab);
+            SpawnWorm(0);
             ApplyVirusStats(0, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-            VirusSpawn.instance.SpawnVirus(1, tutorialVirusPrefab);
+            SpawnWorm(1);
             ApplyVirusStats(1, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
             VirusSpawn.instance.virusCnt = 2;
         }
