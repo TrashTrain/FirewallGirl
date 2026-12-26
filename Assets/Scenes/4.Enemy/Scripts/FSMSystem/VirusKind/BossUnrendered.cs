@@ -970,7 +970,7 @@ public class BossUnrendered : Virus
         if (!_firstChaosFired)
         {
             _firstChaosFired = true;
-            _battleNotice?.Show("한 명만 가면을 안쓰고 있는 것 같아요!\n히트박스도 바뀐 것 같아요...", 10f);
+            _battleNotice?.Show("한 명만 색이 더 선명한 것 같아요!\n히트박스도 바뀐 것 같아요...", 10f);
         }
 
         CleanupAllDecoys();
