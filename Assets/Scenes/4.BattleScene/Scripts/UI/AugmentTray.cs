@@ -7,12 +7,13 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 획득한 증강. 시작 바에는 먼저 얻은 순서로 다섯 개까지 놓고 더 있으면 "..."을 붙인다.
+/// 지도 화면에서는 같은 아이콘을 위쪽 제목 줄에 놓는다.
 /// 아이콘이나 옆 손잡이를 누르면 모든 증강을 설명과 함께 보여 주는 서랍이 열린다.
 /// </summary>
 public sealed class AugmentTray : MonoBehaviour
 {
     private const int Shown = 5, Tile = 40, Step = 46;
-    private const float Left = 1396, DrawerWidth = 640, DrawerTop = 46, DrawerHeight = 974, Row = 132, HandleWidth = 52;
+    private const float BattleLeft = 1396, MapLeft = 1160, DrawerWidth = 640, DrawerTop = 46, DrawerHeight = 974, Row = 132, HandleWidth = 52;
 
     private static readonly Color Sky = new Color32(96, 200, 255, 255);
 
@@ -20,13 +21,22 @@ public sealed class AugmentTray : MonoBehaviour
     private Image cover, tip;
     private TextMeshProUGUI tipText, count, empty;
     private int seen = -1;
-    private bool open;
+    private bool open, onMap;
+    private List<AugmentBase> saved;
     private Canvas layer;
     private Coroutine sliding;
 
-    public static void Attach(Transform hand)
+    private float Left => onMap ? MapLeft : BattleLeft;
+
+    /// <summary>이어한 직후에는 첫 전투가 시작될 때까지 저장 파일의 증강을 보여 준다.</summary>
+    private List<AugmentBase> Owned => saved ?? (PlayerManager.instance ? PlayerManager.instance.activeAugments : None);
+    private static readonly List<AugmentBase> None = new();
+
+    public static void Attach(Transform hand) => Attach(hand.GetComponentInParent<Canvas>().rootCanvas.transform, false);
+    public static void AttachToMap(Transform canvas) => Attach(canvas, true);
+
+    private static void Attach(Transform canvas, bool map)
     {
-        Transform canvas = hand.GetComponentInParent<Canvas>().rootCanvas.transform;
         if (canvas.Find("AugmentTray")) return;
         var go = new GameObject("AugmentTray", typeof(RectTransform));
         var root = (RectTransform)go.transform;
@@ -34,7 +44,11 @@ public sealed class AugmentTray : MonoBehaviour
         root.anchorMin = Vector2.zero;
         root.anchorMax = Vector2.one;
         root.offsetMin = root.offsetMax = Vector2.zero;
-        go.AddComponent<AugmentTray>().Build(root);
+        var tray = go.AddComponent<AugmentTray>();
+        tray.onMap = map;
+        PlayerSaveData pending = map ? PlayerStateSaveManager.instance.PendingRestoreData : null;
+        if (pending != null) tray.saved = PlayerManager.LoadAugments(pending.augmentIds, pending.augmentTexts);
+        tray.Build(root);
     }
 
     /// <summary>전투 표시보다는 위, 보상 창과 일시정지 메뉴보다는 아래에 둔다.</summary>
@@ -55,8 +69,8 @@ public sealed class AugmentTray : MonoBehaviour
         layer = gameObject.AddComponent<Canvas>();
         gameObject.AddComponent<GraphicRaycaster>();
         icons = Box(root, "Icons");
-        icons.anchorMin = icons.anchorMax = icons.pivot = Vector2.zero;
-        icons.anchoredPosition = new Vector2(Left, 10);
+        icons.anchorMin = icons.anchorMax = icons.pivot = onMap ? Vector2.up : Vector2.zero;
+        icons.anchoredPosition = new Vector2(Left, onMap ? -37 : 10);
         icons.sizeDelta = new Vector2(Shown * Step + Tile, Tile);
 
         cover = StoryPlayer.Panel(root, "Cover", new Color(0, 0, 0, .35f));
@@ -103,8 +117,8 @@ public sealed class AugmentTray : MonoBehaviour
 
         tip = StoryPlayer.Window(root, "Tip", Hud.Sprite("Panel"));
         tip.raycastTarget = false;
-        tip.rectTransform.anchorMin = tip.rectTransform.anchorMax = Vector2.zero;
-        tip.rectTransform.pivot = new Vector2(.5f, 0);
+        tip.rectTransform.anchorMin = tip.rectTransform.anchorMax = onMap ? Vector2.up : Vector2.zero;
+        tip.rectTransform.pivot = new Vector2(.5f, onMap ? 1 : 0);
         // 반투명한 판을 겹쳐 뒤의 버튼 글자가 비치지 않게 한다.
         Image under = StoryPlayer.Window(tip.transform, "Under", Hud.Sprite("Panel"));
         under.raycastTarget = false;
@@ -122,14 +136,14 @@ public sealed class AugmentTray : MonoBehaviour
 
     private void Update()
     {
-        if (PlayerManager.instance && PlayerManager.instance.activeAugments.Count != seen) Refresh();
+        if (Owned.Count != seen) Refresh();
         // 펼친 채로 전투가 끝나면 보상 창에 자리를 내준다.
         if (open && UIManager.Ins && UIManager.Ins.choicePanel && UIManager.Ins.choicePanel.panel.activeInHierarchy) Toggle();
     }
 
     private void Refresh()
     {
-        List<AugmentBase> owned = PlayerManager.instance ? PlayerManager.instance.activeAugments : new List<AugmentBase>();
+        List<AugmentBase> owned = Owned;
         seen = owned.Count;
         tip.gameObject.SetActive(false);
         foreach (Transform old in icons) Destroy(old.gameObject);
@@ -178,7 +192,7 @@ public sealed class AugmentTray : MonoBehaviour
         size.x = Mathf.Min(size.x, 440);
         tipText.rectTransform.sizeDelta = size;
         tip.rectTransform.sizeDelta = size + new Vector2(48, 36);
-        tip.rectTransform.anchoredPosition = new Vector2(middle, 70);
+        tip.rectTransform.anchoredPosition = new Vector2(middle, onMap ? -92 : 70);
         tip.gameObject.SetActive(true);
     }
 

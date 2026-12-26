@@ -673,7 +673,14 @@ public partial class PlayerManager : MonoBehaviour
     public void RestoreAugments(List<string> augmentIds, List<string> texts)
     {
         activeAugments.Clear();
-        if (augmentIds == null) return;
+        activeAugments.AddRange(LoadAugments(augmentIds, texts));
+    }
+
+    /// <summary>저장된 ID와 설명으로 증강체 복사본을 만든다.</summary>
+    public static List<AugmentBase> LoadAugments(List<string> augmentIds, List<string> texts)
+    {
+        var loaded = new List<AugmentBase>();
+        if (augmentIds == null) return loaded;
 
         for (int i = 0; i < augmentIds.Count; i++)
         {
@@ -688,8 +695,9 @@ public partial class PlayerManager : MonoBehaviour
             clone.name = original.name;
             // 예전 저장에는 설명이 없다.
             if (texts != null && i < texts.Count && !string.IsNullOrEmpty(texts[i])) clone.description = texts[i];
-            activeAugments.Add(clone);
+            loaded.Add(clone);
         }
+        return loaded;
     }
 
     public int GetFinalStat(StatType type) => Mathf.Max(0, RawStat(type));

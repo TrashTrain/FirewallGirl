@@ -158,7 +158,7 @@
 - [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
 - [RunRecord.cs](<Assets/Scenes/11. GameOverScene/Scripts/RunRecord.cs>)는 한 판의 처치 수, 클리어한 스테이지 수, 얻은 카드를 센다. 저장 파일의 `record`에 들어가므로 이어하기를 해도 이어진다. 다음 판으로 가져갈 카드 번호는 새 게임이 저장 파일을 지워도 남도록 PlayerPrefs의 `CarriedCards`에 따로 둔다.
 - 보상 창은 [UpDownMgr.cs](<Assets/Scenes/5. UpDownCardSysScene/Scripts/UpDownMgr.cs>)가 `WindowBlank.png`로 만들고 [RewardCard.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardCard.cs)가 한 줄씩 채운다. 씬의 `CardChoicePanel` 안에는 따로 배치한 것이 없다. [RewardText.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardText.cs)는 설명을 오르는 효과와 부정 효과로 나눈다. 카드는 파란색(`#4152E5`) 수치 앞의 줄바꿈이나 ` / `, 증강은 빈 줄에서 나뉘므로 새 설명도 이 형식을 지킨다.
-- 획득한 증강은 [AugmentTray.cs](Assets/Scenes/4.BattleScene/Scripts/UI/AugmentTray.cs)가 전투 씬마다 스스로 붙어 보여 준다. 손패는 이 자리를 피해 6장부터 줄어든다. 임의 조정처럼 뽑을 때 정해지는 설명은 저장 파일의 `augmentTexts`에 남긴다.
+- 획득한 증강은 [AugmentTray.cs](Assets/Scenes/4.BattleScene/Scripts/UI/AugmentTray.cs)가 전투 씬마다 스스로 붙어 보여 준다. 지도 화면에서는 `StageBoard`가 같은 목록을 제목 줄에 붙이고, 이어한 직후에는 저장 파일의 증강을 읽는다. 손패는 이 자리를 피해 6장부터 줄어든다. 임의 조정처럼 뽑을 때 정해지는 설명은 저장 파일의 `augmentTexts`에 남긴다.
 - [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 그 챕터의 처음부터 이어할 수 있다. 최종전에서 이기면 엔딩 크레딧이 끝난 뒤에 나온다.
 
 <a id="timing"></a>
@@ -331,7 +331,6 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 2. **난이도 조정**: 사람이 기본 덱으로 처음부터 끝까지 플레이하고 적과 루트킷의 수치를 고친다. 적이 두 번 행동하던 결함을 고쳤으므로 이전에 느낀 난이도와 다를 수 있다.
 3. **그림 확인**: 새로 만든 플래시 표정 5장, 빠진 손동작 자세, 프롤로그와 엔딩 그림의 분위기를 확인받는다. 자세한 내용은 [STORY_QUESTIONS.md](STORY_QUESTIONS.md)에 있다.
 4. **게임 오버 화면의 아이 그림**: 지금은 무릎을 세우고 앉은 그림이다. 무릎을 꿇고 바닥에 주저앉은 자세로 다시 그리려 했으나 2026-12-26에 Codex 이미지 사용 한도가 찼다. 한도는 2026-12-28 03:05쯤 풀린다. `python ConceptArt/Story/gen_ai_down.py kneel`로 그린 뒤 여백을 자르고 900픽셀로 줄여 `Assets/Resources/Characters/AI_Down.png`에 덮어쓴다.
-5. **튜토리얼의 웜 배치**: 맨 오른쪽 웜의 꼬리가 화면 끝에서 잘린다. 간격이나 크기를 줄일지 정한다. 겹치는 적은 더 아래에 선 쪽이 앞에 나온다(`VirusSpawn.SortByHeight`).
 
 <a id="next-notes"></a>
 ### 변경 시 주의점

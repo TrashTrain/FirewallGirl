@@ -129,6 +129,7 @@ public sealed class StageBoard : MonoBehaviour
         Line(back.transform, Dim, 434, 66);
         Write(back.transform, "메인 화면으로", 26, Ink, 0, 0, 434, 66, TextAlignmentOptions.Center);
         Clickable(back, () => stage.BackToMain());
+        AugmentTray.AttachToMap(root);
     }
 
     private static void Line(Transform parent, Color color, float w, float h) => Box(parent, "Line", "ButtonLine", color, 0, 0, w, h);
