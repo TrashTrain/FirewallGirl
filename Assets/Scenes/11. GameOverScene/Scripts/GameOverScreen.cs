@@ -50,6 +50,7 @@ public sealed class GameOverScreen : MonoBehaviour
     {
         if (entering) return;
         entering = true;
+        if (!won) GameAudio.Play("lose");
         Time.timeScale = 0f;
         RunRecord.Won = won;
         bool tutorial = TutorialManager.instance;

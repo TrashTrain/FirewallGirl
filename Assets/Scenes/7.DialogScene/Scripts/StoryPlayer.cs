@@ -14,6 +14,7 @@ using UnityEngine.UI;
 public sealed class StoryPlayer : MonoBehaviour
 {
     public static bool Playing => current;
+    public static string CurrentId { get; private set; } = "";
     static StoryPlayer current;
     static StoryStyle style;
     internal static StoryStyle Style => style ? style : style = Resources.Load<StoryStyle>("Story/StoryStyle");
@@ -51,6 +52,7 @@ public sealed class StoryPlayer : MonoBehaviour
             return;
         }
         BattleTalk.Clear();
+        CurrentId = id;
         var canvas = CreateCanvas("Story " + id, 5000);
         DontDestroyOnLoad(canvas.gameObject);
         current = canvas.gameObject.AddComponent<StoryPlayer>();
@@ -146,6 +148,7 @@ public sealed class StoryPlayer : MonoBehaviour
         if (!FindObjectOfType<EventSystem>())
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule)).transform.SetParent(transform);
         sound = gameObject.AddComponent<AudioSource>();
+        GameAudio.Route(sound);
         Fill(Panel(transform, "Block", Color.black).rectTransform);
 
         stage = new GameObject("Stage", typeof(RectTransform)).GetComponent<RectTransform>();
@@ -284,6 +287,7 @@ public sealed class StoryPlayer : MonoBehaviour
         }
         namePlate.SetActive(name.Length > 0 && name != User);
         nextMark.SetActive(false);
+        GameAudio.Play("page");
         speaker.text = name;
         words.text = text;
         words.maxVisibleCharacters = 0;

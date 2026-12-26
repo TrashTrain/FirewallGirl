@@ -89,6 +89,7 @@ public class ChapterManager
     {
         if (_clearedBattle && _clearedBattle == GameManager.Instance) return;
         _clearedBattle = GameManager.Instance;
+        GameAudio.Play("boss_down");
         if (GameManager.Instance) GameManager.Instance.StartCoroutine(CoBossClear());
         else FinishBossClear();
     }

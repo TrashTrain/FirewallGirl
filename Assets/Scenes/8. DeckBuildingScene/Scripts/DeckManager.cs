@@ -200,6 +200,7 @@ public class DeckManager : MonoBehaviour
     public void OnCardClicked(CardController card)
     {
         OnAnyCardClicked?.Invoke();
+        GameAudio.Play(card.isClone || card.isSelected ? "card_back" : "card_pick");
         if (card.isClone)
         {
             // 이미 선택된 상태 -> 컬렉션으로 반환

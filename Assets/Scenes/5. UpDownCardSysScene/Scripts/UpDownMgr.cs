@@ -98,6 +98,7 @@ public class UpDownMgr : MonoBehaviour
         lockedUntil = Time.unscaledTime + .8f;
         windowTitle.text = card ? "카드 설치" : "증강 설치";
         title.text = card ? "덱에 넣을 카드를 선택하세요." : "적용할 증강체를 선택하세요.";
+        GameAudio.Play("reward");
         StartCoroutine(Open());
     }
 
@@ -283,6 +284,7 @@ public class UpDownMgr : MonoBehaviour
             rewardClaimed = true;
         }
 
+        GameAudio.Play("install");
         if (cardRewards != null) CardDatabaseManager.instance.AddCard(cardRewards[index]);
         else
         {

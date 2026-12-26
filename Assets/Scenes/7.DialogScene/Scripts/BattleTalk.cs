@@ -62,6 +62,7 @@ public sealed class BattleTalk : MonoBehaviour
             face.enabled = face.sprite;
             title.text = line.name;
             body.text = line.text;
+            GameAudio.Play("talk");
             yield return Fade(1);
             yield return new WaitForSeconds(Mathf.Clamp(1.6f + line.text.Length * .055f, 2.4f, 5f));
             yield return Fade(0);

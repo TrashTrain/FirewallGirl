@@ -114,7 +114,11 @@ public class BluescreenPanel : MonoBehaviour
 
     // ─── 공개 API ────────────────────────────────────────────────────
 
-    public void Show() => gameObject.SetActive(true);
+    public void Show()
+    {
+        gameObject.SetActive(true);
+        GameAudio.Play("glitch");
+    }
     public void Hide() => gameObject.SetActive(false);
 
     // ─── 헬퍼 ────────────────────────────────────────────────────────

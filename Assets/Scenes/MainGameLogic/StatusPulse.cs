@@ -23,6 +23,7 @@ public sealed class StatusPulse : MonoBehaviour
     {
         if (!target || !target.gameObject.activeInHierarchy || !target.TryGetComponent(out SpriteRenderer body)
             || !body.enabled || !body.sharedMaterial) return;
+        GameAudio.Play(type switch { Kind.Power => "buff", Kind.Guard => "guard", Kind.Heal => "heal", _ => "debuff" });
         var go = new GameObject("Status " + type, typeof(MeshFilter), typeof(MeshRenderer));
         go.layer = body.gameObject.layer;
         go.transform.SetParent(body.transform, false);

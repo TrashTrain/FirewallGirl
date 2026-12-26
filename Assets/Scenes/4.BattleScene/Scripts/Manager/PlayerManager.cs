@@ -250,6 +250,7 @@ public partial class PlayerManager : MonoBehaviour
             // 빼기 (취소)
             sequenceQueue.Remove(card);
             card.SetPreviewState(false);
+            GameAudio.Play("card_back");
             Debug.Log($"[미리보기 취소] {card.cardData.cardName} 제거됨");
         }
         else
@@ -258,17 +259,20 @@ public partial class PlayerManager : MonoBehaviour
             if (sequenceQueue.Count >= 3)
             {
                 Debug.Log("조합은 최대 3장까지만 가능합니다.");
+                GameAudio.Play("denied");
                 return;
             }
             if (ComboSpent)
             {
                 Debug.Log("이번 턴에는 이미 조합 효과를 사용했습니다.");
+                GameAudio.Play("denied");
                 return; 
             }
 
             if (root) root.Preview(card);
             sequenceQueue.Add(card);
             card.SetPreviewState(true);
+            GameAudio.Play("card_pick");
             Debug.Log($"[미리보기 등록] {card.cardData.cardName} 추가됨");
         }
 
@@ -290,6 +294,7 @@ public partial class PlayerManager : MonoBehaviour
 
         currentCost -= price;
         TurnCostSpent += price;
+        GameAudio.Play("special");
         if (effect != null)
         {
             effect.ApplyEffect(this);
@@ -542,6 +547,7 @@ public partial class PlayerManager : MonoBehaviour
         UpdateSequenceSummaryUI();
         UpdateUI();
 
+        GameAudio.Play(hasFakeCard ? "denied" : "combine");
         OnCombinationExecuted?.Invoke();
         Debug.Log("조합 효과 적용 완료!");
     }
@@ -1078,6 +1084,7 @@ public partial class PlayerManager : MonoBehaviour
 
         ClearSequenceQueue();
         UpdateUI();
+        GameAudio.Play("turn");
 
         StartCoroutine(CoPlayerTurnSequence());
     }
@@ -1089,6 +1096,7 @@ public partial class PlayerManager : MonoBehaviour
         {
             // 뽑을 카드가 없으면 버린 더미를 다시 섞음
             if (drawPile.Count == 0) break;
+            if (i == 0) GameAudio.Play("card_draw");
 
             // 카드 생성 및 데이터 할당
             CardObject data = drawPile[0];
@@ -1389,6 +1397,7 @@ public partial class PlayerManager : MonoBehaviour
     public void TriggerVirusKilled(Virus killedVirus)
     {
         RunRecord.Current.kills++;
+        GameAudio.Play("kill");
         BattleContext context = new BattleContext 
         {
             player = this,

@@ -25,6 +25,8 @@ public sealed class CombatImpact : MonoBehaviour
     public static void Play(SpriteRenderer source, Vector3 at, Color tint, bool blocked,
                             Vector3? from = null, AiShotEffects art = null)
     {
+        if (art) GameAudio.Play("shoot");
+        GameAudio.Play(blocked ? "block" : art ? "hit" : "hurt");
         if (!source || !source.sharedMaterial) return;
         var go = new GameObject("CombatImpact", typeof(MeshFilter), typeof(MeshRenderer));
         go.transform.position = at;

@@ -110,6 +110,7 @@ public partial class PlayerManager
     {
         if (amount <= 0 || currentHP <= 0) return;
         currentHP = Mathf.Max(currentHP, Mathf.Min(MaxHP, currentHP + amount));
+        GameAudio.Play("heal");
         UpdateUI();
     }
 
@@ -145,6 +146,7 @@ public partial class PlayerManager
     {
         if (won) return;
         won = true;
+        GameAudio.Play("win");
         Heal(Gain(AugmentSkill.AutoHeal));
     }
 

@@ -161,6 +161,7 @@ public class ChatMgr : MonoBehaviour
         if (!string.IsNullOrEmpty(sfxName) && sfxPlayer != null)
         {
             AudioClip clip = Resources.Load<AudioClip>("Sounds/" + sfxName);
+            GameAudio.Route(sfxPlayer);
             if (clip != null) sfxPlayer.PlayOneShot(clip);
         }
         
@@ -197,6 +198,7 @@ public class ChatMgr : MonoBehaviour
         {
             StopCoroutine("TypeText"); // 혹시 돌고 있을지 모를 코루틴 정지
             StartCoroutine("TypeText", currentFullText);
+            GameAudio.Play("page");
         }
     }
     

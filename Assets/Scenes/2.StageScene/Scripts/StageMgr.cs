@@ -133,6 +133,7 @@ public class StageMgr : MonoBehaviour
             case RoomKind.Repair:
                 int healed = StageRewards.Heal(Map.HealPercent(Selected));
                 Pass();
+                GameAudio.Play("heal");
                 board.Notice(healed > 0 ? $"수리를 마쳤습니다. 체력 {healed} 회복" : "수리를 마쳤습니다. 체력이 이미 가득합니다.");
                 break;
             case RoomKind.Exit:
