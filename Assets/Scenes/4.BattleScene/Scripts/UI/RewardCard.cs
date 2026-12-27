@@ -38,9 +38,9 @@ public sealed class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerEx
         Put(icon.rectTransform, 32, 42, 128, 128);
         Text(kind, 200, 36, 90, 44, 32, color, true);
         Tag(card.rank, 300, 40);
-        Text(card.cardName, 200, 96, 390, 64, 42, Ink, true);
+        Text(card.Name, 200, 96, 390, 64, 42, Ink, true);
         Effects(RewardText.Of(card), 620, 530);
-        Text("코스트", 1190, 48, 110, 36, 24, Ink, true, TextAlignmentOptions.Center);
+        Text(Loc.T("코스트"), 1190, 48, 110, 36, 24, Ink, true, TextAlignmentOptions.Center);
         Text(card.cost.ToString(), 1190, 88, 110, 76, 56, Ink, true, TextAlignmentOptions.Center);
     }
 
@@ -49,7 +49,7 @@ public sealed class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerEx
         Clear();
         AugmentIcon.Create(content, augment, 32, 42, 128);
         Tag(augment.rank, 200, 40);
-        Text(augment.augmentName, 200, 96, 390, 64, 42, Ink, true);
+        Text(Loc.T(augment.augmentName), 200, 96, 390, 64, 42, Ink, true);
         Effects(RewardText.Of(augment), 620, 676);
     }
 
@@ -104,10 +104,10 @@ public sealed class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     private static (string, Color) Kind(CardType type) => type switch
     {
-        CardType.Vaccine => ("백신", new Color32(216, 104, 12, 255)),
-        CardType.Patch => ("패치", new Color32(47, 154, 80, 255)),
-        CardType.Root => ("루트", new Color32(125, 82, 200, 255)),
-        _ => ("특수", new Color32(168, 120, 0, 255)),
+        CardType.Vaccine => (Loc.T("백신"), new Color32(216, 104, 12, 255)),
+        CardType.Patch => (Loc.T("패치"), new Color32(47, 154, 80, 255)),
+        CardType.Root => (Loc.T("루트"), new Color32(125, 82, 200, 255)),
+        _ => (Loc.T("특수"), new Color32(168, 120, 0, 255)),
     };
 
     public void OnPointerEnter(PointerEventData e) => Paint(true);

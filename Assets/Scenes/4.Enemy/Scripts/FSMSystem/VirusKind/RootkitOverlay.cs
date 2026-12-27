@@ -117,16 +117,16 @@ public sealed partial class BossRootkitZero
             int sec = Mathf.CeilToInt(r.seconds);
             headline.color = first && sec > 60 ? new Color32(104, 228, 255, 255) : new Color32(255, 140, 117, 255);
             // 기습 이후의 전개가 미리 드러나지 않도록 전투 차수는 표시하지 않는다.
-            headline.text = waves ? r.Wave == 0 ? "CPU 제어권 상실" : $"CPU 방어전     {r.Wave} / 4" :
-                $"루트킷.ZERO     P{r.Phase}    " + (first ? $"{sec/60:00}:{sec%60:00}" : $"감염 {r.Cards.Count}장");
-            string status = first || r.Phase == 1 ? $"누수 {r.leak}   글리치 {(r.glitch ? "ON" : "OFF")}" :
-                (r.reflect > 0 ? $"반사 {r.reflect}%  " : "") + (r.amplify ? "결함 증폭  " : "") +
-                (r.silence > 0 ? "침묵  " : "") + (r.locked ? "카드 금지" : r.FreeCost ? "코스트 무료" : "");
-            intent.text = waves ? r.Wave == 0 ? "코어 응답 없음" : "남은 적  " + Mathf.Max(0, Spawn.virusCnt - 1) :
-                noise ? "///  신호 교란    명령어 후킹 확률 상승  ///" : status + "     다음 행동   " + r.Intent();
-            feedback.text = notice ?? (r.locked ? "렌더의 반동으로 카드를 쓸 수 없습니다. 턴을 종료하세요." :
-                first ? "같은 속성 조합, 글리치 정화, 분신 제거로 시간 연장" :
-                waves ? "방어선을 지키세요." : "패치로 감염 정화   /   남은 감염 카드마다 턴 종료 피해");
+            headline.text = waves ? r.Wave == 0 ? Loc.T("CPU 제어권 상실") : Loc.F($"CPU 방어전     {r.Wave} / 4") :
+                Loc.F($"루트킷.ZERO     P{r.Phase}    ") + (first ? $"{sec/60:00}:{sec%60:00}" : Loc.F($"감염 {r.Cards.Count}장"));
+            string status = first || r.Phase == 1 ? Loc.F($"누수 {r.leak}   글리치 {(r.glitch ? "ON" : "OFF")}") :
+                (r.reflect > 0 ? Loc.F($"반사 {r.reflect}%  ") : "") + (r.amplify ? Loc.T("결함 증폭  ") : "") +
+                (r.silence > 0 ? Loc.T("침묵  ") : "") + (r.locked ? Loc.T("카드 금지") : r.FreeCost ? Loc.T("코스트 무료") : "");
+            intent.text = waves ? r.Wave == 0 ? Loc.T("코어 응답 없음") : Loc.T("남은 적  ") + Mathf.Max(0, Spawn.virusCnt - 1) :
+                noise ? Loc.T("///  신호 교란    명령어 후킹 확률 상승  ///") : status + Loc.T("     다음 행동   ") + r.Intent();
+            feedback.text = notice ?? (r.locked ? Loc.T("렌더의 반동으로 카드를 쓸 수 없습니다. 턴을 종료하세요.") :
+                first ? Loc.T("같은 속성 조합, 글리치 정화, 분신 제거로 시간 연장") :
+                waves ? Loc.T("방어선을 지키세요.") : Loc.T("패치로 감염 정화   /   남은 감염 카드마다 턴 종료 피해"));
             for (int i = 0; i < 3; i++)
             {
                 bool show = !waves && (!first || i == 0);
@@ -134,13 +134,13 @@ public sealed partial class BossRootkitZero
                 if (!show) continue;
                 bool ready = assist[i].interactable = r.CanAssist(i);
                 int cd = i == 0 ? r.tempoCD : i == 1 ? r.flashCD : r.renderCD;
-                string name = i == 0 ? "템포" : i == 1 ? "플래시" : "렌더";
-                string effect = i == 0 ? "방어 / 약화" : i == 1 ? "공격 증폭" : "코어 재현";
+                string name = i == 0 ? Loc.T("템포") : i == 1 ? Loc.T("플래시") : Loc.T("렌더");
+                string effect = i == 0 ? Loc.T("방어 / 약화") : i == 1 ? Loc.T("공격 증폭") : Loc.T("코어 재현");
                 faces[i].color = ready ? Color.white : new Color(.36f, .38f, .46f);
                 rings[i].color = ready ? new Color32(255, 206, 84, 255) : new Color32(96, 130, 180, 255);
-                waits[i].text = first ? r.coreWait > 0 ? $"{Mathf.CeilToInt(r.coreWait)}초" : "" :
-                    i == 2 && r.Phase < 3 ? "잠김" : i != 2 && r.silence > 0 ? "침묵" : cd > 0 ? cd.ToString() : "";
-                labels[i].text = first ? $"코어 지원 -{r.coreCost:0}초\n방어 / 정지" : name + "\n" + (i == 2 && r.Phase < 3 ? "P3 해금" : effect);
+                waits[i].text = first ? r.coreWait > 0 ? Loc.F($"{Mathf.CeilToInt(r.coreWait)}초") : "" :
+                    i == 2 && r.Phase < 3 ? Loc.T("잠김") : i != 2 && r.silence > 0 ? Loc.T("침묵") : cd > 0 ? cd.ToString() : "";
+                labels[i].text = first ? Loc.F($"코어 지원 -{r.coreCost:0}초\n방어 / 정지") : name + "\n" + (i == 2 && r.Phase < 3 ? Loc.T("P3 해금") : effect);
             }
             foreach (var key in tags.Keys) if (!key) expired.Add(key);
             foreach (var key in expired) tags.Remove(key);

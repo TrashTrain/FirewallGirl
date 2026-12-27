@@ -10,8 +10,8 @@ public class MemoryLeak : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk", $"공격 후 플레이어의 다음 턴 코스트를 1 감소시킵니다." },
-            { "Def", $"체력을 {SelfHealAmount} 회복하고 방어도를 {SelfDefGain} 획득합니다." },
+            { "Atk", Loc.F($"공격 후 플레이어의 다음 턴 코스트를 1 감소시킵니다.") },
+            { "Def", Loc.F($"체력을 {SelfHealAmount} 회복하고 방어도를 {SelfDefGain} 획득합니다.") },
         };
 
     // 40% 공격(코스트 감소), 60% 자가 복구
@@ -43,7 +43,7 @@ public class MemoryLeak : Virus
         if (PlayerManager.instance != null)
         {
             // duration 2: OnTurnEndProcess에서 1회 차감되므로 실제로 다음 플레이어 턴 1번에만 영향
-            PlayerManager.instance.AddMultiTurnStat(StatType.Cost, -1, 2, "코스트 감소");
+            PlayerManager.instance.AddMultiTurnStat(StatType.Cost, -1, 2, Loc.T("코스트 감소"));
         }
     }
 

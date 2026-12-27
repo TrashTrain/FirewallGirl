@@ -18,7 +18,7 @@ public sealed class BattleTalk : MonoBehaviour
     public static void Say(string portrait, string speaker, string text)
     {
         if (!current) current = Build();
-        current.lines.Enqueue((portrait, speaker, text));
+        current.lines.Enqueue((portrait, Loc.T(speaker), Loc.T(text)));
     }
 
     /// <summary>장면이 열리면 밀린 대사를 버린다. 상황이 바뀐 뒤 늦게 나오지 않게 한다.</summary>
@@ -47,7 +47,7 @@ public sealed class BattleTalk : MonoBehaviour
         StoryPlayer.Place(talk.title.rectTransform, new Vector2(.5f, 1), new Vector2(-40, -18), new Vector2(500, 28));
         talk.body = StoryPlayer.Label(bar.transform, 29, TextAlignmentOptions.TopLeft, StoryPlayer.Style.ink);
         StoryPlayer.Place(talk.body.rectTransform, new Vector2(.5f, 1), new Vector2(0, -83), new Vector2(580, 80));
-        if (StoryPlayer.Style.talkFont) talk.title.font = talk.body.font = StoryPlayer.Style.talkFont;
+        if (StoryPlayer.Style.talkFont) talk.title.font = talk.body.font = Loc.Font(StoryPlayer.Style.talkFont);
         foreach (var graphic in canvas.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
         return talk;
     }
@@ -64,7 +64,7 @@ public sealed class BattleTalk : MonoBehaviour
             body.text = line.text;
             GameAudio.Play("talk");
             yield return Fade(1);
-            yield return new WaitForSeconds(Mathf.Clamp(1.6f + line.text.Length * .055f, 2.4f, 5f));
+            yield return new WaitForSeconds(Mathf.Clamp(1.6f + line.text.Length * (Loc.English ? .035f : Loc.Unspaced ? .08f : .055f), 2.4f, 5f));
             yield return Fade(0);
         }
     }

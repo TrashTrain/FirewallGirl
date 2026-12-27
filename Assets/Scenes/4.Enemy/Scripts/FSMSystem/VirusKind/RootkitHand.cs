@@ -33,10 +33,10 @@ public sealed class RootkitHand
 
     public string Label(PlayerCard card)
     {
-        string text = card == hooked ? "루트 " : "";
-        if (Infected(card)) text += "감염 x1.2 ";
-        if (seals.TryGetValue(card, out int seal)) text += $"봉인 {seal} ";
-        if (bombs.TryGetValue(card, out int bomb)) text += $"폭탄 {bomb}";
+        string text = card == hooked ? Loc.T("루트 ") : "";
+        if (Infected(card)) text += Loc.T("감염 x1.2 ");
+        if (seals.TryGetValue(card, out int seal)) text += Loc.F($"봉인 {seal} ");
+        if (bombs.TryGetValue(card, out int bomb)) text += Loc.F($"폭탄 {bomb}");
         return text.TrimEnd();
     }
 

@@ -17,11 +17,18 @@ public static class RewardText
 
     public static List<Line> Of(CardObject card)
     {
-        string text = string.IsNullOrEmpty(card.summaryDescription) ? card.description : card.summaryDescription;
+        string text = string.IsNullOrEmpty(card.summaryDescription) ? Loc.T(card.description) : card.Summary;
         return Split(text.Replace("{0}", card.positiveStatValue.ToString("+#;-#;0")).Replace("{1}", card.negativeStatValue.ToString("+#;-#;0")));
     }
 
-    public static List<Line> Of(AugmentBase augment) => Split(augment.description);
+    public static List<Line> Of(AugmentBase augment) => Split(Shown(augment.description));
+
+    // 임의 조정처럼 뽑은 수치로 만든 설명은 번역표에 통째로 없으므로 능력치 이름만 바꾼다.
+    private static string Shown(string text)
+    {
+        string found = Loc.T(text);
+        return Loc.Korean || found != text ? found : Regex.Replace(text ?? "", @"(?m)^[^<\n]+?(?= <color)", name => Loc.T(name.Value));
+    }
 
     private static List<Line> Split(string text)
     {
@@ -43,7 +50,10 @@ public static class RewardText
 
     private static Line Read(string part, bool up)
     {
-        part = Regex.Replace(part.Trim().Replace("</color>\n(", "</color> (").Replace("</color>\n", "</color>, "), @"\s+", " ");
+        part = part.Trim().Replace("</color>\n(", "</color> (").Replace("</color>\n", Loc.Unspaced ? "</color>、" : "</color>, ");
+        // 일본어와 중국어는 줄을 이을 때 띄어 쓰지 않는다.
+        if (Loc.Unspaced) part = part.Replace("\n", "");
+        part = Regex.Replace(part, @"\s+", " ");
         Match tail = Tail.Match(part);
         if (tail.Success) return new Line { up = up, text = (tail.Groups[1].Value + " " + tail.Groups[4].Value).Trim(), value = tail.Groups[2].Value + tail.Groups[3].Value };
         tail = PlainTail.Match(part);
@@ -51,8 +61,8 @@ public static class RewardText
         return new Line { up = up, text = part, value = "" };
     }
 
-    /// <summary>한글이 단어 중간에서 줄이 바뀌지 않게 묶는다.</summary>
-    public static string Whole(string text) => Regex.Replace(text, @"(?:<[^>]+>|[^\s<])+", "<nobr>$0</nobr>");
+    /// <summary>한글과 영어가 단어 중간에서 줄이 바뀌지 않게 묶는다.</summary>
+    public static string Whole(string text) => Loc.Unspaced ? text : Regex.Replace(text, @"(?:<[^>]+>|[^\s<])+", "<nobr>$0</nobr>");
 
     /// <summary>어두운 바탕에 한 덩어리로 쓰는 설명.</summary>
     public static string Dark(AugmentBase augment)

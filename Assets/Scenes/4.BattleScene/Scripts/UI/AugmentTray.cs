@@ -90,10 +90,10 @@ public sealed class AugmentTray : MonoBehaviour
         fill.raycastTarget = false;
         RewardCard.Put(fill.rectTransform, 4, 20, DrawerWidth - 8, DrawerHeight - 40);
 
-        Text(back.transform, "획득한 증강", 44, 26, 360, 52, 36, Sky).fontStyle = FontStyles.Bold;
+        Text(back.transform, Loc.T("획득한 증강"), 44, 26, 360, 52, 36, Sky).fontStyle = FontStyles.Bold;
         count = Text(back.transform, "", 420, 26, 176, 52, 28, Color.white);
         count.alignment = TextAlignmentOptions.Right;
-        empty = Text(back.transform, "아직 얻은 증강이 없습니다.", 44, 130, 552, 44, 26, new Color32(170, 190, 230, 255));
+        empty = Text(back.transform, Loc.T("아직 얻은 증강이 없습니다."), 44, 130, 552, 44, 26, new Color32(170, 190, 230, 255));
 
         RectTransform view = Box(back.transform, "View");
         RewardCard.Put(view, 28, 92, DrawerWidth - 56, DrawerHeight - 116);
@@ -112,7 +112,7 @@ public sealed class AugmentTray : MonoBehaviour
         Image handle = StoryPlayer.Window(drawer, "Handle", Hud.Sprite("Chip"));
         handle.color = Sky;
         RewardCard.Put(handle.rectTransform, -HandleWidth + 3, 400, HandleWidth, 128);
-        Text(handle.transform, "증\n강", 0, 0, HandleWidth, 128, 26, Color.white).alignment = TextAlignmentOptions.Center;
+        Text(handle.transform, Loc.T("증\n강"), 0, 0, HandleWidth, 128, 26, Color.white).alignment = TextAlignmentOptions.Center;
         Click(handle, Toggle);
 
         tip = StoryPlayer.Window(root, "Tip", Hud.Sprite("Panel"));
@@ -166,7 +166,7 @@ public sealed class AugmentTray : MonoBehaviour
             Click(more, Toggle);
         }
 
-        count.text = $"{seen}개";
+        count.text = Loc.F($"{seen}개");
         empty.gameObject.SetActive(seen == 0);
         for (int i = 0; i < seen; i++)
         {
@@ -178,7 +178,7 @@ public sealed class AugmentTray : MonoBehaviour
                 RewardCard.Put(rule.rectTransform, 0, y, list.sizeDelta.x, 2);
             }
             AugmentIcon.Create(list, owned[i], 8, y + 14, 104).raycastTarget = false;
-            Text(list, $"<b>{owned[i].augmentName}</b>  <size=22>{RewardTable.Pale(owned[i].rank)}</size>", 130, y + 10, 444, 38, 28, Color.white);
+            Text(list, $"<b>{Loc.T(owned[i].augmentName)}</b>  <size=22>{RewardTable.Pale(owned[i].rank)}</size>", 130, y + 10, 444, 38, 28, Color.white);
             Text(list, RewardText.Whole(RewardText.Dark(owned[i])), 130, y + 48, 444, 78, 23, Color.white);
         }
         list.sizeDelta = new Vector2(list.sizeDelta.x, seen * Row);
@@ -187,7 +187,7 @@ public sealed class AugmentTray : MonoBehaviour
     private void ShowTip(AugmentBase augment, float middle)
     {
         if (open) return;
-        tipText.text = $"<b><size=28>{augment.augmentName}</size></b>  <size=20>{RewardTable.Pale(augment.rank)}</size>\n{RewardText.Whole(RewardText.Dark(augment))}";
+        tipText.text = $"<b><size=28>{Loc.T(augment.augmentName)}</size></b>  <size=20>{RewardTable.Pale(augment.rank)}</size>\n{RewardText.Whole(RewardText.Dark(augment))}";
         Vector2 size = tipText.GetPreferredValues(tipText.text, 440, 0);
         size.x = Mathf.Min(size.x, 440);
         tipText.rectTransform.sizeDelta = size;

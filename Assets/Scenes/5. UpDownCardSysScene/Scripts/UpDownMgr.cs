@@ -96,8 +96,8 @@ public class UpDownMgr : MonoBehaviour
 
         // 앞 단계를 누른 손이 다음 보상까지 고르지 않게 잠깐 막는다.
         lockedUntil = Time.unscaledTime + .8f;
-        windowTitle.text = card ? "카드 설치" : "증강 설치";
-        title.text = card ? "덱에 넣을 카드를 선택하세요." : "적용할 증강체를 선택하세요.";
+        windowTitle.text = card ? Loc.T("카드 설치") : Loc.T("증강 설치");
+        title.text = card ? Loc.T("덱에 넣을 카드를 선택하세요.") : Loc.T("적용할 증강체를 선택하세요.");
         GameAudio.Play("reward");
         StartCoroutine(Open());
     }
@@ -326,11 +326,11 @@ public static class StatTypeExtensions
     {
         switch (stat)
         {
-            case StatType.Attack: return "공격력";
-            case StatType.Defense: return "방어력";
-            case StatType.Cost: return "코스트";
-            case StatType.Health: return "체력";
-            case StatType.Evasion: return "회피율";
+            case StatType.Attack: return Loc.T("공격력");
+            case StatType.Defense: return Loc.T("방어력");
+            case StatType.Cost: return Loc.T("코스트");
+            case StatType.Health: return Loc.T("체력");
+            case StatType.Evasion: return Loc.T("회피율");
             default: return stat.ToString();
         }
     }

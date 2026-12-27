@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SPE_004", menuName = "Create Card Data/Special Card Data/Invincible Firewall")]
 public class InvincibleFirewallCardObject : CardObject, ISpecialCardEffect
 {
-    public override string PositiveName => "공격 피해 무효";
+    public override string PositiveName => Loc.T("공격 피해 무효");
 
     public void ApplyEffect(PlayerManager player)
     {

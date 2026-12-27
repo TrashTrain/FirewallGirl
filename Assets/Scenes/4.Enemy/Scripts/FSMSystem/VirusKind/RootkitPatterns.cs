@@ -91,9 +91,9 @@ public sealed partial class BossRootkitZero
 
     string Intent()
     {
-        if (skip > 0) return "행동 불능";
-        if (plan.Count == 0) return "재구성";
-        string Name(Skill s) => (s == replay ? "분열 재구성 / " : "") + s;
+        if (skip > 0) return Loc.T("행동 불능");
+        if (plan.Count == 0) return Loc.T("재구성");
+        string Name(Skill s) => (s == replay ? Loc.T("분열 재구성 / ") : "") + Loc.T(s.ToString());
         return Name(plan[0]) + (plan.Count == 2 ? "  +  " + Name(plan[1]) : "");
     }
 
@@ -116,7 +116,7 @@ public sealed partial class BossRootkitZero
         if (skip > 0)
         {
             skip--;
-            Say("루트킷의 행동이 차단됐습니다.");
+            Say(Loc.T("루트킷의 행동이 차단됐습니다."));
             yield return new WaitForSeconds(.35f);
             yield break;
         }
@@ -135,7 +135,7 @@ public sealed partial class BossRootkitZero
     {
         int damage = Mathf.Max(0, virusData.AtkDmg - reduction);
         int count = Cards.Count;
-        Say(skill.ToString());
+        Say(Loc.T(skill.ToString()));
         bool ranged = skill is Skill.침투명령 or Skill.동시다발침식 or Skill.코어침식;
         bool heavy = skill is Skill.압축해제 or Skill.압축해제심화 or Skill.연산과부하 or Skill.완전장악선언;
         if (!IsAttack(skill)) yield return CoMotionWindup(skill == Skill.역연산 ? "Guard" : "Puppet");
@@ -267,7 +267,7 @@ public sealed partial class BossRootkitZero
         echo = null;
         skip = 1;
         if (Battle == Round.First) seconds += echoSeconds;
-        Say("분신 제거 / 루트킷 1턴 정지");
+        Say(Loc.T("분신 제거 / 루트킷 1턴 정지"));
         RefreshIntent();
     }
 

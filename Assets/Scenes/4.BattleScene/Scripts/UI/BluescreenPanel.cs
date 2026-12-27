@@ -66,7 +66,7 @@ public class BluescreenPanel : MonoBehaviour
         // ──────────────────────────────────────────────
         MakeText(
             name:      "MainMsg",
-            content:   "PC에 문제가 발생했습니다.",
+            content:   Loc.T("PC에 문제가 발생했습니다."),
             fontSize:  38f,
             style:     FontStyles.Bold,
             pos:       new Vector2(0f, 40f),
@@ -78,8 +78,8 @@ public class BluescreenPanel : MonoBehaviour
         // ──────────────────────────────────────────────
         MakeText(
             name:      "SubMsg",
-            content:   "그래픽 렌더링 오류가 감지되었습니다.\n" +
-                       "오류 정보를 수집하는 중입니다. 잠시 후 자동으로 재개됩니다.",
+            content:   Loc.T("그래픽 렌더링 오류가 감지되었습니다.\n") +
+                       Loc.T("오류 정보를 수집하는 중입니다. 잠시 후 자동으로 재개됩니다."),
             fontSize:  24f,
             style:     FontStyles.Normal,
             pos:       new Vector2(0f, -55f),
@@ -91,7 +91,7 @@ public class BluescreenPanel : MonoBehaviour
         // ──────────────────────────────────────────────
         MakeText(
             name:      "ErrorCode",
-            content:   "오류 코드: UNRENDERED_GRAPHIC_OVERFLOW",
+            content:   Loc.T("오류 코드: UNRENDERED_GRAPHIC_OVERFLOW"),
             fontSize:  20f,
             style:     FontStyles.Normal,
             pos:       new Vector2(0f, -155f),
@@ -103,7 +103,7 @@ public class BluescreenPanel : MonoBehaviour
         // ──────────────────────────────────────────────
         MakeText(
             name:      "Footer",
-            content:   "언렌더드.RAW",
+            content:   Loc.T("언렌더드.RAW"),
             fontSize:  16f,
             style:     FontStyles.Normal,
             pos:       new Vector2(0f, -210f),

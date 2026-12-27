@@ -7,7 +7,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SPE_005", menuName = "Create Card Data/Special Card Data/Force Reboot")]
 public class ForceRebootCardObject : CardObject, ISpecialCardEffect
 {
-    public override string PositiveName => "상태 초기화";
+    public override string PositiveName => Loc.T("상태 초기화");
 
     public void ApplyEffect(PlayerManager player)
     {

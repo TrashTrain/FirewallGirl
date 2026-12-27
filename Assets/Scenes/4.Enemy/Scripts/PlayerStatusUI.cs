@@ -51,15 +51,15 @@ public class PlayerStatusUI : MonoBehaviour
 
         // 1. 개별 변수로 관리하는 상태
         if (player.cannotGainDefenseTurns > 0)
-            Add(iconDefenseBan, $"방어 불가\n({player.cannotGainDefenseTurns}턴 남음)", false, player.cannotGainDefenseTurns);
+            Add(iconDefenseBan, Loc.F($"방어 불가\n({player.cannotGainDefenseTurns}턴 남음)"), false, player.cannotGainDefenseTurns);
         if (player.lagDebuffTurns > 0)
-            Add(iconLag, $"쿨타임 증가\n({player.lagDebuffTurns}턴 남음)", false, player.lagDebuffTurns);
+            Add(iconLag, Loc.F($"쿨타임 증가\n({player.lagDebuffTurns}턴 남음)"), false, player.lagDebuffTurns);
         if (player.currentDotDamage > 0)
-            Add(iconDotDamage, $"지속 피해\n(매턴 {player.currentDotDamage} 피해)", false, player.currentDotDamage);
+            Add(iconDotDamage, Loc.F($"지속 피해\n(매턴 {player.currentDotDamage} 피해)"), false, player.currentDotDamage);
         if (player.nextEnemyTurnDamageImmune)
-            Add(null, "무적의 방화벽\n다음 적 턴의 공격 피해를 받지 않습니다", true, 1);
+            Add(null, Loc.T("무적의 방화벽\n다음 적 턴의 공격 피해를 받지 않습니다"), true, 1);
         if (player.activeCardCostDiscount > 0)
-            Add(null, $"비용 절감\n이번 턴 카드 코스트 -{player.activeCardCostDiscount}", true, 1);
+            Add(null, Loc.F($"비용 절감\n이번 턴 카드 코스트 -{player.activeCardCostDiscount}"), true, 1);
 
         // 2. 보스 등이 등록한 효과
         player.AddSkillStatus((text, isBuff, count) => Add(null, text, isBuff, count));
@@ -69,7 +69,7 @@ public class PlayerStatusUI : MonoBehaviour
 
         // 3. 여러 턴 동안 유지되는 능력치 변화
         foreach (var mod in player.activeModifiers)
-            Add(mod.statusIcon, $"{mod.descriptionText}\n({mod.durationTurns}턴 남음)", mod.isBuff || mod.amount > 0, mod.durationTurns);
+            Add(mod.statusIcon, Loc.F($"{Loc.T(mod.descriptionText)}\n({mod.durationTurns}턴 남음)"), mod.isBuff || mod.amount > 0, mod.durationTurns);
 
         chips.Show(states);
     }

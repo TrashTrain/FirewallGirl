@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SPE_006", menuName = "Create Card Data/Special Card Data/Virus Eradication")]
 public class VirusEradicationCardObject : CardObject, ISpecialCardEffect
 {
-    public override string PositiveName => "고정 피해";
+    public override string PositiveName => Loc.T("고정 피해");
 
     public void ApplyEffect(PlayerManager player)
     {

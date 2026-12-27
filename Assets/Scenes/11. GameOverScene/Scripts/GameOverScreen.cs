@@ -56,7 +56,7 @@ public sealed class GameOverScreen : MonoBehaviour
         bool tutorial = TutorialManager.instance;
         string[] devices = { "", "HDD", "SSD", "RAM", "GPU", "CPU" };
         int chapter = ChapterManager.instance.CurrentChapterId;
-        RunRecord.Place = tutorial ? "튜토리얼" : $"{chapter}챕터 {devices[Mathf.Clamp(chapter, 0, 5)]}";
+        RunRecord.Place = tutorial ? Loc.T("튜토리얼") : Loc.F($"{chapter}챕터 {devices[Mathf.Clamp(chapter, 0, 5)]}");
         RunRecord.Foe = "";
         foreach (Virus virus in FindObjectsOfType<Virus>())
             // 과열로 터진 오버클럭은 체력이 0이어도 상대로 적는다.
@@ -152,9 +152,9 @@ public sealed class GameOverScreen : MonoBehaviour
             slot.frame.color = on ? Gold : Bar;
             slot.check.SetActive(on);
         }
-        title.text = need == 0 ? "이번에는 가져갈 카드가 없습니다."
-            : RunRecord.Won ? $"다음 플레이에 가져갈 카드를 {need}장 고르세요 <color=#D66800>({picked.Count} / {need})</color>"
-            : $"다음 플레이에 복구할 카드를 {need}장 고르세요 <color=#FFE08A>({picked.Count} / {need})</color>";
+        title.text = need == 0 ? Loc.T("이번에는 가져갈 카드가 없습니다.")
+            : RunRecord.Won ? Loc.F($"다음 플레이에 가져갈 카드를 {need}장 고르세요 <color=#D66800>({picked.Count} / {need})</color>")
+            : Loc.F($"다음 플레이에 복구할 카드를 {need}장 고르세요 <color=#FFE08A>({picked.Count} / {need})</color>");
         prompt.gameObject.SetActive(picked.Count >= need);
     }
 
@@ -184,9 +184,9 @@ public sealed class GameOverScreen : MonoBehaviour
         Put(art.rectTransform, 1130, 70, 700, 560);
 
         Text(root, ":(", 150, 80, 400, 160, 150, Color.white);
-        Text(root, "방화벽에 문제가 발생하여 게임이 중단되었습니다.", 150, 255, 1000, 60, 44, Color.white);
-        string foe = RunRecord.Foe == "" ? "" : $"     마지막 상대: {RunRecord.Foe}";
-        Text(root, $"중지 코드: FIREWALL_GIRL_DOWN     발생 위치: {RunRecord.Place}{foe}", 150, 325, 1000, 40, 26, Pale);
+        Text(root, Loc.T("방화벽에 문제가 발생하여 게임이 중단되었습니다."), 150, 255, 1000, 60, 44, Color.white);
+        string foe = RunRecord.Foe == "" ? "" : Loc.F($"     마지막 상대: {RunRecord.Foe}");
+        Text(root, Loc.F($"중지 코드: FIREWALL_GIRL_DOWN     발생 위치: {RunRecord.Place}{foe}"), 150, 325, 1000, 40, 26, Pale);
 
         Stats(root, record, 150, 412, 62, Color.white, Gold);
         title = Text(root, "", 150, 636, 1000, 42, 28, Color.white);
@@ -219,8 +219,8 @@ public sealed class GameOverScreen : MonoBehaviour
         panel.raycastTarget = false;
         Put(panel.rectTransform, 144, 60, 1152, 888);
 
-        Text(root, "시스템 복구 완료!", 176, 84, 1080, 110, 92, Sky);
-        Text(root, "모든 구역이 정상으로 돌아왔습니다. 좋은 아침이에요!", 180, 206, 1080, 44, 30, Ink);
+        Text(root, Loc.T("시스템 복구 완료!"), 176, 84, 1080, 110, 92, Sky);
+        Text(root, Loc.T("모든 구역이 정상으로 돌아왔습니다. 좋은 아침이에요!"), 180, 206, 1080, 44, 30, Ink);
         Stats(root, record, 180, 296, 68, Ink, Sun);
         title = Text(root, "", 164, 592, 900, 42, 28, Ink);
         previous = Arrow(root, "◀", 88, 756, () => Turn(-1));
@@ -238,11 +238,11 @@ public sealed class GameOverScreen : MonoBehaviour
     }
 
     private static TextMeshProUGUI Prompt(Transform root, float y, Color color) =>
-        Text(root, "아무곳이나 클릭 시 메인화면으로 이동", 460, y, 1000, 44, 28, color, TextAlignmentOptions.Center);
+        Text(root, Loc.T("아무곳이나 클릭 시 메인화면으로 이동"), 460, y, 1000, 44, 28, color, TextAlignmentOptions.Center);
 
     private static void Stats(Transform root, RunRecord record, float x, float y, float step, Color label, Color number)
     {
-        (string, int)[] rows = { ("처치한 적", record.kills), ("클리어한 스테이지", record.stages), ("획득한 카드", record.gained.Count) };
+        (string, int)[] rows = { (Loc.T("처치한 적"), record.kills), (Loc.T("클리어한 스테이지"), record.stages), (Loc.T("획득한 카드"), record.gained.Count) };
         for (int i = 0; i < rows.Length; i++)
         {
             Text(root, rows[i].Item1, x, y + i * step, 400, 56, 34, label);
@@ -281,7 +281,7 @@ public sealed class GameOverScreen : MonoBehaviour
         Image bar = StoryPlayer.Panel(root, "Bar", Bar);
         Put(bar.rectTransform, 6, 6, 204, 34);
         bar.raycastTarget = false;
-        Text(bar.transform, card.cardName, 10, 0, 160, 34, 20, Color.white);
+        Text(bar.transform, card.Name, 10, 0, 160, 34, 20, Color.white);
         GameObject check = Text(bar.transform, "V", 174, 0, 24, 34, 24, Gold, TextAlignmentOptions.Center).gameObject;
 
         Image paper = StoryPlayer.Panel(root, "Paper", Paper);
@@ -303,8 +303,8 @@ public sealed class GameOverScreen : MonoBehaviour
         }
 
         Color ink = new Color32(24, 32, 66, 255);
-        Text(root, $"{RewardTable.Label(card.rank)} {TypeName(card.cardType)}  코스트 {card.cost}", 8, 140, 200, 26, 17, ink, TextAlignmentOptions.Center);
-        TextMeshProUGUI body = Text(root, card.summaryDescription
+        Text(root, Loc.F($"{RewardTable.Label(card.rank)} {TypeName(card.cardType)}  코스트 {card.cost}"), 8, 140, 200, 26, 17, ink, TextAlignmentOptions.Center);
+        TextMeshProUGUI body = Text(root, card.Summary
             .Replace("{0}", $"<color=#E24E3A>{card.positiveStatValue:+#;-#;0}</color>")
             .Replace("{1}", $"<color=#4152E5>{card.negativeStatValue:+#;-#;0}</color>"), 8, 168, 200, 104, 16, ink, TextAlignmentOptions.Center);
         body.fontStyle = FontStyles.Bold;
@@ -314,7 +314,7 @@ public sealed class GameOverScreen : MonoBehaviour
 
     private static string TypeName(CardType type) => type switch
     {
-        CardType.Vaccine => "백신", CardType.Patch => "패치", CardType.Root => "루트", _ => "특수"
+        CardType.Vaccine => Loc.T("백신"), CardType.Patch => Loc.T("패치"), CardType.Root => Loc.T("루트"), _ => Loc.T("특수")
     };
 
     private static Button Arrow(Transform root, string mark, float x, float y, UnityEngine.Events.UnityAction act)

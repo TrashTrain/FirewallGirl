@@ -127,7 +127,7 @@ public class ChatMgr : MonoBehaviour
         else
         {
             NameGameObject.SetActive(true);
-            nameText.text = nName;
+            nameText.text = Loc.T(nName);
         }
         
         // 2. 배경 이미지 교체
@@ -172,7 +172,7 @@ public class ChatMgr : MonoBehaviour
 
         // 6. 특정 버튼 대기 처리
         string requireBtn = row.ContainsKey("RequireButton") ? row["RequireButton"].ToString() : "";
-        currentFullText = row.ContainsKey("Dialog") ? row["Dialog"].ToString() : "";
+        currentFullText = row.ContainsKey("Dialog") ? Loc.T(row["Dialog"].ToString()) : "";
         
         if (requireBtn.ToUpper() == "TRUE" && actionButton != null)
         {

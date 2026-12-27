@@ -62,7 +62,7 @@ public class LeakCollectPanelUI : MonoBehaviour
         {
             if (_slots[i].effectLabel != null)
                 _slots[i].effectLabel.text =
-                    $"{LeakDataManager.MilestoneThresholds[i]} : {LeakDataManager.MilestoneEffects[i]}";
+                    $"{LeakDataManager.MilestoneThresholds[i]} : {Loc.T(LeakDataManager.MilestoneEffects[i])}";
         }
         _labelsInitialized = true;
     }
@@ -72,7 +72,7 @@ public class LeakCollectPanelUI : MonoBehaviour
         LeakDataManager mgr = LeakDataManager.Instance;
 
         if (_amountText != null)
-            _amountText.text = string.Format(_amountFormat, mgr.CollectStacks);
+            _amountText.text = string.Format(Loc.T(_amountFormat), mgr.CollectStacks);
 
         if (_slots == null) return;
 

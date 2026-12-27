@@ -84,26 +84,26 @@ public class BossOverclock : Virus
 
     private Dictionary<string, string> Phase1Descriptions() => new Dictionary<string, string>
     {
-        { "SummonDecoy", "분신을 소환합니다." },
-        { "DirectAtk",   "강화 스택만큼 ATK·방어도를 증가시키고 공격합니다." },
-        { "Debuf",       "오버클럭-열기를 1 부여합니다.\n열기 스택만큼 카드 부정수치가 증가합니다." },
-        { "Stunned",     "행동불능 상태입니다." },
+        { "SummonDecoy", Loc.T("분신을 소환합니다.") },
+        { "DirectAtk",   Loc.T("강화 스택만큼 ATK·방어도를 증가시키고 공격합니다.") },
+        { "Debuf",       Loc.T("오버클럭-열기를 1 부여합니다.\n열기 스택만큼 카드 부정수치가 증가합니다.") },
+        { "Stunned",     Loc.T("행동불능 상태입니다.") },
     };
 
     private Dictionary<string, string> Phase2Descriptions() => new Dictionary<string, string>
     {
-        { "DirectAtk",  "공격합니다. 막힌 방어도만큼 자해합니다.\n향상 버프가 있으면 ATK+20 적용 후 소멸합니다." },
-        { "Enhance",    "ATK+20을 예약합니다.\n다음 행동이 직접공격으로 고정됩니다." },
-        { "Overheat",   "현재 발화 수치만큼 자해하고 2턴 행동불능 상태가 됩니다.\n스턴 중 받은 피해 50 초과 시 발화 최대치 증가." },
-        { "Stunned",    "행동불능 상태입니다." },
+        { "DirectAtk",  Loc.T("공격합니다. 막힌 방어도만큼 자해합니다.\n향상 버프가 있으면 ATK+20 적용 후 소멸합니다.") },
+        { "Enhance",    Loc.T("ATK+20을 예약합니다.\n다음 행동이 직접공격으로 고정됩니다.") },
+        { "Overheat",   Loc.T("현재 발화 수치만큼 자해하고 2턴 행동불능 상태가 됩니다.\n스턴 중 받은 피해 50 초과 시 발화 최대치 증가.") },
+        { "Stunned",    Loc.T("행동불능 상태입니다.") },
     };
 
     private Dictionary<string, string> Phase3Descriptions() => new Dictionary<string, string>
     {
-        { "Explode",    "보스와 플레이어 각 20 피해를 주고받습니다." },
-        { "Rampage",    "루트 카드를 사용하지 않으면 소화-권한을 1 감소시킵니다." },
-        { "Reignite",   "패치 카드를 사용하지 않으면 재발화 스택을 1 증가시킵니다.\n(매 보스 행동 시 스택×10 자해)" },
-        { "Stunned",    "행동불능 상태입니다." },
+        { "Explode",    Loc.T("보스와 플레이어 각 20 피해를 주고받습니다.") },
+        { "Rampage",    Loc.T("루트 카드를 사용하지 않으면 소화-권한을 1 감소시킵니다.") },
+        { "Reignite",   Loc.T("패치 카드를 사용하지 않으면 재발화 스택을 1 증가시킵니다.\n(매 보스 행동 시 스택×10 자해)") },
+        { "Stunned",    Loc.T("행동불능 상태입니다.") },
     };
 
     protected override void Start()
@@ -139,12 +139,12 @@ public class BossOverclock : Virus
         _selfDamageEffect = new ActiveEffect(
             _iconOverclock, false,
             () => _currentPhase == 3,
-            () => "오버클럭-오버클럭\n매턴 50 자해. HP 0 → 플레이어 패배"
+            () => Loc.T("오버클럭-오버클럭\n매턴 50 자해. HP 0 → 플레이어 패배")
         );
         _enhanceBuff = new ActiveEffect(
             _iconEnhance, true,
             () => _currentPhase == 1 && _enhanceStack > 0,
-            () => $"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}", () => _enhanceStack
+            () => Loc.F($"오버클럭-강화 (스택 {_enhanceStack})\n다음 직접공격 시 ATK·방어도 +{_enhanceStack + 1}"), () => _enhanceStack
         );
         enemyUIController?.enemyStatusUI?.RegisterEffect(_selfDamageEffect);
         enemyUIController?.enemyStatusUI?.RegisterEffect(_enhanceBuff);
@@ -155,32 +155,32 @@ public class BossOverclock : Virus
             new ActiveEffect(
                 _iconOverheat, false,
                 () => _currentPhase == 1,
-                () => "오버클럭-과열\n드로우+4, 코스트+3, 사용카드×3 피해"
+                () => Loc.T("오버클럭-과열\n드로우+4, 코스트+3, 사용카드×3 피해")
             ),
             new ActiveEffect(
                 _iconHeat, false,
                 () => PlayerManager.instance != null && PlayerManager.instance.heatStacks > 0,
-                () => $"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}", () => PlayerManager.instance.heatStacks
+                () => Loc.F($"오버클럭-열기 ({PlayerManager.instance.heatStacks})\n카드 부정수치 +{PlayerManager.instance.heatStacks}"), () => PlayerManager.instance.heatStacks
             ),
             new ActiveEffect(
                 _iconCoolTempo, true,
                 () => _coolTempoApplied,
-                () => "냉각-템포\n코스트+3, 사용카드×3 방어도"
+                () => Loc.T("냉각-템포\n코스트+3, 사용카드×3 방어도")
             ),
             new ActiveEffect(
                 _iconFire, false,
                 () => _currentPhase == 2,
-                () => $"오버클럭-발화\nATK 변화: {_fireAtkBonus:+0;-0;0}"
+                () => Loc.F($"오버클럭-발화\nATK 변화: {_fireAtkBonus:+0;-0;0}")
             ),
             new ActiveEffect(
                 _iconDigestTempo, true,
                 () => _currentPhase == 3,
-                () => "소화-템포\n백신×40 HP회복, 패치/루트 시 소화-권한+1"
+                () => Loc.T("소화-템포\n백신×40 HP회복, 패치/루트 시 소화-권한+1")
             ),
             new ActiveEffect(
                 _iconDigestAuth, true,
                 () => _currentPhase == 3,
-                () => $"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리", () => _digestAuthStacks
+                () => Loc.F($"소화-권한 ({_digestAuthStacks}/10)\n10스택 달성 시 승리"), () => _digestAuthStacks
             ),
         };
 

@@ -23,9 +23,9 @@ public class BufferOverflow : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Def",   "2턴간 방어도를 모읍니다. (충전 중 — 공격 없음)" },
-            { "Atk",   "공격력 × [누수] 스택 피해를 주고, 다음 턴 카드 1장을 봉쇄합니다. (과부하 방출)" },
-            { "Debuf", "[누수 데이터 수집]을 2 감소시키고 [누수]를 1 부여합니다. (범람)" },
+            { "Def",   Loc.T("2턴간 방어도를 모읍니다. (충전 중 — 공격 없음)") },
+            { "Atk",   Loc.T("공격력 × [누수] 스택 피해를 주고, 다음 턴 카드 1장을 봉쇄합니다. (과부하 방출)") },
+            { "Debuf", Loc.T("[누수 데이터 수집]을 2 감소시키고 [누수]를 1 부여합니다. (범람)") },
         };
 
     protected override void Start()

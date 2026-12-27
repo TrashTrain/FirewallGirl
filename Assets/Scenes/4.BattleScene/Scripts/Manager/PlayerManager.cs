@@ -473,7 +473,7 @@ public partial class PlayerManager : MonoBehaviour
                 def += value > 0 ? Mathf.RoundToInt(value * defenseMultiplier) : value;
         }
         static string Rate(float mult) =>
-            $"<color={(mult > 1 ? "#6EF0AA" : mult < 1 ? "#FF8076" : "#FFCE54")}>{mult:0.#}배</color>";
+            Loc.F($"<color={(mult > 1 ? "#6EF0AA" : mult < 1 ? "#FF8076" : "#FFCE54")}>{mult:0.#}배</color>");
     }
     
     /// <summary>대기열의 모든 카드 프리뷰 상태를 해제하고 큐를 비웁니다.</summary>
@@ -1031,7 +1031,7 @@ public partial class PlayerManager : MonoBehaviour
         // 카드 효과로 예약된 다음 턴 한정 코스트 변동 적용 (예: 오버클럭)
         if (pendingNextTurnCostPenalty != 0)
         {
-            AddMultiTurnStat(StatType.Cost, pendingNextTurnCostPenalty, 1, "오버클럭: 이번 턴 최대 코스트 감소");
+            AddMultiTurnStat(StatType.Cost, pendingNextTurnCostPenalty, 1, Loc.T("오버클럭: 이번 턴 최대 코스트 감소"));
             pendingNextTurnCostPenalty = 0;
         }
 
@@ -1485,10 +1485,10 @@ public partial class PlayerManager : MonoBehaviour
     {
         switch (type)
         {
-            case StatType.Attack: return "공격력";
-            case StatType.Defense: return "방어력";
-            case StatType.Health: return "체력";
-            case StatType.Cost: return "코스트";
+            case StatType.Attack: return Loc.T("공격력");
+            case StatType.Defense: return Loc.T("방어력");
+            case StatType.Health: return Loc.T("체력");
+            case StatType.Cost: return Loc.T("코스트");
             default: return type.ToString();
         }
     }
@@ -1497,10 +1497,10 @@ public partial class PlayerManager : MonoBehaviour
     {
         switch (type)
         {
-            case CardType.Vaccine: return "백신";
-            case CardType.Patch: return "패치";
-            case CardType.Root: return "루트";
-            default: return "일반"; // CardType.None 등
+            case CardType.Vaccine: return Loc.T("백신");
+            case CardType.Patch: return Loc.T("패치");
+            case CardType.Root: return Loc.T("루트");
+            default: return Loc.T("일반"); // CardType.None 등
         }
     }
 }

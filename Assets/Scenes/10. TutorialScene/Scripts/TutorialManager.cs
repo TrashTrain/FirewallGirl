@@ -270,7 +270,7 @@ public class TutorialManager : MonoBehaviour
         switch (forcedDebuffType)
         {
             case TutorialDebuffType.Backdoor:
-                PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 3, "공격력 감소");
+                PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 3, Loc.T("공격력 감소"));
                 break;
             case TutorialDebuffType.PacketLoss:
                 PlayerManager.instance.cannotGainDefenseTurns = 2;
@@ -704,8 +704,8 @@ public class TutorialManager : MonoBehaviour
     {
         return new DialogLine
         {
-            speakerName = speaker,
-            text = text,
+            speakerName = Loc.T(speaker),
+            text = Loc.T(text),
             characterSprite = sprite
         };
     }

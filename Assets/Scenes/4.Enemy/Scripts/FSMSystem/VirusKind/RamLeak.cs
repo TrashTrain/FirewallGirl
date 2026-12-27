@@ -20,9 +20,9 @@ public class RamLeak : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Debuf", "[누수]를 부여합니다. (누적 강화 직후엔 2스택)" },
-            { "Atk",   "공격력 + 현재 [누수] 스택만큼 피해를 주고 [누수] 1스택을 추가합니다." },
-            { "Sup",   "다음 턴 행동을 [누수 주입](2스택)으로 고정합니다." },
+            { "Debuf", Loc.T("[누수]를 부여합니다. (누적 강화 직후엔 2스택)") },
+            { "Atk",   Loc.T("공격력 + 현재 [누수] 스택만큼 피해를 주고 [누수] 1스택을 추가합니다.") },
+            { "Sup",   Loc.T("다음 턴 행동을 [누수 주입](2스택)으로 고정합니다.") },
         };
 
     protected override void Start()

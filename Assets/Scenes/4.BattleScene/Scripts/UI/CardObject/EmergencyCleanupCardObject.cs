@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SPE_002", menuName = "Create Card Data/Special Card Data/Emergency Cleanup")]
 public class EmergencyCleanupCardObject : CardObject, ISpecialCardEffect
 {
-    public override string PositiveName => "새로 뽑기";
+    public override string PositiveName => Loc.T("새로 뽑기");
 
     public void ApplyEffect(PlayerManager player)
     {

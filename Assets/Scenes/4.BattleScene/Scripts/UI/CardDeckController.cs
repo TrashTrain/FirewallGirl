@@ -179,7 +179,7 @@ public class CardDeckController : MonoBehaviour
         string posDisplay = hideStats ? "???" : shownPosValue.ToString("+#;-#;0");
         string negDisplay = hideStats ? "???" : shownNegValue.ToString("+#;-#;0");
 
-        string nameDisplay    = hideInfo ? "???" : pCard && pCard.Reserved ? data.cardName + " (예약)" : data.cardName;
+        string nameDisplay    = hideInfo ? "???" : pCard && pCard.Reserved ? data.Name + Loc.T(" (예약)") : data.Name;
         string nameEngDisplay = hideInfo ? "???" : data.cardNameEng;
 
         // 1. 미니 뷰 (최상위) 업데이트
@@ -209,7 +209,7 @@ public class CardDeckController : MonoBehaviour
                 }
                 else
                 {
-                    hoverStat.text = data.summaryDescription
+                    hoverStat.text = data.Summary
                         .Replace("{0}", posDisplay)
                         .Replace("{1}", negDisplay);
                 }
@@ -222,14 +222,14 @@ public class CardDeckController : MonoBehaviour
         {
             Transform useBtn = FindChild<Transform>(detailView, "UseBtn");
             TextMeshProUGUI useBtnText = FindChild<TextMeshProUGUI>(useBtn, "Text");
-            if (useBtnText != null) useBtnText.text = $"적용 ({data.cost})";
+            if (useBtnText != null) useBtnText.text = Loc.F($"적용 ({data.cost})");
 
             TextMeshProUGUI detailNameText = FindChild<TextMeshProUGUI>(detailView, "CardName/Text");
             if (detailNameText != null) detailNameText.text = nameEngDisplay;
 
             TextMeshProUGUI detailNameTextBody = FindChild<TextMeshProUGUI>(detailView, "CardNameBody/Text");
             if (detailNameTextBody != null)
-                detailNameTextBody.text = hideInfo ? "???" : $"{data.cardNameEng}\n{data.cardName}";
+                detailNameTextBody.text = hideInfo ? "???" : data.FullName;
 
             string posStatName = hideInfo ? "???" : swapStats ? data.NegativeName : data.PositiveName;
             TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(detailView, "PositiveStat/Text");
@@ -522,10 +522,10 @@ public class CardDeckController : MonoBehaviour
     {
         switch (type)
         {
-            case StatType.Attack: return "공격력";
-            case StatType.Defense: return "방어력";
-            case StatType.Health: return "체력";
-            case StatType.Cost: return "코스트";
+            case StatType.Attack: return Loc.T("공격력");
+            case StatType.Defense: return Loc.T("방어력");
+            case StatType.Health: return Loc.T("체력");
+            case StatType.Cost: return Loc.T("코스트");
             default: return type.ToString();
         }
     }

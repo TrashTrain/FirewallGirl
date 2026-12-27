@@ -6,7 +6,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SPE_003", menuName = "Create Card Data/Special Card Data/Cost Reduction")]
 public class CostReductionCardObject : CardObject, ISpecialCardEffect
 {
-    public override string PositiveName => "비용 할인";
+    public override string PositiveName => Loc.T("비용 할인");
 
     public void ApplyEffect(PlayerManager player)
     {

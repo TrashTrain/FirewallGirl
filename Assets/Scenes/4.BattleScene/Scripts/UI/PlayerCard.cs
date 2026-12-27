@@ -121,6 +121,7 @@ public class PlayerCard : MonoBehaviour
 
     private void Awake()
     {
+        Loc.Apply(gameObject);
         Transform illustrationRoot = transform.Find("Card");
         if (illustrationRoot == null) illustrationRoot = transform;
 
@@ -197,9 +198,9 @@ public class PlayerCard : MonoBehaviour
     public void SetPreviewState(bool state)
     {
         IsInPreview = state;
-        string hoverBtnStr = IsInPreview ? "취소" : "적용";
-        string detailBtnStr = IsInPreview ? "취소" : $"적용 ({cost})";
-        if (PlayerManager.instance && PlayerManager.instance.CanPick(this)) hoverBtnStr = detailBtnStr = "선택";
+        string hoverBtnStr = IsInPreview ? Loc.T("취소") : Loc.T("적용");
+        string detailBtnStr = IsInPreview ? Loc.T("취소") : Loc.F($"적용 ({cost})");
+        if (PlayerManager.instance && PlayerManager.instance.CanPick(this)) hoverBtnStr = detailBtnStr = Loc.T("선택");
 
         if (hoverUseBtnText != null) hoverUseBtnText.text = hoverBtnStr;
         if (detailUseBtnText != null) detailUseBtnText.text = detailBtnStr;

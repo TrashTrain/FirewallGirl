@@ -19,9 +19,9 @@ public class CoolerFan : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Def", "방어도를 강화합니다. (팬 가속 직후엔 2배)" },
-            { "Atk", "공격력만큼 피해를 줍니다. (미풍 타격)" },
-            { "Sup", "다음 [방열 강화]를 2배 효과로 고정합니다. (팬 가속)" },
+            { "Def", Loc.T("방어도를 강화합니다. (팬 가속 직후엔 2배)") },
+            { "Atk", Loc.T("공격력만큼 피해를 줍니다. (미풍 타격)") },
+            { "Sup", Loc.T("다음 [방열 강화]를 2배 효과로 고정합니다. (팬 가속)") },
         };
 
     protected override void Start()

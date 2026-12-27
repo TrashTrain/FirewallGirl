@@ -56,7 +56,7 @@ public class StateImageChange : MonoBehaviour, IPointerEnterHandler, IPointerExi
         if (tooltipPanel != null) tooltipPanel.SetActive(false);
         if (key == nameof(Virus.State.Idle)) return;
 
-        _currentDescription = "설명이 등록되지 않은 상태입니다.";
+        _currentDescription = Loc.T("설명이 등록되지 않은 상태입니다.");
         Debug.LogWarning($"[StateImageChange] '{key}'에 해당하는 아이콘이 설정되지 않았습니다! (오브젝트명: {gameObject.name})");
     }
 
@@ -75,7 +75,7 @@ public class StateImageChange : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         if (tooltipPanel != null && tooltipText != null)
         {
-            tooltipText.text = _currentDescription;
+            tooltipText.text = Loc.T(_currentDescription);
             tooltipPanel.SetActive(true);
         }
     }

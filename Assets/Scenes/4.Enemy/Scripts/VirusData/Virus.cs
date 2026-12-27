@@ -47,7 +47,7 @@ public class Virus : MonoBehaviour
 
     public void InitData()
     {
-        virusData = new VirusData(virusObjectSO.virusIndex, virusObjectSO.virusImage, virusObjectSO.virusName, virusObjectSO.virusAtk, virusObjectSO.virusDef, virusObjectSO.virusHp, virusObjectSO.virusHp);
+        virusData = new VirusData(virusObjectSO.virusIndex, virusObjectSO.virusImage, Loc.T(virusObjectSO.virusName), virusObjectSO.virusAtk, virusObjectSO.virusDef, virusObjectSO.virusHp, virusObjectSO.virusHp);
         gameObject.GetComponent<SpriteRenderer>().sprite = virusData.VirusImage;
         //atkDmgText.text = virusData.AtkDmg.ToString();
         //hpCntText.text = virusData.HpCnt.ToString();
@@ -701,9 +701,9 @@ public class Virus : MonoBehaviour
         {
             statusShown = true;
             ui.RegisterEffect(new ActiveEffect(null, false, () => this && Quarantine > 0,
-                () => $"검역\n적 턴이 끝날 때 방어를 무시한 피해 {Quarantine}, 매 턴 1 감소", () => Quarantine));
+                () => Loc.F($"검역\n적 턴이 끝날 때 방어를 무시한 피해 {Quarantine}, 매 턴 1 감소"), () => Quarantine));
             ui.RegisterEffect(new ActiveEffect(null, false, () => this && Weaken > 0,
-                () => $"포트 차단\n다음 적 턴에 공격마다 피해 -{Weaken}", () => Weaken));
+                () => Loc.F($"포트 차단\n다음 적 턴에 공격마다 피해 -{Weaken}"), () => Weaken));
         }
         ui.RefreshStatusUI();
     }

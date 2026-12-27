@@ -114,12 +114,12 @@ public class BossNull : Virus
             new ActiveEffect(
                 _iconPhase1Damage, false,
                 () => _currentPhase == 1,
-                () => "매 턴 5 고정 피해"
+                () => Loc.T("매 턴 5 고정 피해")
             ),
             new ActiveEffect(
                 _iconCostReduction, false,
                 () => _costDebuffApplied,
-                () => "데이터 억제 (코스트 -1)"
+                () => Loc.T("데이터 억제 (코스트 -1)")
             ),
             new ActiveEffect(
                 _iconReducedDraw, false,
@@ -129,24 +129,24 @@ public class BossNull : Virus
                     int pending = PlayerManager.instance?.reducedDrawCount ?? 0;
                     int applied = PlayerManager.instance?.appliedDrawReduction ?? 0;
                     if (pending > 0)
-                        return $"패킷손실\n다음 턴 드로우 -{pending}";
-                    return $"패킷손실\n드로우 -{applied} 적용됨";
+                        return Loc.F($"패킷손실\n다음 턴 드로우 -{pending}");
+                    return Loc.F($"패킷손실\n드로우 -{applied} 적용됨");
                 }
             ),
             new ActiveEffect(
                 _iconDefenseHalf, false,
                 () => _defHalfDebuffApplied && !_desperateActive,
-                () => "방어도 획득량 50%"
+                () => Loc.T("방어도 획득량 50%")
             ),
             new ActiveEffect(
                 _iconDefenseRetain, true,
                 () => PlayerManager.instance != null && PlayerManager.instance.isDefenseRetained,
-                () => "방어도 유지 중"
+                () => Loc.T("방어도 유지 중")
             ),
             new ActiveEffect(
                 _iconDefenseBoost, true,
                 () => _desperateActive,
-                () => "방어도 획득량 500%"
+                () => Loc.T("방어도 획득량 500%")
             ),
         };
 
@@ -159,12 +159,12 @@ public class BossNull : Virus
             new ActiveEffect(
                 _iconSelfProtect, true,
                 () => _selfProtectCount > 0,
-                () => $"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단", () => _selfProtectCount
+                () => Loc.F($"자아 보호 ({_selfProtectCount})\n공격 {_selfProtectCount}회 차단"), () => _selfProtectCount
             ),
             new ActiveEffect(
                 _iconDataAcquisition, true,
                 () => _dataAcquisitionActive,
-                () => $"데이터 획득 (+{_dataAcquisitionBonus})\n피해 시 공격력 +1"
+                () => Loc.F($"데이터 획득 (+{_dataAcquisitionBonus})\n피해 시 공격력 +1")
             ),
         };
 

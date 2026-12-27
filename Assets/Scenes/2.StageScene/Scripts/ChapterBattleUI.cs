@@ -73,23 +73,23 @@ public sealed class ChapterBattleUI : MonoBehaviour
             var ram = LeakDataManager.Instance;
             int sealedCount = 0;
             foreach (var card in PlayerManager.instance.Hand) if (card && card.IsSealed) sealedCount++;
-            title.text = $"{stage}   누수 {ram.LeakStacks}/5    데이터 수집 {ram.CollectStacks}" +
-                (sealedCount > 0 ? $"    봉인 {sealedCount}장" : "");
-            detail.text = "백신으로 수집   " + Milestones(LeakDataManager.MilestoneThresholds, ram.HighestCollection,
-                "공격 +2", "방어 +2", "코스트 +1", "드로우 +1");
+            title.text = Loc.F($"{stage}   누수 {ram.LeakStacks}/5    데이터 수집 {ram.CollectStacks}") +
+                (sealedCount > 0 ? Loc.F($"    봉인 {sealedCount}장") : "");
+            detail.text = Loc.T("백신으로 수집   ") + Milestones(LeakDataManager.MilestoneThresholds, ram.HighestCollection,
+                Loc.T("공격 +2"), Loc.T("방어 +2"), Loc.T("코스트 +1"), Loc.T("드로우 +1"));
         }
         else if (chapter == 4)
         {
             var gpu = GraphicOverloadManager.Instance;
-            title.text = $"{stage}   그래픽 과부하 {gpu.OverloadStacks}    프레임 드랍 {gpu.FrameDropStacks}";
-            detail.text = "긍정 조합으로 과부하 -2   " + Milestones(GraphicOverloadManager.MilestoneThresholds,
-                gpu.FrameDropStacks, "정지", "정지 강화", "노이즈", "최대");
+            title.text = Loc.F($"{stage}   그래픽 과부하 {gpu.OverloadStacks}    프레임 드랍 {gpu.FrameDropStacks}");
+            detail.text = Loc.T("긍정 조합으로 과부하 -2   ") + Milestones(GraphicOverloadManager.MilestoneThresholds,
+                gpu.FrameDropStacks, Loc.T("정지"), Loc.T("정지 강화"), Loc.T("노이즈"), Loc.T("최대"));
         }
         else
         {
             title.text = stage + (chapter == 1 ? "     HDD" : "     SSD");
-            detail.text = chapter == 1 ? "카드를 조합하고 턴을 종료하면 앞쪽 적부터 공격합니다." :
-                "적의 행동 아이콘을 확인하세요. 랜섬웨어의 요구에는 코스트 3 이상을 사용하세요.";
+            detail.text = chapter == 1 ? Loc.T("카드를 조합하고 턴을 종료하면 앞쪽 적부터 공격합니다.") :
+                Loc.T("적의 행동 아이콘을 확인하세요. 랜섬웨어의 요구에는 코스트 3 이상을 사용하세요.");
         }
     }
 
@@ -97,7 +97,7 @@ public sealed class ChapterBattleUI : MonoBehaviour
     {
         var map = StageSaveManager.Map;
         int room = StageSaveManager.CurrentStageIdx, attack = map.AttackBonus(room);
-        return $"STAGE  {chapter}-{map.wins + 1}" + (map.rooms[room].kind == RoomKind.Elite ? "  정예" : "") + (attack > 0 ? $"  적 공격력 +{attack}" : "");
+        return $"STAGE  {chapter}-{map.wins + 1}" + (map.rooms[room].kind == RoomKind.Elite ? Loc.T("  정예") : "") + (attack > 0 ? Loc.F($"  적 공격력 +{attack}") : "");
     }
 
     static string Milestones(int[] thresholds, int value, params string[] names)

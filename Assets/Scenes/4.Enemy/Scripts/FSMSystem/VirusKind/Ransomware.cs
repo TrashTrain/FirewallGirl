@@ -12,8 +12,8 @@ public class Ransomware : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk", "직접 공격을 가합니다." },
-            { "Debuf", $"다음 플레이어 턴에 코스트를 {RequiredCost} 이상 사용하지 않으면 체력 {PenaltyDamage}을 잃습니다." },
+            { "Atk", Loc.T("직접 공격을 가합니다.") },
+            { "Debuf", Loc.F($"다음 플레이어 턴에 코스트를 {RequiredCost} 이상 사용하지 않으면 체력 {PenaltyDamage}을 잃습니다.") },
         };
 
     // 30% 직접 공격, 70% 몸값 요구
@@ -50,7 +50,7 @@ public class Ransomware : Virus
             _debuffIcon,
             false,
             () => isDebuffActive,
-            () => $"요구: 코스트 {RequiredCost} 이상 사용\n미충족 시 체력 {PenaltyDamage} 피해"
+            () => Loc.F($"요구: 코스트 {RequiredCost} 이상 사용\n미충족 시 체력 {PenaltyDamage} 피해")
         );
         PlayerManager.instance.RegisterEffect(effect);
         PlayerManager.instance.UpdateUI();

@@ -77,9 +77,9 @@ public class Fragment : Virus
     {
         switch (_phase)
         {
-            case Phase.Cluster:  return $"파편 {Mathf.Max(1, FragmentCount)}개";
-            case Phase.Split:    return $"분열 파편 {Mathf.Max(1, FragmentCount)}개";
-            case Phase.Enhanced: return "강화형";
+            case Phase.Cluster:  return Loc.F($"파편 {Mathf.Max(1, FragmentCount)}개");
+            case Phase.Split:    return Loc.F($"분열 파편 {Mathf.Max(1, FragmentCount)}개");
+            case Phase.Enhanced: return Loc.T("강화형");
             default:             return "";
         }
     }
@@ -87,8 +87,8 @@ public class Fragment : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk",   "남은 파편 수만큼 공격력 피해를 누적해서 가합니다." },
-            { "Ready", "다음 턴 [강화형 프래그먼트]로 합체합니다." },
+            { "Atk",   Loc.T("남은 파편 수만큼 공격력 피해를 누적해서 가합니다.") },
+            { "Ready", Loc.T("다음 턴 [강화형 프래그먼트]로 합체합니다.") },
         };
 
     protected override void Start()

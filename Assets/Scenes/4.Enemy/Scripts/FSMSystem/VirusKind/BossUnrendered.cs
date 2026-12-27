@@ -178,38 +178,38 @@ public class BossUnrendered : Virus
 
     private Dictionary<string, string> Phase1Descriptions() => new Dictionary<string, string>
     {
-        { "GraphicChaos",   "그래픽-혼란\n디코이 5기를 생성합니다. (히트박스는 1기)" },
-        { "PixelCollapse",  "픽셀-붕괴\n플레이어 카드 1장을 픽셀화합니다." },
-        { "GraphicCopy",    "그래픽-복사\n플레이어 공/방 긍정 변화를 2턴간 복사합니다." },
-        { "RenderPunch",    "렌더 펀치!\nATK만큼 공격합니다." },
-        { "Stunned",        "행동불능 상태입니다." },
+        { "GraphicChaos",   Loc.T("그래픽-혼란\n디코이 5기를 생성합니다. (히트박스는 1기)") },
+        { "PixelCollapse",  Loc.T("픽셀-붕괴\n플레이어 카드 1장을 픽셀화합니다.") },
+        { "GraphicCopy",    Loc.T("그래픽-복사\n플레이어 공/방 긍정 변화를 2턴간 복사합니다.") },
+        { "RenderPunch",    Loc.T("렌더 펀치!\nATK만큼 공격합니다.") },
+        { "Stunned",        Loc.T("행동불능 상태입니다.") },
     };
 
     private Dictionary<string, string> Phase2Descriptions() => new Dictionary<string, string>
     {
-        { "GraphicChaos",   "그래픽-혼란\n디코이 5기를 생성합니다. (히트박스는 1기)" },
-        { "RenderPunch",    "렌더 펀치!\nATK × 1.5만큼 공격합니다." },
-        { "GraphicOverheat","그래픽-과열\n직전 턴 총 사용 카드 수 × 5 피해를 줍니다." },
-        { "GraphicCooling", "그래픽-냉각\n2턴간 받는 피해를 50% 감소합니다." },
-        { "GraphicLayerSep","그래픽-레이어 분리\n방어도 +20을 획득합니다." },
-        { "Stunned",        "행동불능 상태입니다." },
+        { "GraphicChaos",   Loc.T("그래픽-혼란\n디코이 5기를 생성합니다. (히트박스는 1기)") },
+        { "RenderPunch",    Loc.T("렌더 펀치!\nATK × 1.5만큼 공격합니다.") },
+        { "GraphicOverheat",Loc.T("그래픽-과열\n직전 턴 총 사용 카드 수 × 5 피해를 줍니다.") },
+        { "GraphicCooling", Loc.T("그래픽-냉각\n2턴간 받는 피해를 50% 감소합니다.") },
+        { "GraphicLayerSep",Loc.T("그래픽-레이어 분리\n방어도 +20을 획득합니다.") },
+        { "Stunned",        Loc.T("행동불능 상태입니다.") },
     };
 
     private Dictionary<string, string> Phase3Descriptions() => new Dictionary<string, string>
     {
-        { "GraphicBlueScreen","그래픽-블루스크린\n다음 플레이어 턴에 블루스크린을 활성화합니다. (5초 후 자동 턴 종료)" },
-        { "GraphicRestore",   "그래픽-복원\n잃은 HP의 5%를 회복합니다. (3턴 쿨타임)" },
-        { "GraphicSystemFake","그래픽-시스템 페이크\n플레이어 손패에 페이크 카드를 추가합니다." },
-        { "GraphicStrike",    "그래픽-일격\nATK만큼 공격합니다. 실제 HP 피해의 절반만큼 자해합니다." },
-        { "RenderPunch",      "렌더 펀치!\nATK × 2만큼 공격합니다." },
-        { "Stunned",          "행동불능 상태입니다." },
+        { "GraphicBlueScreen",Loc.T("그래픽-블루스크린\n다음 플레이어 턴에 블루스크린을 활성화합니다. (5초 후 자동 턴 종료)") },
+        { "GraphicRestore",   Loc.T("그래픽-복원\n잃은 HP의 5%를 회복합니다. (3턴 쿨타임)") },
+        { "GraphicSystemFake",Loc.T("그래픽-시스템 페이크\n플레이어 손패에 페이크 카드를 추가합니다.") },
+        { "GraphicStrike",    Loc.T("그래픽-일격\nATK만큼 공격합니다. 실제 HP 피해의 절반만큼 자해합니다.") },
+        { "RenderPunch",      Loc.T("렌더 펀치!\nATK × 2만큼 공격합니다.") },
+        { "Stunned",          Loc.T("행동불능 상태입니다.") },
     };
 
     private Dictionary<string, string> Phase4Descriptions() => new Dictionary<string, string>
     {
-        { "GraphicResourceRecovery","그래픽-리소스 회수\nATK만큼 공격하고, 실제 HP 피해만큼 자신이 회복합니다." },
-        { "GraphicSmash",           "그래픽-박살\nATK × 2회 공격합니다. 다음 턴 행동불능 상태가 됩니다." },
-        { "Stunned",                "행동불능 상태입니다." },
+        { "GraphicResourceRecovery",Loc.T("그래픽-리소스 회수\nATK만큼 공격하고, 실제 HP 피해만큼 자신이 회복합니다.") },
+        { "GraphicSmash",           Loc.T("그래픽-박살\nATK × 2회 공격합니다. 다음 턴 행동불능 상태가 됩니다.") },
+        { "Stunned",                Loc.T("행동불능 상태입니다.") },
     };
 
     protected override void Start()
@@ -349,42 +349,42 @@ public class BossUnrendered : Virus
         _effectGraphicChange = new ActiveEffect(
             _iconGraphicChange, false,
             () => GraphicChangeLevel > 0,
-            () => $"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중", () => GraphicChangeLevel
+            () => Loc.F($"그래픽 변화 (레벨 {GraphicChangeLevel})\n카드/스탯 정보 왜곡 효과 적용 중"), () => GraphicChangeLevel
         );
         _effectCopy = new ActiveEffect(
             _iconCopy, true,
             () => _copyTurnsLeft > 0,
-            () => $"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중", () => _copyTurnsLeft
+            () => Loc.F($"그래픽-복사 (남은 {_copyTurnsLeft}턴)\n플레이어 공+{_copyAppliedAtk} / 방+{_copyAppliedDef} 복사 중"), () => _copyTurnsLeft
         );
         _effectCooling = new ActiveEffect(
             _iconCooling, true,
             () => _coolingActive,
-            () => $"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소", () => _coolingTurnsLeft
+            () => Loc.F($"그래픽-냉각 (남은 {_coolingTurnsLeft}턴)\n받는 피해 50% 감소"), () => _coolingTurnsLeft
         );
         _effectPermissionRecovery = new ActiveEffect(
             _iconPermissionRecovery, true,
             () => _currentPhase == 4,
-            () => "권한 복구-렌더\n긍정효과 ×1.5, 부정수치 0, 매 턴 방어도 +10"
+            () => Loc.T("권한 복구-렌더\n긍정효과 ×1.5, 부정수치 0, 매 턴 방어도 +10")
         );
         _effectCollapse = new ActiveEffect(
             _iconCollapse, false,
             () => CollapseDebuffActive,
-            () => "붕괴 디버프\n카드 효과 절반"
+            () => Loc.T("붕괴 디버프\n카드 효과 절반")
         );
         _effectImmunity = new ActiveEffect(
             _iconImmunity, true,
             () => _decoyAnnouncedActive || _decoyPatternActive,
-            () => "디코이 패턴 진행 중\n직접 공격 무효"
+            () => Loc.T("디코이 패턴 진행 중\n직접 공격 무효")
         );
         _effectBluescreenBlock = new ActiveEffect(
             _iconBluescreen, false,
             () => BluescreenAttackBlocked,
-            () => "공격 불가\n블루스크린 패턴 진행 중"
+            () => Loc.T("공격 불가\n블루스크린 패턴 진행 중")
         );
         _effectSkip = new ActiveEffect(
             _iconSkip, false,
             () => _skipCoroutine != null,
-            () => "시간 압박\n5초마다 방어도 무시 5 피해"
+            () => Loc.T("시간 압박\n5초마다 방어도 무시 5 피해")
         );
 
         enemyUIController.enemyStatusUI?.RegisterEffect(_effectGraphicChange);
@@ -773,7 +773,7 @@ public class BossUnrendered : Virus
         }
         enemyUIController?.state.OverrideDescriptions(Phase3Descriptions());
 
-        _battleNotice?.Show("그래픽 레이어가 분리되었습니다.\n카드 정보가 왜곡됩니다.", 3f);
+        _battleNotice?.Show(Loc.T("그래픽 레이어가 분리되었습니다.\n카드 정보가 왜곡됩니다."), 3f);
         Debug.Log("[BossUnrendered] 3페이즈 진입 → 그래픽-분리 첫 발동");
     }
 
@@ -970,7 +970,7 @@ public class BossUnrendered : Virus
         if (!_firstChaosFired)
         {
             _firstChaosFired = true;
-            _battleNotice?.Show("한 명만 색이 더 선명한 것 같아요!\n히트박스도 바뀐 것 같아요...", 10f);
+            _battleNotice?.Show(Loc.T("한 명만 색이 더 선명한 것 같아요!\n히트박스도 바뀐 것 같아요..."), 10f);
         }
 
         CleanupAllDecoys();

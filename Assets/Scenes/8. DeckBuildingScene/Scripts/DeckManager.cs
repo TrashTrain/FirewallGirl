@@ -150,13 +150,13 @@ public class DeckManager : MonoBehaviour
         }
         
         TextMeshProUGUI useBtnText = FindChild<TextMeshProUGUI>(useBtn, "Text");
-        if (useBtnText != null) useBtnText.text = $"적용 ({data.cost.ToString()})";
+        if (useBtnText != null) useBtnText.text = Loc.F($"적용 ({data.cost.ToString()})");
         
         TextMeshProUGUI detailNameText = FindChild<TextMeshProUGUI>(cardObj.transform, "CardName/Text");
         if (detailNameText != null) detailNameText.text = data.cardNameEng;
         
         TextMeshProUGUI detailNameTextBody = FindChild<TextMeshProUGUI>(cardObj.transform, "CardNameBody/Text");
-        if (detailNameTextBody != null) detailNameTextBody.text = $"{data.cardNameEng}\n{data.cardName}  <size=70%>{RewardTable.Label(data.rank)}</size>";
+        if (detailNameTextBody != null) detailNameTextBody.text = $"{data.FullName}{(Loc.English ? "\n" : "  ")}<size=70%>{RewardTable.Label(data.rank)}</size>";
         
         // Image detailIconImg = FindChild<Image>(cardObj.transform, "Content");
         // if (detailIconImg != null) detailIconImg.sprite = data.cardImage;
@@ -400,10 +400,10 @@ public class DeckManager : MonoBehaviour
     {
         switch (type)
         {
-            case StatType.Attack: return "공격력";
-            case StatType.Defense: return "방어력";
-            case StatType.Health: return "체력";
-            case StatType.Cost: return "코스트";
+            case StatType.Attack: return Loc.T("공격력");
+            case StatType.Defense: return Loc.T("방어력");
+            case StatType.Health: return Loc.T("체력");
+            case StatType.Cost: return Loc.T("코스트");
             default: return type.ToString();
         }
     }

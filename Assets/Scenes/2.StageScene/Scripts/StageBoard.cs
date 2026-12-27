@@ -113,7 +113,7 @@ public sealed class StageBoard : MonoBehaviour
         shade.rectTransform.sizeDelta = Vector2.zero;
 
         var title = Box(root, "Title", "Panel", Color.white, 30, 24, 760, 66);
-        Write(title.transform, Titles[Map.chapter], 32, Ink, 28, 0, 710, 66);
+        Write(title.transform, Loc.T(Titles[Map.chapter]), 32, Ink, 28, 0, 710, 66);
         var count = Box(root, "Counter", "Panel", Color.white, 1456, 24, 434, 66);
         counter = Write(count.transform, "", 32, Gold, 20, 0, 394, 66, TextAlignmentOptions.Center);
 
@@ -124,10 +124,10 @@ public sealed class StageBoard : MonoBehaviour
         info = side.rectTransform;
 
         var foot = Box(root, "Foot", "Panel", Color.white, 30, 984, 1396, 66);
-        tip = Write(foot.transform, Tips[Map.chapter], 26, Ink, 24, 0, 1348, 66, TextAlignmentOptions.Center);
+        tip = Write(foot.transform, Loc.T(Tips[Map.chapter]), 26, Ink, 24, 0, 1348, 66, TextAlignmentOptions.Center);
         var back = Box(root, "Back", "Button", new Color32(52, 66, 110, 255), 1456, 984, 434, 66);
         Line(back.transform, Dim, 434, 66);
-        Write(back.transform, "메인 화면으로", 26, Ink, 0, 0, 434, 66, TextAlignmentOptions.Center);
+        Write(back.transform, Loc.T("메인 화면으로"), 26, Ink, 0, 0, 434, 66, TextAlignmentOptions.Center);
         Clickable(back, () => stage.BackToMain());
         AugmentTray.AttachToMap(root);
     }
@@ -142,8 +142,8 @@ public sealed class StageBoard : MonoBehaviour
 
     public void Refresh(bool advanced)
     {
-        counter.text = Map.chapter == 4 ? $"승리  {Map.wins}" : $"{Counters[Map.chapter]}  {Map.wins} / {StageMap.Goal}";
-        tip.text = Tips[Map.chapter];
+        counter.text = Map.chapter == 4 ? Loc.F($"승리  {Map.wins}") : $"{Loc.T(Counters[Map.chapter])}  {Map.wins} / {StageMap.Goal}";
+        tip.text = Loc.T(Tips[Map.chapter]);
         tip.color = Ink;
         Clear(board);
         spokes.Clear();
@@ -168,7 +168,7 @@ public sealed class StageBoard : MonoBehaviour
 
     private static string Name(int index) => Map.rooms[index].kind switch
     {
-        RoomKind.Elite => "정예", RoomKind.Repair => "수리", RoomKind.Exit => "출구", _ => "전투"
+        RoomKind.Elite => Loc.T("정예"), RoomKind.Repair => Loc.T("수리"), RoomKind.Exit => Loc.T("출구"), _ => Loc.T("전투")
     };
 
     // ── 1 회전 디스크 ────────────────────────────────────────────
@@ -200,19 +200,19 @@ public sealed class StageBoard : MonoBehaviour
                 if (!open) color = Color.Lerp(color, Night, Map.rooms[room].done ? .45f : .5f);
                 var sector = Sector(hub, Inner[ring] + (open ? 4 : 2), Outer[ring] - (open ? 3 : 1), Angle(ring, i), sweep - gap * (open ? 1.8f : 1), color);
                 Clickable(sector, () => stage.Select(room), open);
-                var label = Write(sector.transform, Map.rooms[room].done ? "완료" : Name(room), 27, open ? Ink : Dim, 0, 0, 96, 40, TextAlignmentOptions.Center);
+                var label = Write(sector.transform, Map.rooms[room].done ? Loc.T("완료") : Name(room), 27, open ? Ink : Dim, 0, 0, 96, 40, TextAlignmentOptions.Center);
                 label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one / 2;
                 spokes.Add((label.transform, sector, ring));
             }
         }
         var core = Sector(hub, 0, 84, 0, 360, Map.BossOpen ? DangerTint : new Color32(28, 42, 84, 255));
         if (Map.BossOpen) Clickable(core, () => stage.Enter());
-        var boss = Write(hub, "보스", 32, Map.BossOpen ? Ink : Dim, -60, -30, 120, 60, TextAlignmentOptions.Center);
+        var boss = Write(hub, Loc.T("보스"), 32, Map.BossOpen ? Ink : Dim, -60, -30, 120, 60, TextAlignmentOptions.Center);
         boss.rectTransform.anchorMin = boss.rectTransform.anchorMax = Vector2.one / 2;
 
         var head = Box(board, "Head", "Head", Color.white, DiskX + 424, DiskY - 36, 272, 72);
         head.type = Image.Type.Simple;
-        Write(head.transform, "헤드", 28, Ink, 96, 0, 160, 72, TextAlignmentOptions.Center);
+        Write(head.transform, Loc.T("헤드"), 28, Ink, 96, 0, 160, 72, TextAlignmentOptions.Center);
         spin = advanced ? 0 : 1;
         Turn();
     }
@@ -273,8 +273,8 @@ public sealed class StageBoard : MonoBehaviour
         {
             int room = i;
             var data = Map.rooms[i];
-            string detail = data.done ? "안전" : data.level > 0 ? $"적 공격력 +{Map.AttackBonus(i)}" : data.kind == RoomKind.Elite ? "강한 적" : data.kind == RoomKind.Repair ? "체력 회복" : "일반";
-            string title = data.done ? "정화" : data.level > 0 ? (data.kind == RoomKind.Elite ? "정예 " : "") + $"감염 {data.level}단계" : Name(i);
+            string detail = data.done ? Loc.T("안전") : data.level > 0 ? Loc.F($"적 공격력 +{Map.AttackBonus(i)}") : data.kind == RoomKind.Elite ? Loc.T("강한 적") : data.kind == RoomKind.Repair ? Loc.T("체력 회복") : Loc.T("일반");
+            string title = data.done ? Loc.T("정화") : data.level > 0 ? (data.kind == RoomKind.Elite ? Loc.T("정예 ") : "") + Loc.F($"감염 {data.level}단계") : Name(i);
             var pos = CellPos(i);
             Tile(room, title, detail, pos.x, pos.y, CellW, CellH, !data.done && !Map.BossOpen);
         }
@@ -315,7 +315,7 @@ public sealed class StageBoard : MonoBehaviour
         for (int stack = 0; stack < StageMap.Stacks; stack++)
         {
             float x = 118 + stack * 400;
-            Write(board, $"스택 {(char)('A' + stack)}", 32, Ink, x, 0, 340, 48, TextAlignmentOptions.Center);
+            Write(board, Loc.F($"스택 {(char)('A' + stack)}"), 32, Ink, x, 0, 340, 48, TextAlignmentOptions.Center);
             Box(board, "Stack", "Panel", Color.white, x, 52, 340, 690);
             for (int pin = 0; pin < StageMap.Depth; pin++) Box(board, "Pin", null, new Color32(214, 176, 72, 255), x - 22, 98 + pin * 164, 20, 78);
             int top = Map.Top(stack);
@@ -325,13 +325,13 @@ public sealed class StageBoard : MonoBehaviour
                 if (Map.rooms[room].done) continue;
                 bool open = room == top && !Map.BossOpen;
                 int heat = Map.HeatFor(room);
-                string detail = !open || Map.rooms[room].kind == RoomKind.Repair ? "" : heat > 0 ? $"열 {heat}, 적 공격력 +{Map.AttackBonus(room)}" : "열 없음";
+                string detail = !open || Map.rooms[room].kind == RoomKind.Repair ? "" : heat > 0 ? Loc.F($"열 {heat}, 적 공격력 +{Map.AttackBonus(room)}") : Loc.T("열 없음");
                 Tile(room, Name(room), detail, x + 18, 72 + depth * 164, 304, 152, open);
             }
         }
-        Write(board, "열", 30, Ink, 118, 774, 60, 50);
+        Write(board, Loc.T("열"), 30, Ink, 118, 774, 60, 50);
         for (int i = 0; i < 6; i++) Box(board, "Heat", null, i < Map.heat ? new Color32(255, 122, 60, 255) : new Color32(70, 84, 124, 255), 172 + i * 42, 782, 32, 32);
-        Write(board, Map.lastStack < 0 ? "아직 푼 스택이 없습니다" : $"방금 푼 스택  {(char)('A' + Map.lastStack)}", 26, Dim, 450, 774, 500, 50);
+        Write(board, Map.lastStack < 0 ? Loc.T("아직 푼 스택이 없습니다") : Loc.F($"방금 푼 스택  {(char)('A' + Map.lastStack)}"), 26, Dim, 450, 774, 500, 50);
     }
 
     // ── 4 렌더링 미로 ────────────────────────────────────────────
@@ -369,7 +369,7 @@ public sealed class StageBoard : MonoBehaviour
                 Write(tile.transform, "?", 60, Gold, 0, 14, MazeCell, 80, TextAlignmentOptions.Center);
                 Write(tile.transform, WayName(WayTo(i)), 24, Ink, 0, 98, MazeCell, 36, TextAlignmentOptions.Center);
             }
-            else Write(tile.transform, here ? data.kind == RoomKind.Exit ? "출구" : "현재" : i == 0 ? "시작" : data.kind == RoomKind.Battle ? "완료" : Name(i), 30, Ink, 0, 0, MazeCell, MazeCell, TextAlignmentOptions.Center);
+            else Write(tile.transform, here ? data.kind == RoomKind.Exit ? Loc.T("출구") : Loc.T("현재") : i == 0 ? Loc.T("시작") : data.kind == RoomKind.Battle ? Loc.T("완료") : Name(i), 30, Ink, 0, 0, MazeCell, MazeCell, TextAlignmentOptions.Center);
             Clickable(tile, () => stage.Select(room), open || data.done && !here);
         }
 
@@ -389,19 +389,21 @@ public sealed class StageBoard : MonoBehaviour
         return 0;
     }
 
-    private static string WayName(int bit) => bit switch { 1 => "위", 2 => "오른쪽", 4 => "아래", 8 => "왼쪽", _ => "" };
+    private static string WayName(int bit) => bit switch { 1 => Loc.T("위"), 2 => Loc.T("오른쪽"), 4 => Loc.T("아래"), 8 => Loc.T("왼쪽"), _ => "" };
 
     private static string Hint()
     {
-        if (!Map.rooms[Map.current].done) return "여, 여기서부터... 시작이에요..!";
-        if (Map.rooms[Map.current].kind == RoomKind.Exit) return "차, 찾았어요..! 이 너머예요..!";
+        if (!Map.rooms[Map.current].done) return Loc.T("여, 여기서부터... 시작이에요..!");
+        if (Map.rooms[Map.current].kind == RoomKind.Exit) return Loc.T("차, 찾았어요..! 이 너머예요..!");
         int hint = Map.Hint();
-        if (hint != 0)
+        return hint switch
         {
-            string way = WayName(hint);
-            return $"{way[0]}, {way}{(hint is 1 or 4 ? "쪽" : "")}이 더 밝은 것 같아요...";
-        }
-        return Map.Choices().Count > 0 ? "기, 길은 하나뿐이에요..." : "마, 막다른 길이에요... 되돌아가요...";
+            1 => Loc.T("위, 위쪽이 더 밝은 것 같아요..."),
+            2 => Loc.T("오, 오른쪽이 더 밝은 것 같아요..."),
+            4 => Loc.T("아, 아래쪽이 더 밝은 것 같아요..."),
+            8 => Loc.T("왼, 왼쪽이 더 밝은 것 같아요..."),
+            _ => Map.Choices().Count > 0 ? Loc.T("기, 길은 하나뿐이에요...") : Loc.T("마, 막다른 길이에요... 되돌아가요...")
+        };
     }
 
     // ── 구역 정보 ────────────────────────────────────────────────
@@ -409,42 +411,42 @@ public sealed class StageBoard : MonoBehaviour
     private void DrawInfo()
     {
         Clear(info);
-        Write(info, "구역 정보", 28, Sky, 28, 14, 370, 46);
-        Paragraph(Rules[Map.chapter], 24, Ink, 66, 190);
+        Write(info, Loc.T("구역 정보"), 28, Sky, 28, 14, 370, 46);
+        Paragraph(Loc.T(Rules[Map.chapter]), 24, Ink, 66, 190);
         Box(info, "Rule", null, new Color(.38f, .78f, 1, .5f), 28, 266, 378, 2);
 
         int room = stage.Selected;
-        string action = "칸을 고르세요";
+        string action = Loc.T("칸을 고르세요");
         bool ready = false;
         if (room < 0 && stage.AtBoss)
         {
-            Write(info, "보스", 26, Gold, 28, 282, 378, 40);
-            Paragraph("이 구역을 차지한 보스가 기다립니다. 이기면 구역을 되찾습니다.", 24, Ink, 326, 120);
-            (action, ready) = ("보스전 시작", true);
+            Write(info, Loc.T("보스"), 26, Gold, 28, 282, 378, 40);
+            Paragraph(Loc.T("이 구역을 차지한 보스가 기다립니다. 이기면 구역을 되찾습니다."), 24, Ink, 326, 120);
+            (action, ready) = (Loc.T("보스전 시작"), true);
         }
         else if (room < 0)
-            Paragraph(Map.chapter == 4 && Map.Choices().Count == 0 ? "더 갈 길이 없습니다. 지나온 칸을 눌러 되돌아가세요." : "밝은 테두리가 있는 칸을 고르면 적과 보상이 여기에 나옵니다.", 24, Dim, 290, 120);
+            Paragraph(Map.chapter == 4 && Map.Choices().Count == 0 ? Loc.T("더 갈 길이 없습니다. 지나온 칸을 눌러 되돌아가세요.") : Loc.T("밝은 테두리가 있는 칸을 고르면 적과 보상이 여기에 나옵니다."), 24, Dim, 290, 120);
         else if (Map.chapter == 4 && room != Map.current)
         {
-            Write(info, $"{WayName(WayTo(room))} 길", 26, Gold, 28, 282, 378, 40);
-            Paragraph("아직 렌더링되지 않았습니다. 가 보기 전에는 무엇이 있는지 알 수 없습니다.", 24, Ink, 326, 120);
-            (action, ready) = ("이동하기", true);
+            Write(info, Loc.F($"{WayName(WayTo(room))} 길"), 26, Gold, 28, 282, 378, 40);
+            Paragraph(Loc.T("아직 렌더링되지 않았습니다. 가 보기 전에는 무엇이 있는지 알 수 없습니다."), 24, Ink, 326, 120);
+            (action, ready) = (Loc.T("이동하기"), true);
         }
         else
         {
             var data = Map.rooms[room];
-            Write(info, data.kind == RoomKind.Battle ? "전투" : data.kind == RoomKind.Elite ? "정예 전투" : "수리", 26, Gold, 28, 282, 378, 40);
+            Write(info, data.kind == RoomKind.Battle ? Loc.T("전투") : data.kind == RoomKind.Elite ? Loc.T("정예 전투") : Loc.T("수리"), 26, Gold, 28, 282, 378, 40);
             if (data.kind == RoomKind.Repair)
             {
-                Paragraph("싸우지 않고 몸을 고칩니다. 승리 횟수에는 들어가지 않지만 지도는 다음으로 넘어갑니다.", 24, Ink, 326, 130);
-                action = "수리하기";
+                Paragraph(Loc.T("싸우지 않고 몸을 고칩니다. 승리 횟수에는 들어가지 않지만 지도는 다음으로 넘어갑니다."), 24, Ink, 326, 130);
+                action = Loc.T("수리하기");
             }
             else
             {
                 DrawEnemies(room);
-                action = "전투 시작";
+                action = Loc.T("전투 시작");
             }
-            Write(info, "보상", 26, Gold, 28, 640, 378, 38);
+            Write(info, Loc.T("보상"), 26, Gold, 28, 640, 378, 38);
             Paragraph(Reward(room), 24, Ink, 680, 70);
             ready = true;
         }
@@ -464,9 +466,9 @@ public sealed class StageBoard : MonoBehaviour
     private static string Reward(int room)
     {
         var parts = new List<string>();
-        if (Map.rooms[room].kind != RoomKind.Repair) parts.Add($"카드 1장, 증강 {Map.Picks(room)}개 선택");
-        if (Map.rooms[room].kind == RoomKind.Elite) parts.Add("높은 등급이 더 잘 나옴");
-        if (Map.HealPercent(room) > 0) parts.Add($"최대 체력의 {Map.HealPercent(room)}% 회복");
+        if (Map.rooms[room].kind != RoomKind.Repair) parts.Add(Loc.F($"카드 1장, 증강 {Map.Picks(room)}개 선택"));
+        if (Map.rooms[room].kind == RoomKind.Elite) parts.Add(Loc.T("높은 등급이 더 잘 나옴"));
+        if (Map.HealPercent(room) > 0) parts.Add(Loc.F($"최대 체력의 {Map.HealPercent(room)}% 회복"));
         return string.Join("\n", parts);
     }
 
@@ -480,11 +482,11 @@ public sealed class StageBoard : MonoBehaviour
             var art = Box(info, "Enemy", null, Color.white, 28 + i * width + (width - size) / 2, 334 + (150 - size) / 2, size, size);
             art.sprite = data.virusImage;
             art.preserveAspect = true;
-            Write(info, data.virusName, 21, Ink, 28 + i * width, 490, width, 34, TextAlignmentOptions.Center);
+            Write(info, Loc.T(data.virusName), 21, Ink, 28 + i * width, 490, width, 34, TextAlignmentOptions.Center);
         }
         var threats = new List<string>();
-        if (Map.AttackBonus(room) > 0) threats.Add($"적 공격력 +{Map.AttackBonus(room)}");
-        if (Map.HealthScale(room) > 1) threats.Add($"적 체력 {Map.HealthScale(room)}배");
-        Paragraph(threats.Count > 0 ? string.Join("\n", threats) : "강화되지 않은 적", 23, threats.Count > 0 ? new Color32(255, 140, 128, 255) : Dim, 540, 80);
+        if (Map.AttackBonus(room) > 0) threats.Add(Loc.F($"적 공격력 +{Map.AttackBonus(room)}"));
+        if (Map.HealthScale(room) > 1) threats.Add(Loc.F($"적 체력 {Map.HealthScale(room)}배"));
+        Paragraph(threats.Count > 0 ? string.Join("\n", threats) : Loc.T("강화되지 않은 적"), 23, threats.Count > 0 ? new Color32(255, 140, 128, 255) : Dim, 540, 80);
     }
 }

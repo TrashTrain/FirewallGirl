@@ -22,9 +22,9 @@ public class HeatThrottle : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Def",   "방어도 +5, [과열] 카운터 +1. (스로틀링)" },
-            { "Atk",   "공격력만큼 피해를 줍니다. (저전력 타격)" },
-            { "Debuf", "[과열] 카운터 5 도달 시 자동 발동: 자해(현재 방어도의 30%) + 방어도/카운터 초기화." },
+            { "Def",   Loc.T("방어도 +5, [과열] 카운터 +1. (스로틀링)") },
+            { "Atk",   Loc.T("공격력만큼 피해를 줍니다. (저전력 타격)") },
+            { "Debuf", Loc.T("[과열] 카운터 5 도달 시 자동 발동: 자해(현재 방어도의 30%) + 방어도/카운터 초기화.") },
         };
 
     protected override void Start()

@@ -22,22 +22,27 @@ public sealed class StartMenu : MonoBehaviour
         open = false;
         menuGroup.alpha = 0;
         menuGroup.blocksRaycasts = false;
+        Loc.Changed += ShowTime;
         InvokeRepeating(nameof(ShowTime), 0, 1);
         StartCoroutine(Enter());
     }
 
-    private void OnDisable() => CancelInvoke();
+    private void OnDisable()
+    {
+        CancelInvoke();
+        Loc.Changed -= ShowTime;
+    }
 
     private void ShowTime()
     {
         DateTime now = DateTime.Now;
-        clock.text = $"{(now.Hour < 12 ? "오전" : "오후")} {(now.Hour + 11) % 12 + 1}:{now.Minute:00}";
+        clock.text = $"{(now.Hour < 12 ? Loc.T("오전") : Loc.T("오후"))} {(now.Hour + 11) % 12 + 1}:{now.Minute:00}";
     }
 
     /// <summary>이어하기 줄에 저장된 위치를 적는다. 저장이 없으면 null.</summary>
     public void ShowSave(PlayerSaveData save)
     {
-        if (save == null) { continueNote.text = "저장된 게임이 없습니다"; return; }
+        if (save == null) { continueNote.text = Loc.T("저장된 게임이 없습니다"); return; }
         int chapter = Mathf.Max(1, save.currentChapterId);
         string device = chapter switch { 1 => "HDD", 2 => "SSD", 3 => "RAM", 4 => "GPU", _ => "CPU" };
         continueNote.text = $"CHAPTER {chapter:00} / {device}";

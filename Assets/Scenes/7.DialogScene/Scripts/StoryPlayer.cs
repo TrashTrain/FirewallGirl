@@ -101,9 +101,9 @@ public sealed class StoryPlayer : MonoBehaviour
     {
         var text = new GameObject("Text", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         text.transform.SetParent(parent, false);
-        if (Style && Style.font) text.font = Style.font;
+        if (Style && Style.font) text.font = Loc.Font(Style.font);
         text.fontSize = text.fontSizeMax = size;
-        text.fontSizeMin = size * .7f;
+        text.fontSizeMin = size * (Loc.Korean ? .7f : .5f);
         text.enableAutoSizing = true;
         text.alignment = align;
         text.color = color;
@@ -196,7 +196,7 @@ public sealed class StoryPlayer : MonoBehaviour
         var skip = Window(transform, "Skip", Style.nameBox).gameObject.AddComponent<Button>();
         Place((RectTransform)skip.transform, new Vector2(1, 1), new Vector2(-112, -46), new Vector2(168, 48));
         var skipText = Label(skip.transform, 26, TextAlignmentOptions.Center, Style.ink);
-        skipText.text = "건너뛰기";
+        skipText.text = Loc.T("건너뛰기");
         skipText.fontStyle = FontStyles.Bold;
         Fill(skipText.rectTransform);
         skip.onClick.AddListener(() => skipping = true);
@@ -262,6 +262,8 @@ public sealed class StoryPlayer : MonoBehaviour
     IEnumerator Show(Dictionary<string, object> row)
     {
         string name = Cell(row, "Name"), text = Cell(row, "Dialog"), effect = Cell(row, "Effect");
+        string shownName = Loc.T(name);
+        text = Loc.T(text);
         string bg = Cell(row, "Bg"), sfx = Cell(row, "SFX");
         bool memory = effect == "Memory", cut = memory || inMemory || effect == "Move";
         Color cover = memory || inMemory ? Color.white : Color.black;
@@ -290,7 +292,7 @@ public sealed class StoryPlayer : MonoBehaviour
         if (effect is "Shake" or "Move") Shake();
         if (effect == "Flash") StartCoroutine(Flash());
         if (effect == "Credits") { yield return Credits(); yield break; }
-        if (effect is "Mail" or "Notice" or "Command") yield return WaitForButton(effect, name, text);
+        if (effect is "Mail" or "Notice" or "Command") yield return WaitForButton(effect, shownName, text);
         if (effect is "Mail" or "Command") yield break;
 
         box.gameObject.SetActive(text.Length > 0);
@@ -302,7 +304,7 @@ public sealed class StoryPlayer : MonoBehaviour
         namePlate.SetActive(name.Length > 0 && name != User);
         nextMark.SetActive(false);
         GameAudio.Play("page");
-        speaker.text = name;
+        speaker.text = shownName;
         words.text = text;
         words.maxVisibleCharacters = 0;
         words.ForceMeshUpdate();
@@ -447,8 +449,8 @@ public sealed class StoryPlayer : MonoBehaviour
         else Place(rect, new Vector2(1, 0), new Vector2(-300, 130), new Vector2(520, 120));
         Color ink = command ? Color.white : new Color32(22, 62, 122, 255);
         specialTitle.color = ink;
-        specialTitle.text = mail || command ? name : "새 알림   " + name;
-        specialBody.text = mail || command ? text : "눌러서 열기";
+        specialTitle.text = mail || command ? name : Loc.T("새 알림   ") + name;
+        specialBody.text = mail || command ? text : Loc.T("눌러서 열기");
         specialBody.color = command ? Color.white : new Color32(32, 41, 60, 255);
         Place(specialTitle.rectTransform, new Vector2(.5f, 1), new Vector2(0, -42), new Vector2(rect.sizeDelta.x - 60, 48));
         Place(specialBody.rectTransform, new Vector2(.5f, .5f), new Vector2(0, mail ? -30 : -24), new Vector2(rect.sizeDelta.x - 60, mail ? 290 : 46));
@@ -475,7 +477,7 @@ public sealed class StoryPlayer : MonoBehaviour
         card.raycastTarget = false;
         Place(card.rectTransform, new Vector2(1, 1), new Vector2(-214, -126 - 66 * (notices.childCount - 1)), new Vector2(372, 58));
         var label = Label(card.transform, 26, TextAlignmentOptions.Center, new Color32(22, 62, 122, 255));
-        label.text = name + "   읽음";
+        label.text = name + Loc.T("   읽음");
         Fill(label.rectTransform);
     }
 
@@ -489,9 +491,9 @@ public sealed class StoryPlayer : MonoBehaviour
         if (!asset) yield break;
         var roll = Label(stage, 38, TextAlignmentOptions.Top, Color.white);
         roll.enableAutoSizing = false;
-        roll.text = asset.text;
+        roll.text = Loc.T(asset.text);
         roll.rectTransform.pivot = new Vector2(.5f, 1);
-        float height = roll.GetPreferredValues(asset.text, 1400, 0).y;
+        float height = roll.GetPreferredValues(roll.text, 1400, 0).y;
         Place(roll.rectTransform, new Vector2(.5f, 0), Vector2.zero, new Vector2(1400, height));
         float end = height + 1080;
         for (float y = 0; y < end && !skipping; y += Time.unscaledDeltaTime * (Input.GetMouseButton(0) || Input.GetKey(KeyCode.Space) ? 420 : 110))

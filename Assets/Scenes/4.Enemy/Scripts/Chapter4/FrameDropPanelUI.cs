@@ -61,7 +61,7 @@ public class FrameDropPanelUI : MonoBehaviour
         {
             if (_slots[i].effectLabel != null)
                 _slots[i].effectLabel.text =
-                    $"{GraphicOverloadManager.MilestoneThresholds[i]} : {GraphicOverloadManager.MilestoneEffects[i]}";
+                    $"{GraphicOverloadManager.MilestoneThresholds[i]} : {Loc.T(GraphicOverloadManager.MilestoneEffects[i])}";
         }
         _labelsInitialized = true;
     }
@@ -71,7 +71,7 @@ public class FrameDropPanelUI : MonoBehaviour
         GraphicOverloadManager mgr = GraphicOverloadManager.Instance;
 
         if (_amountText != null)
-            _amountText.text = string.Format(_amountFormat, mgr.FrameDropStacks);
+            _amountText.text = string.Format(Loc.T(_amountFormat), mgr.FrameDropStacks);
 
         if (_slots == null) return;
 

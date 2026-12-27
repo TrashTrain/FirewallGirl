@@ -236,9 +236,9 @@ public partial class PlayerManager
 
     private string PickPrompt() => picking switch
     {
-        CardSkill.Copy => "복제할 카드를 고르세요",
-        CardSkill.Convert => "속성을 바꿀 카드를 고르세요",
-        CardSkill.Reserve => "다음 턴까지 남길 카드를 고르세요",
+        CardSkill.Copy => Loc.T("복제할 카드를 고르세요"),
+        CardSkill.Convert => Loc.T("속성을 바꿀 카드를 고르세요"),
+        CardSkill.Reserve => Loc.T("다음 턴까지 남길 카드를 고르세요"),
         _ => null
     };
 
@@ -258,17 +258,17 @@ public partial class PlayerManager
     private void EndSkillTurn()
     {
         int left = turnDeltaStats[(int)StatType.Defense];
-        string source = "이중 방화벽";
+        string source = Loc.T("이중 방화벽");
         if (!keepDefense)
         {
-            source = "방어 유지";
+            source = Loc.T("방어 유지");
             left = battleTurn > 0 ? left * Gain(AugmentSkill.KeepDefense) / 100 : 0;
         }
         if (!isDefenseRetained && left > 0)
             activeModifiers.Add(new StatModifier
             {
                 statType = StatType.Defense, amount = left, durationTurns = 1, isBuff = true, fromCard = true,
-                descriptionText = $"{source}\n지난 턴에 남은 방어력 +{left}"
+                descriptionText = Loc.F($"{source}\n지난 턴에 남은 방어력 +{left}")
             });
         keepDefense = false;
         extraCombos = counter = 0;
@@ -291,7 +291,7 @@ public partial class PlayerManager
             activeModifiers.Add(new StatModifier
             {
                 statType = StatType.Cost, amount = saved, durationTurns = 1, isBuff = true, fromCard = true,
-                descriptionText = $"절전 모드\n지난 턴에 남긴 코스트 +{saved}"
+                descriptionText = Loc.F($"절전 모드\n지난 턴에 남긴 코스트 +{saved}")
             });
     }
 
@@ -321,12 +321,12 @@ public partial class PlayerManager
 
     public void AddSkillStatus(System.Action<string, bool, int> add)
     {
-        if (extraCombos > 0) add($"추가 조합\n이번 턴에 조합 {extraCombos}번 더 사용", true, extraCombos);
-        if (pierce) add("강제 실행\n이번 턴 공격이 적의 방어력을 무시", true, 0);
-        if (keepDefense) add("이중 방화벽\n남은 방어력이 다음 턴까지 유지", true, 0);
-        if (counter > 0) add($"역추적\n공격을 막으면 막은 피해의 절반 + {counter}을 돌려줌", true, counter);
-        if (pendingDraw > 0) add($"백도어\n다음 턴에 카드 {pendingDraw}장 더 뽑음", true, pendingDraw);
-        if (powerSave > 0) add($"절전 모드\n남은 코스트를 최대 {powerSave}까지 다음 턴으로 넘김", true, powerSave);
+        if (extraCombos > 0) add(Loc.F($"추가 조합\n이번 턴에 조합 {extraCombos}번 더 사용"), true, extraCombos);
+        if (pierce) add(Loc.T("강제 실행\n이번 턴 공격이 적의 방어력을 무시"), true, 0);
+        if (keepDefense) add(Loc.T("이중 방화벽\n남은 방어력이 다음 턴까지 유지"), true, 0);
+        if (counter > 0) add(Loc.F($"역추적\n공격을 막으면 막은 피해의 절반 + {counter}을 돌려줌"), true, counter);
+        if (pendingDraw > 0) add(Loc.F($"백도어\n다음 턴에 카드 {pendingDraw}장 더 뽑음"), true, pendingDraw);
+        if (powerSave > 0) add(Loc.F($"절전 모드\n남은 코스트를 최대 {powerSave}까지 다음 턴으로 넘김"), true, powerSave);
         AddAugmentStatus(add);
     }
 }

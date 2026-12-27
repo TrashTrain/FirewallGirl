@@ -66,7 +66,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
         }
         UpdateData();
         RollNextActionAndUpdateIcon();
-        Say("코어가 CPU를 지키는 동안 루트킷을 격파하세요.", 4);
+        Say(Loc.T("코어가 CPU를 지키는 동안 루트킷을 격파하세요."), 4);
     }
 
     void OnDestroy()
@@ -125,7 +125,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
         if (Battle == Round.Waves) return;
         float chance = Battle == Round.First ? Phase == 1 ? 0f : Phase == 2 ? .1f : .15f : .15f;
         if (Cards.Preview(card, chance + (noise > 0 ? hookBonus : 0)))
-            Say("명령어 후킹! 루트 속성으로 변경됐습니다. 취소하거나 조합을 실행하세요.", 5);
+            Say(Loc.T("명령어 후킹! 루트 속성으로 변경됐습니다. 취소하거나 조합을 실행하세요."), 5);
     }
 
     public void Combo(List<PlayerCard> cards)
@@ -141,7 +141,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
         if (Battle == Round.First)
         {
             float bonus = (pair ? comboSeconds : 0) + (patch && glitch ? cleanseSeconds : 0);
-            if (bonus > 0) { seconds += bonus; Say($"코어 유지 시간 +{bonus:0}초"); }
+            if (bonus > 0) { seconds += bonus; Say(Loc.F($"코어 유지 시간 +{bonus:0}초")); }
             if (bonus > 0 && lowTime && seconds > coreCost)
             {
                 lowTime = false;
@@ -175,7 +175,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             skip = 1;
             if (!coreUsed) BattleTalk.Say("Core_Serious", "코어", "제 코어를 사용했군요! 그만큼 상황이 긴박하다는 뜻이겠죠. 남은 시간을 잘 확인하고 사용해 주세요!");
             coreUsed = true;
-            Say($"코어 지원 / 방어 +{coreDefense} / 루트킷 1턴 정지");
+            Say(Loc.F($"코어 지원 / 방어 +{coreDefense} / 루트킷 1턴 정지"));
         }
         else if (index == 0)
         {
@@ -183,14 +183,14 @@ public sealed partial class BossRootkitZero : RootkitCaster
             Player.AddTurnStatDelta(StatType.Defense, tempoDefense);
             reduction = tempoReduction;
             BattleTalk.Say("Tempo_Default", "템포", "완벽한 타이밍이었습니다.");
-            Say($"템포 / 방어 +{tempoDefense} / 이번 턴 보스 공격력 -{tempoReduction}");
+            Say(Loc.F($"템포 / 방어 +{tempoDefense} / 이번 턴 보스 공격력 -{tempoReduction}"));
         }
         else if (index == 1)
         {
             flashCD = 5;
             FlashActive = true;
             BattleTalk.Say("Flash_Talk", "플래시", "더 팍팍 가 보자고!");
-            Say("플래시 / 이번 턴 공격력 2배 / 본체가 받는 피해 1.5배");
+            Say(Loc.T("플래시 / 이번 턴 공격력 2배 / 본체가 받는 피해 1.5배"));
         }
         else
         {
@@ -199,7 +199,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             FreeCost = true;
             Player.DrawCards(2);
             Player.UpdateSequenceSummaryUI();
-            Say("렌더 / 코어 재현 / 이번 턴 코스트 무료, 다음 턴 카드 사용 금지");
+            Say(Loc.T("렌더 / 코어 재현 / 이번 턴 코스트 무료, 다음 턴 카드 사용 금지"));
         }
         Player.UpdateUI();
         RefreshIntent();
@@ -240,7 +240,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
         else if (Phase == 4)
         {
             int steps = (virusData.HpCnt - virusData.CurHpCnt) * 5 / virusData.HpCnt;
-            if (steps > silenceSteps) { silenceSteps = steps; silence = 2; Say("침묵 / 다음 턴 템포와 플래시 봉쇄"); }
+            if (steps > silenceSteps) { silenceSteps = steps; silence = 2; Say(Loc.T("침묵 / 다음 턴 템포와 플래시 봉쇄")); }
         }
         return 0;
     }
@@ -261,7 +261,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             if (phase == 2) { leak = 0; glitch = false; }
             UpdateData();
             StatusPulse.Heal(this);
-            Say(phase == 3 ? "렌더 각성 / 코어 재현 해금" : $"루트킷 재구성 / {phase}페이즈");
+            Say(phase == 3 ? Loc.T("렌더 각성 / 코어 재현 해금") : Loc.F($"루트킷 재구성 / {phase}페이즈"));
         }
         if (Noisy) SummonEcho();
         RollNextActionAndUpdateIcon();
@@ -283,7 +283,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             Player.PlayHitMotion();
             Player.UpdateUI();
             if (Player.currentHP <= 0) { Defeat(); yield break; }
-            Say($"감염 및 폭탄 피해 {harm}");
+            Say(Loc.F($"감염 및 폭탄 피해 {harm}"));
         }
         if (!depleted && (Battle != Round.Waves || Spawn.virusCnt > 1)) yield break;
         yield return ChangeStage();
@@ -318,7 +318,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             GetComponent<SpriteRenderer>().enabled = false;
             enemyUIController.panel.SetActive(false);
             yield return StoryFlow.Co("5_Ambush");
-            Say("루트킷의 기습으로 코어가 쓰러졌습니다. CPU 방어선을 지키세요.", 4);
+            Say(Loc.T("루트킷의 기습으로 코어가 쓰러졌습니다. CPU 방어선을 지키세요."), 4);
             yield return new WaitForSeconds(1.3f);
         }
         // 이미 쓰러진 적이 슬롯에서 제거된 다음 새 UI를 연결한다.
@@ -336,7 +336,7 @@ public sealed partial class BossRootkitZero : RootkitCaster
             GetComponent<SpriteRenderer>().enabled = true;
             enemyUIController.panel.SetActive(true);
             EnterPhase(1);
-            Say("관리자들이 합류했습니다. 템포와 플래시의 지원을 사용하세요.", 4);
+            Say(Loc.T("관리자들이 합류했습니다. 템포와 플래시의 지원을 사용하세요."), 4);
             yield return new WaitForSeconds(1f);
         }
     }

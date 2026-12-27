@@ -23,8 +23,8 @@ public class TempoDecoy : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk",   "공격력만큼 피해를 줍니다. (화염 장타)" },
-            { "Debuf", $"[열기]를 1 부여합니다. (최대 {MaxHeat})\n열기만큼 카드의 부정 수치가 커집니다." },
+            { "Atk",   Loc.T("공격력만큼 피해를 줍니다. (화염 장타)") },
+            { "Debuf", Loc.F($"[열기]를 1 부여합니다. (최대 {MaxHeat})\n열기만큼 카드의 부정 수치가 커집니다.") },
         };
 
     protected override void Start()
@@ -40,7 +40,7 @@ public class TempoDecoy : Virus
         _heatEffect ??= new ActiveEffect(
             _heatIcon, false,
             () => PlayerManager.instance && PlayerManager.instance.heatStacks > 0,
-            () => $"열기 ({PlayerManager.instance.heatStacks})\n카드 부정 수치 +{PlayerManager.instance.heatStacks}",
+            () => Loc.F($"열기 ({PlayerManager.instance.heatStacks})\n카드 부정 수치 +{PlayerManager.instance.heatStacks}"),
             () => PlayerManager.instance.heatStacks);
         foreach (var effect in player.RegisteredEffects) if (effect == _heatEffect) return;
         player.RegisterEffect(_heatEffect);

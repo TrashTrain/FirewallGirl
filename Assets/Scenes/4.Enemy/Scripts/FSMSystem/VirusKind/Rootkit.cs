@@ -9,8 +9,8 @@ public class Rootkit : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk", "플레이어의 방어도를 무시하는 관통 공격을 가합니다." },
-            { "Def", $"방어도를 {SelfDefGain} 획득합니다." },
+            { "Atk", Loc.T("플레이어의 방어도를 무시하는 관통 공격을 가합니다.") },
+            { "Def", Loc.F($"방어도를 {SelfDefGain} 획득합니다.") },
         };
 
     // 50% 관통 공격, 50% 방어도 대량 획득

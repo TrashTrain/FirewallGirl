@@ -76,15 +76,15 @@ public sealed class CombinationPanel : MonoBehaviour
             slots[i].image.color = filled ? TypeColor(p.types[i]) : Empty;
             slotNames[i].alignment = filled ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             slotNames[i].color = filled ? Text : Dim;
-            slotNames[i].text = !filled ? "빈 칸" : BossUnrendered.CardInfoHidingActive ? "???" : shown[i].cardData.cardName;
+            slotNames[i].text = !filled ? Loc.T("빈 칸") : BossUnrendered.CardInfoHidingActive ? "???" : shown[i].cardData.Name;
             slotCosts[i].text = filled ? shown[i].cost.ToString() : "";
         }
-        combo.text = p.prompt != null ? $"<color=#FFCE54>{p.prompt}</color>" : p.used ? "이번 턴에는 이미 적용했습니다" : p.cards.Count == 0 ? "카드를 담아 조합하세요" : p.combo;
+        combo.text = p.prompt != null ? $"<color=#FFCE54>{p.prompt}</color>" : p.used ? Loc.T("이번 턴에는 이미 적용했습니다") : p.cards.Count == 0 ? Loc.T("카드를 담아 조합하세요") : p.combo;
         Row(0, p.attack, p.hidden);
         Row(1, p.defense, p.hidden);
         Row(2, p.health, p.hidden);
         Row(3, p.cost, false);
-        if (p.cost.after < 0) after[3].text = "부족";
+        if (p.cost.after < 0) after[3].text = Loc.T("부족");
         execute.interactable = p.usable;
         executeLabel.color = p.usable ? Color.white : Dim;
     }

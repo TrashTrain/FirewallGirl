@@ -164,21 +164,21 @@ public partial class PlayerManager
         specialUsed = false;
         battleTurn++;
         if (battleTurn == 1) TriggerBattleStart(handCards, null);
-        if (battleTurn == 2) AddAugmentStat(StatType.Cost, Loss(AugmentSkill.DoubleStart), "이중 처리");
-        AddAugmentStat(StatType.Attack, nextAttack, "가시 방화벽");
-        AddAugmentStat(StatType.Cost, nextCost, "연쇄 반응");
+        if (battleTurn == 2) AddAugmentStat(StatType.Cost, Loss(AugmentSkill.DoubleStart), Loc.T("이중 처리"));
+        AddAugmentStat(StatType.Attack, nextAttack, Loc.T("가시 방화벽"));
+        AddAugmentStat(StatType.Cost, nextCost, Loc.T("연쇄 반응"));
         nextAttack = nextCost = 0;
         PayHealth(Loss(AugmentSkill.Overload));
     }
 
     private void AddAugmentStatus(System.Action<string, bool, int> add)
     {
-        if (Gain(AugmentSkill.Revive) > 0 && !revived) add("비상 복구\n쓰러질 때 한 번 체력 1로 버팀", true, 0);
+        if (Gain(AugmentSkill.Revive) > 0 && !revived) add(Loc.T("비상 복구\n쓰러질 때 한 번 체력 1로 버팀"), true, 0);
         if (Gain(AugmentSkill.Loop) > 0)
-            add(LoopReady ? $"무한 루프\n이번 조합은 비용이 없고 체력 {Loss(AugmentSkill.Loop)}"
-                : $"무한 루프\n{Gain(AugmentSkill.Loop)}번째 조합마다 비용 없음", true, loopCount % Gain(AugmentSkill.Loop) + 1);
+            add(LoopReady ? Loc.F($"무한 루프\n이번 조합은 비용이 없고 체력 {Loss(AugmentSkill.Loop)}")
+                : Loc.F($"무한 루프\n{Gain(AugmentSkill.Loop)}번째 조합마다 비용 없음"), true, loopCount % Gain(AugmentSkill.Loop) + 1);
         if (Gain(AugmentSkill.AnyType) > 0)
-            add(specialUsed ? "만능 속성\n이번 턴 조합 배율이 항상 오름" : "만능 속성\n특수 카드를 쓰기 전에는 배율이 오르지 않음", specialUsed, 0);
-        if (InCrisis) add("위기 대응\n카드의 내려가는 수치가 사라짐", true, 0);
+            add(specialUsed ? Loc.T("만능 속성\n이번 턴 조합 배율이 항상 오름") : Loc.T("만능 속성\n특수 카드를 쓰기 전에는 배율이 오르지 않음"), specialUsed, 0);
+        if (InCrisis) add(Loc.T("위기 대응\n카드의 내려가는 수치가 사라짐"), true, 0);
     }
 }

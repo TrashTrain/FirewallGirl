@@ -22,9 +22,9 @@ public class VramBuffer : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Sup", "저장된 버퍼량만큼 방어도로 전환합니다. (데이터 압축)" },
-            { "Atk", "공격력만큼 피해를 줍니다. (병목 타격)" },
-            { "Def", "방어도 +3. (캐시 미스)" },
+            { "Sup", Loc.T("저장된 버퍼량만큼 방어도로 전환합니다. (데이터 압축)") },
+            { "Atk", Loc.T("공격력만큼 피해를 줍니다. (병목 타격)") },
+            { "Def", Loc.T("방어도 +3. (캐시 미스)") },
         };
 
     protected override void Start()
