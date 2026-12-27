@@ -441,7 +441,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 
 ### 다국어 지원
 
-- 영어, 일본어, 중국어 간체, 중국어 번체 번역 1,167개를 `Assets/Resources/Localization/Strings.csv`에 넣었다. 한국어 원문이 열쇠이고, 고치는 방법은 `ConceptArt/Localization/README.md`에 적었다.
-- 처음 실행하면 PC 언어를 따른다. 직접 고르는 화면은 시안(`ConceptArt/Localization/preview/language_picker.png`)만 있고 아직 게임에 넣지 않았다.
+- 영어, 일본어, 중국어 간체, 중국어 번체 번역 1,168개를 `Assets/Resources/Localization/Strings.csv`에 넣었다. 한국어 원문이 열쇠이고, 고치는 방법은 `ConceptArt/Localization/README.md`에 적었다.
+- 처음 실행하면 PC 언어를 따른다. 설정 창의 언어 줄과 작업 표시줄 시계 옆의 목록에서 바꿀 수 있고, 고른 언어는 저장된다. 두 자리는 `LanguagePicker.cs`가 실행할 때 만든다.
 - 프로젝트 복사본을 빌드해 다섯 언어로 메뉴, 덱, 지도, 전투, 보상, 보스, 게임 오버 화면과 대사 456줄을 검사했다. 남은 한글(제작진 이름 제외)과 빠진 글자는 0건이다.
-- 번역은 초벌이며 원어민 검수 전이다. 타이틀 로고와 제작진 이름은 한국어로 남아 있다. 실행 중에 언어를 바꾸는 동작은 선택 화면을 넣을 때 검사한다.
+- 번역은 초벌이며 원어민 검수 전이다. 타이틀 로고는 한국어로 남아 있고, 제작진 이름은 사용자 결정으로 한글을 유지한다.

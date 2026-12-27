@@ -7,6 +7,7 @@
 | `Assets/Resources/Localization/Strings.csv` | 번역표. 열은 `ko,en,ja,zh-Hans,zh-Hant` |
 | `Assets/Resources/Localization/Fonts.asset` | 언어별 보충 글꼴. 순서는 번역표의 열과 같다 |
 | `Assets/Scenes/MainGameLogic/Loc.cs` | 언어 고르기, 번역 찾기, 글꼴 바꾸기 |
+| `Assets/Scenes/1.MainScene/Scripts/LanguagePicker.cs` | 설정 창과 작업 표시줄의 언어 선택 |
 | `ConceptArt/Localization/check.py` | 빠진 번역과 형식 오류 검사 |
 | `ConceptArt/Localization/ignore.txt` | 게임 중에 다른 글자로 덮이는 견본 글자 |
 
@@ -25,7 +26,7 @@
 
 ## 언어를 더할 때
 
-`Loc.cs`의 `Codes`, `Names`, `made` 크기, `FromSystem`과 번역표의 열, `Fonts.asset`의 목록에 같은 순서로 더한다. `check.py`의 `LANGS`도 맞춘다.
+`Loc.cs`의 `Codes`, `Names`, `made` 크기, `FromSystem`, `LanguagePicker.cs`의 `Marks`와 번역표의 열, `Fonts.asset`의 목록에 같은 순서로 더한다. `check.py`의 `LANGS`도 맞춘다.
 
 ## 글꼴
 

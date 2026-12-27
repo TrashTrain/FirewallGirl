@@ -13,6 +13,7 @@ public sealed class StartMenu : MonoBehaviour
 
     private Vector2 menuHome;
     private bool open;
+    private PlayerSaveData shownSave;
     private Coroutine sliding;
 
     private void Awake() => menuHome = menu.anchoredPosition;
@@ -22,7 +23,7 @@ public sealed class StartMenu : MonoBehaviour
         open = false;
         menuGroup.alpha = 0;
         menuGroup.blocksRaycasts = false;
-        Loc.Changed += ShowTime;
+        Loc.Changed += Translate;
         InvokeRepeating(nameof(ShowTime), 0, 1);
         StartCoroutine(Enter());
     }
@@ -30,7 +31,18 @@ public sealed class StartMenu : MonoBehaviour
     private void OnDisable()
     {
         CancelInvoke();
-        Loc.Changed -= ShowTime;
+        Loc.Changed -= Translate;
+    }
+
+    /// <summary>설정 창과 작업 표시줄에 언어를 고르는 자리를 더한다.</summary>
+    public void AddLanguages(GameObject owner, RectTransform settings) =>
+        LanguagePicker.Create(owner, settings, (RectTransform)transform, taskbar);
+
+    // 코드로 적은 글자는 언어가 바뀔 때 다시 적는다.
+    private void Translate()
+    {
+        ShowTime();
+        ShowSave(shownSave);
     }
 
     private void ShowTime()
@@ -42,6 +54,7 @@ public sealed class StartMenu : MonoBehaviour
     /// <summary>이어하기 줄에 저장된 위치를 적는다. 저장이 없으면 null.</summary>
     public void ShowSave(PlayerSaveData save)
     {
+        shownSave = save;
         if (save == null) { continueNote.text = Loc.T("저장된 게임이 없습니다"); return; }
         int chapter = Mathf.Max(1, save.currentChapterId);
         string device = chapter switch { 1 => "HDD", 2 => "SSD", 3 => "RAM", 4 => "GPU", _ => "CPU" };

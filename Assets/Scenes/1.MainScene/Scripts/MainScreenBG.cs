@@ -12,6 +12,8 @@ public class MainScreenBG : MonoBehaviour
 
     [SerializeField] private StartMenu startMenu;
 
+    private void Awake() => startMenu.AddLanguages(gameObject, (RectTransform)SettingPanel.transform.Find("Panel/SettingMenu"));
+
     private void Start()
     {
         // 읽을 수 없는 저장은 없는 것으로 본다.
