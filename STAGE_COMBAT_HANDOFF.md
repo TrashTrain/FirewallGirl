@@ -29,6 +29,7 @@
     - [일반 몬스터 동작, 관리자 그림 교체](#log-motion)
     - [커밋과 검사 범위](#log-commit)
 15. [2026-12-26 작업 기록](#log-1226)
+16. [2026-12-28 작업 기록](#log-1228)
 
 <a id="overview"></a>
 ## 1. 프로젝트 구조와 기존 작업
@@ -94,14 +95,14 @@
 
 | 번호 | 1 HDD | 2 SSD | 3 RAM | 4 GPU |
 |---|---|---|---|---|
-| 1 | TestTroy | Memoryleak | Ramleak ×2 | CoolerFan |
+| 1 | TestTroy | Memoryleak | Ramleak + TempoDecoy | CoolerFan |
 | 2 | TestWorm + TestTroy | SsdRootkit + TestWorm | Fragment | CoolerFan ×2 |
 | 3 | ErrorVirus + TestWorm | RamsomWare + Memoryleak | BufferOverflow | VramBuffer |
 | 4 | BombVirus + TestTroy | SsdRootkit + RamsomWare | BufferOverflow + Ramleak ×2 | HeatThrottle |
 | 5 | TestTroy + ErrorVirus + TestWorm | Memoryleak ×2 | Fragment ×2 | CoolerFan + HeatThrottle |
-| 6 | BombVirus + ErrorVirus + TestTroy | RamsomWare + Memoryleak + SsdRootkit | Ramleak ×2 + Fragment | VramBuffer + HeatThrottle |
+| 6 | BombVirus + ErrorVirus + TestTroy | RamsomWare + Memoryleak + SsdRootkit | Ramleak + TempoDecoy + Fragment | VramBuffer + HeatThrottle |
 
-**편성 근거**는 [SSD](Assets/Documents/Stage2_Monster_Design.md), [RAM](Assets/Documents/Stage3_Monster_Design.md), [GPU](Assets/Documents/Stage4_Monster_Design.md) 몬스터 기획이다. 1챕터 전체, 2-5와 2-6, 3-6은 빈 구간을 기존 몬스터로 채운 임시 편성이다. 난이도 검토 후 챕터 에셋에서 조정할 수 있다.
+**편성 근거**는 [SSD](Assets/Documents/Stage2_Monster_Design.md), [RAM](Assets/Documents/Stage3_Monster_Design.md), [GPU](Assets/Documents/Stage4_Monster_Design.md) 몬스터 기획이다. 1챕터 전체, 2-5와 2-6은 빈 구간을 기존 몬스터로 채운 임시 편성이다. 난이도 검토 후 챕터 에셋에서 조정할 수 있다.
 
 - [VirusSpawn.cs](Assets/Scenes/4.Enemy/Scripts/VirusData/VirusSpawn.cs)의 `useChapterEncounters`를 일반 전투 씬에서 켰다. 선택한 편성이 없거나 적 수가 슬롯을 넘거나 프리팹에 `Virus`가 없으면 오류로 위치를 알린다.
 - 1마리는 중앙 슬롯, 2~3마리는 배열 순서대로 배치한다. 사용하지 않는 상태창은 숨긴다. 스프라이트 경계와 부모 배율로 크기를 보정한다. 보스는 기존 `bossPrefab`을 사용한다.
@@ -142,6 +143,7 @@
 - [LeakDataManager.cs](Assets/Scenes/4.Enemy/Scripts/Chapter3/LeakDataManager.cs)가 누수, 현재 수집량과 최고 수집량을 관리한다. 백신 사용 수만큼 남은 누수를 데이터로 전환한다. 램리크 처치 시 누수가 사라진다.
 - 누수 3 도달 시 다음 손패 전체를, 5 도달 시 카드 한 장을 봉인 대상으로 예약한다. 무작위 봉인은 같은 카드를 중복 선택하지 않는다. 봉인 카드는 선택과 실행을 모두 막는다.
 - 최고 수집량 5에서 공격 +2, 10에서 매 턴 방어 +2, 15에서 최대 코스트 +1, 20에서 드로우 +1을 얻는다. 수집량을 소비해도 이미 얻은 효과는 해당 챕터 동안 유지한다.
+- 일반 몬스터 디코이([TempoDecoy.cs](Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/TempoDecoy.cs))는 오버클럭 분신의 그림과 동작을 함께 쓴다. HP 20, 공격력 5다. 첫 행동은 열기 부여이고, 이후 화염 장타와 열기 부여를 반반으로 고른다. 열기는 3까지 쌓이며 다음 전투를 시작할 때 사라진다. **3챕터의 1번 편성에서 빼지 않는다.** 첫 전투는 언제나 1번 편성이고, 이긴 뒤의 `3_Map1` 장면이 디코이를 이야기한다.
 - 전투 종료 시 누수와 예약된 봉인은 정리한다. 수집 기록은 보스전까지 유지한다. 파편 수는 방어력과 분리해 체력 바 아래에 표시한다.
 
 ### 4 GPU
@@ -427,3 +429,9 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 - 분신 패턴의 첫 안내 문구를 "한 명만 색이 더 선명한 것 같아요!"로 바꿨다.
 - 소리는 장면별 배경음, 음량 슬라이더, 전투 한 판의 효과음을 에디터에서 확인했다. 2·4챕터 보스전의 배경음은 따로 돌리지 않았다.
 - 분신 표시는 1~3페이즈마다 본체 위치를 6번씩 옮기며 한 기만 채도가 높은지 확인했다. 예외는 없었다.
+
+<a id="log-1228"></a>
+## 16. 2026-12-28 작업 기록
+
+- 3챕터 일반 몬스터에 디코이를 추가했다. 규칙은 [5절](#rules)의 3 RAM에 있다.
+- 프로젝트 복사본에서 확인했다. 지도 5000장에서 첫 선택지가 모두 1번 편성이었고, 3-1과 3-6 편성의 전투에서 행동, 열기 상한, 피해, 처치, 보상 창을 검사했다. 첫 승리 뒤 `3_Map1` 장면까지 이어졌고 예외는 없었다. 난이도는 사람이 확인해야 한다.

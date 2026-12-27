@@ -17,7 +17,7 @@ MonoBehaviour:
   encounters:
   - enemies:
     - {fileID: 697729877109588637, guid: a9786c9189d83154592b1bbcf65cdc7f, type: 3}
-    - {fileID: 697729877109588637, guid: a9786c9189d83154592b1bbcf65cdc7f, type: 3}
+    - {fileID: 7646808828637614592, guid: ad06e8665dcd8ff89cd41b2c7d1eb0c4, type: 3}
   - enemies:
     - {fileID: 4134025563653443744, guid: 4227259b0f1b4044b80dcb33899f6516, type: 3}
   - enemies:
@@ -31,7 +31,7 @@ MonoBehaviour:
     - {fileID: 4134025563653443744, guid: 4227259b0f1b4044b80dcb33899f6516, type: 3}
   - enemies:
     - {fileID: 697729877109588637, guid: a9786c9189d83154592b1bbcf65cdc7f, type: 3}
-    - {fileID: 697729877109588637, guid: a9786c9189d83154592b1bbcf65cdc7f, type: 3}
+    - {fileID: 7646808828637614592, guid: ad06e8665dcd8ff89cd41b2c7d1eb0c4, type: 3}
     - {fileID: 4134025563653443744, guid: 4227259b0f1b4044b80dcb33899f6516, type: 3}
   bossSceneName: Stage3BossScene
   isFinalChapter: 0
