@@ -10,6 +10,7 @@ using UnityEngine.UI;
 /// 어느 씬 위에서나 Resources/Story의 CSV 한 장면을 재생한다. 재생 중에는 게임 시간을 멈춘다.
 /// 열: Name, Dialog, Left, Right, Bg, Effect, SFX. 그림 칸이 비면 유지하고 '-'이면 치운다.
 /// Effect: Shake, Flash, ZoomL, ZoomR, Black, Mail, Notice, Command, Credits.
+/// Memory는 그 줄만 회색 회상으로 보여 주고, Move는 화면을 어둡게 했다가 새 배경에서 흔들며 연다.
 /// </summary>
 public sealed class StoryPlayer : MonoBehaviour
 {
@@ -31,7 +32,7 @@ public sealed class StoryPlayer : MonoBehaviour
     List<Dictionary<string, object>> rows;
     Action done;
     float resumeScale;
-    bool advance, skipping, waitingButton;
+    bool advance, skipping, waitingButton, inMemory;
     Image back, backNext, left, right, flash;
     RectTransform stage, box;
     GameObject namePlate, nextMark;
@@ -262,10 +263,23 @@ public sealed class StoryPlayer : MonoBehaviour
     {
         string name = Cell(row, "Name"), text = Cell(row, "Dialog"), effect = Cell(row, "Effect");
         string bg = Cell(row, "Bg"), sfx = Cell(row, "SFX");
+        bool memory = effect == "Memory", cut = memory || inMemory || effect == "Move";
+        Color cover = memory || inMemory ? Color.white : Color.black;
+        if (cut)
+        {
+            yield return Cover(cover, 0, 1);
+            box.gameObject.SetActive(false); // 가린 사이에 앞 대사를 치운다.
+        }
         SetActor(left, Cell(row, "Left"));
         SetActor(right, Cell(row, "Right"));
         Focus(name);
-        if (bg.Length > 0) yield return ChangeBackdrop(bg);
+        if (cut)
+        {
+            SetMemory(memory);
+            if (bg.Length > 0) SetBackdrop(bg);
+            yield return Cover(cover, 1, 0);
+        }
+        else if (bg.Length > 0) yield return ChangeBackdrop(bg);
         if (sfx.Length > 0)
         {
             var clip = Resources.Load<AudioClip>("Sounds/" + sfx);
@@ -273,7 +287,7 @@ public sealed class StoryPlayer : MonoBehaviour
         }
         Zoom(left, effect == "ZoomL", -1);
         Zoom(right, effect == "ZoomR", 1);
-        if (effect == "Shake") Shake();
+        if (effect is "Shake" or "Move") Shake();
         if (effect == "Flash") StartCoroutine(Flash());
         if (effect == "Credits") { yield return Credits(); yield break; }
         if (effect is "Mail" or "Notice" or "Command") yield return WaitForButton(effect, name, text);
@@ -346,10 +360,43 @@ public sealed class StoryPlayer : MonoBehaviour
         right.color = onLeft && !onRight ? dim : Color.white;
     }
 
-    IEnumerator ChangeBackdrop(string key)
+    static Sprite Background(string key)
     {
         var sprite = key == "-" ? null : Resources.Load<Sprite>("Backgrounds/" + key);
         if (!sprite && key != "-") Debug.LogWarning($"[Story] 배경 없음: {key}");
+        return sprite;
+    }
+
+    void SetBackdrop(string key)
+    {
+        back.sprite = Background(key);
+        back.color = back.sprite ? Color.white : Color.black;
+    }
+
+    /// <summary>화면 전체를 한 색으로 덮거나 걷는다.</summary>
+    IEnumerator Cover(Color color, float from, float to)
+    {
+        for (float t = 0; t < FadeTime && !skipping; t += Time.unscaledDeltaTime)
+        {
+            color.a = Mathf.Lerp(from, to, t / FadeTime);
+            flash.color = color;
+            yield return null;
+        }
+        color.a = to;
+        flash.color = color;
+    }
+
+    // 회상은 배경과 인물만 회색으로 바꾸고 대화창은 그대로 둔다.
+    void SetMemory(bool on)
+    {
+        inMemory = on;
+        var gray = on ? Resources.Load<Material>("Story/Memory") : null;
+        back.material = left.material = right.material = gray;
+    }
+
+    IEnumerator ChangeBackdrop(string key)
+    {
+        var sprite = Background(key);
         backNext.sprite = sprite;
         Color target = sprite ? Color.white : Color.black;
         for (float t = 0; t < FadeTime && !skipping; t += Time.unscaledDeltaTime)

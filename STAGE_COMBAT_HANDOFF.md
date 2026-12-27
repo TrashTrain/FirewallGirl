@@ -143,7 +143,7 @@
 - [LeakDataManager.cs](Assets/Scenes/4.Enemy/Scripts/Chapter3/LeakDataManager.cs)가 누수, 현재 수집량과 최고 수집량을 관리한다. 백신 사용 수만큼 남은 누수를 데이터로 전환한다. 램리크 처치 시 누수가 사라진다.
 - 누수 3 도달 시 다음 손패 전체를, 5 도달 시 카드 한 장을 봉인 대상으로 예약한다. 무작위 봉인은 같은 카드를 중복 선택하지 않는다. 봉인 카드는 선택과 실행을 모두 막는다.
 - 최고 수집량 5에서 공격 +2, 10에서 매 턴 방어 +2, 15에서 최대 코스트 +1, 20에서 드로우 +1을 얻는다. 수집량을 소비해도 이미 얻은 효과는 해당 챕터 동안 유지한다.
-- 일반 몬스터 디코이([TempoDecoy.cs](Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/TempoDecoy.cs))는 오버클럭 분신의 그림과 동작을 함께 쓴다. HP 20, 공격력 5다. 첫 행동은 열기 부여이고, 이후 화염 장타와 열기 부여를 반반으로 고른다. 열기는 3까지 쌓이며 다음 전투를 시작할 때 사라진다. **3챕터의 1번 편성에서 빼지 않는다.** 첫 전투는 언제나 1번 편성이고, 이긴 뒤의 `3_Map1` 장면이 디코이를 이야기한다.
+- 일반 몬스터 디코이([TempoDecoy.cs](Assets/Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/TempoDecoy.cs))는 오버클럭 분신의 그림과 동작을 함께 쓴다. HP 20, 공격력 5다. 첫 행동은 열기 부여이고, 이후 화염 장타와 열기 부여를 반반으로 고른다. 열기는 3까지 쌓이며 다음 전투를 시작할 때 사라진다. **3챕터의 1번 편성에서 빼지 않는다.** 첫 전투는 언제나 1번 편성이고, 이긴 뒤의 `3_Map1` 장면이 디코이를 이야기한다. 그 전에 정체가 드러나지 않도록 화면의 이름은 "템포?"로 둔다.
 - 전투 종료 시 누수와 예약된 봉인은 정리한다. 수집 기록은 보스전까지 유지한다. 파편 수는 방어력과 분리해 체력 바 아래에 표시한다.
 
 ### 4 GPU
@@ -235,7 +235,7 @@
 ### 코드의 역할
 
 1. [StoryFlow.cs](Assets/Scenes/7.DialogScene/Scripts/StoryFlow.cs)가 장면 목록과 재생 시점을 정한다. 본 장면은 PlayerPrefs의 `Story_장면이름`에 남고, 새 게임을 시작하면 지운다. 엔딩만 매번 다시 재생한다.
-2. [StoryPlayer.cs](Assets/Scenes/7.DialogScene/Scripts/StoryPlayer.cs)가 현재 씬 위에 장면을 띄운다. 재생 중에는 게임 시간을 멈추므로 루트킷전의 제한 시간도 줄지 않는다. 클릭, Space, Enter로 넘기고 오른쪽 위 버튼으로 건너뛴다. 건너뛰어도 다음 단계는 똑같이 진행된다.
+2. [StoryPlayer.cs](Assets/Scenes/7.DialogScene/Scripts/StoryPlayer.cs)가 현재 씬 위에 장면을 띄운다. 재생 중에는 게임 시간을 멈추므로 루트킷전의 제한 시간도 줄지 않는다. 클릭, Space, Enter로 넘기고 오른쪽 위 버튼으로 건너뛴다. 효과 칸의 `Memory`는 그 줄만 회색 회상으로 보여 주고, `Move`는 화면을 어둡게 했다가 새 배경에서 흔들며 연다. 건너뛰어도 다음 단계는 똑같이 진행된다.
 3. [BattleTalk.cs](Assets/Scenes/7.DialogScene/Scripts/BattleTalk.cs)는 전투를 멈추지 않는 짧은 대사를 화면 위쪽에 띄운다. 장면이 열리면 남은 대사를 지운다.
 4. [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)의 `HandleBossClear`가 결말 장면을 끝까지 재생한 뒤 다음 챕터로 넘긴다. 마지막 챕터에서는 엔딩과 크레딧이 끝난 뒤 클리어 창을 연다.
 
@@ -252,6 +252,8 @@
 ## 11. 시나리오 원고와 그림 관리
 
 원고는 [story.py](ConceptArt/Story/story.py) 한 파일에 모았다. 대사를 고친 뒤 프로젝트 루트에서 `python ConceptArt/Story/story.py`를 실행하면 `Assets/Resources/Story`의 CSV가 다시 만들어지고 없는 그림 이름을 알려 준다. CSV를 직접 고치면 다음 실행 때 덮어쓴다. 제작진 명단은 `Assets/Resources/Story/Credits.txt`에서 바꾼다.
+
+`python ConceptArt/Story/export_dialogue.py`는 프롤로그, 튜토리얼, 시나리오, 전투 중 대사를 `방화벽소녀_대사집.xlsx`로 뽑는다(openpyxl, Pillow 필요). 대사집은 검토용이고 원본은 위의 파일들이다. 대사집이 이미 있으면 덮어쓰지 않고 멈춘다.
 
 - 이벤트 그림 4장, 복구된 구역 배경 5장, 프롤로그 배경과 이벤트 그림, 엔딩 배경 2장은 등록된 원화를 참조해 Codex로 만들었다. 원본은 `ConceptArt/Story/Masters`에 있고, [pack_story.py](ConceptArt/Story/pack_story.py)가 배경과 보스 초상을 `Assets/Resources`로 옮긴다.
 - **표정은 원화를 다시 그리지 않는다.** [pack_faces.py](ConceptArt/Story/pack_faces.py)가 원화의 몸, 머리, 얼굴 윤곽을 그대로 두고 눈, 눈썹(관리자는 입까지)만 얹는다. 고친 얼굴 조각은 `ConceptArt/Story/Masters/Expressions`에 있다. 전체를 새로 그리면 표정마다 얼굴형이 달라지므로, 새 표정도 이 방식으로 추가한다.
@@ -435,3 +437,4 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 
 - 3챕터 일반 몬스터에 디코이를 추가했다. 규칙은 [5절](#rules)의 3 RAM에 있다.
 - 프로젝트 복사본에서 확인했다. 지도 5000장에서 첫 선택지가 모두 1번 편성이었고, 3-1과 3-6 편성의 전투에서 행동, 열기 상한, 피해, 처치, 보상 창을 검사했다. 첫 승리 뒤 `3_Map1` 장면까지 이어졌고 예외는 없었다. 난이도는 사람이 확인해야 한다.
+- 사용자가 대사집에 적은 대사 34줄과 메모 2개를 반영했다. `3_Map1`의 플래시 대사는 회색 회상으로, `4_Enter`의 GPU 구역 진입은 암전 뒤 이동으로 보여 준다. 대사 456줄이 모두 대화창 안에 들어가는 것을 확인했다.

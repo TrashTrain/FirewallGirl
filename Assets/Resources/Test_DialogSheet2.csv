@@ -20,7 +20,7 @@ Index,Bg_Image,Sprite_Character,Name_Character,Dialog,SFX,Effect,RequireButton
 18,bg_desktop2,,사용자,?!,,Shake,
 19,,AI_Shadow,???,왜 이제야 오신거에요! 저는 당신 때문에 어젯밤부터 쭉 철야 중이라구요!,,,
 20,,AI_Shadow,,이게 대체 무슨 상황인지 이해가 되지 않는다.,,,
-21,,AI_Shadow,사용자,ㄴ..누구세요?,,,
+21,,AI_Shadow,사용자,"누, 누구세요?",,,
 22,,AI_Shadow,???,제 소개부터 해야겠네요. \저는 아이 (A.I.). 이 컴퓨터를 수호하는 방화벽 소녀에요.,,,
 23,,AI_Default,,,,,
 24,,AI_Default,사용자,방화벽 소녀..? 그게 뭐야..?,,,

@@ -154,7 +154,7 @@
 
 스크립트: [`TempoDecoy.cs`](../Scenes/4.Enemy/Scripts/FSMSystem/VirusKind/TempoDecoy.cs)
 
-정크 데이터로 만든 템포의 분신. 보스전 분신(`OverclockDecoy`)에서 공격력 누적, 자폭, 본체 연동을 뺐다.
+정크 데이터로 만든 템포의 분신. 화면에 나오는 이름은 "템포?"다. 보스전 분신(`OverclockDecoy`)에서 공격력 누적, 자폭, 본체 연동을 뺐다.
 
 | 항목 | 값 |
 |------|----|
