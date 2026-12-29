@@ -3,26 +3,26 @@ using UnityEngine;
 
 public class ErrorVirus : Virus
 {
-    // ±âÈ¹¼­¿¡ ¸í½ÃµÈ µð¹öÇÁ Á¾·ù
+    // ê¸°íšì„œì— ëª…ì‹œëœ ë””ë²„í”„ ì¢…ë¥˜
     public enum DebuffType
     {
-        Lag,            // Ä«µå ÄðÅ¸ÀÓ Áõ°¡ (1ÅÏ)
-        Backdoor,       // °ø°Ý·Â °¨¼Ò (2ÅÏ)
-        PacketLoss,     // ¹æ¾îµµ ½×±â ºÒ°¡ (1ÅÏ)
-        //CardLock        // Æ¯Á¤ Ä«µå »ç¿ë ºÒ°¡ (1ÅÏ)
+        Lag,            // ì¹´ë“œ ì¿¨íƒ€ìž„ ì¦ê°€ (1í„´)
+        Backdoor,       // ê³µê²©ë ¥ ê°ì†Œ (2í„´)
+        PacketLoss,     // ë°©ì–´ë„ ìŒ“ê¸° ë¶ˆê°€ (1í„´)
+        //CardLock        // íŠ¹ì • ì¹´ë“œ ì‚¬ìš© ë¶ˆê°€ (1í„´)
     }
 
     private DebuffType _nextDebuff;
 
-    // ºÎ¸ðÀÇ ·£´ý Çàµ¿ ·ÎÁ÷À» µ¤¾î¾¸
+    // ë¶€ëª¨ì˜ ëžœë¤ í–‰ë™ ë¡œì§ì„ ë®ì–´ì”€
     protected override void RollNextAction()
     {
-        // ±âÈ¹¼­: "±âº» °ø°Ý °¡´É, ÇÃ·¹ÀÌ¾î ¹æÇØ ÇàÀ§ À§ÁÖ"
-        // ¿¹½Ã·Î 75% È®·ü·Î µð¹öÇÁ(Debuf »óÅÂ È°¿ë), 25% È®·ü·Î ±âº» °ø°Ý(Atk) ¼³Á¤
+        // ê¸°íšì„œ: "ê¸°ë³¸ ê³µê²© ê°€ëŠ¥, í”Œë ˆì´ì–´ ë°©í•´ í–‰ìœ„ ìœ„ì£¼"
+        // ì˜ˆì‹œë¡œ 75% í™•ë¥ ë¡œ ë””ë²„í”„(Debuf ìƒíƒœ í™œìš©), 25% í™•ë¥ ë¡œ ê¸°ë³¸ ê³µê²©(Atk) ì„¤ì •
         if (Random.Range(0, 100) < 75)
         {
             NextAction = State.Debuf;
-            // 3°¡Áö µð¹öÇÁ Áß ·£´ý 1°³ ¼±ÅÃ
+            // 3ê°€ì§€ ë””ë²„í”„ ì¤‘ ëžœë¤ 1ê°œ ì„ íƒ
             _nextDebuff = (DebuffType)Random.Range(0, 3);
         }
         else
@@ -31,60 +31,60 @@ public class ErrorVirus : Virus
         }
     }
 
-    // Çàµ¿ ½ÇÇà ·ÎÁ÷
+    // í–‰ë™ ì‹¤í–‰ ë¡œì§
     protected override IEnumerator CoRunStateAction(State s)
     {
         if (s == State.Atk)
         {
-            // ºÎ¸ð Å¬·¡½º¿¡ ÀÖ´Â °ø°Ý ÄÚ·çÆ¾ ±×´ë·Î »ç¿ë (ATK: 1)
+            // ë¶€ëª¨ í´ëž˜ìŠ¤ì— ìžˆëŠ” ê³µê²© ì½”ë£¨í‹´ ê·¸ëŒ€ë¡œ ì‚¬ìš© (ATK: 1)
             yield return CoAttack();
         }
         else if (s == State.Debuf)
         {
-            // µð¹öÇÁ Àü¿ë ÄÚ·çÆ¾ ½ÇÇà
+            // ë””ë²„í”„ ì „ìš© ì½”ë£¨í‹´ ì‹¤í–‰
             yield return CoApplyDebuff();
         }
         else
         {
-            // Idle »óÅÂ µî
+            // Idle ìƒíƒœ ë“±
             yield return new WaitForSeconds(0.5f);
         }
     }
 
     private IEnumerator CoApplyDebuff()
     {
-        Debug.Log($"[ErrorVirus] ½Ã½ºÅÛ ¿¡·¯ ¹ß»ý! µð¹öÇÁ ½ÃÀü: {_nextDebuff}");
+        Debug.Log($"[ErrorVirus] ì‹œìŠ¤í…œ ì—ëŸ¬ ë°œìƒ! ë””ë²„í”„ ì‹œì „: {_nextDebuff}");
         yield return CoSpecial(ApplyDebuff);
     }
 
     private void ApplyDebuff()
     {
-        // ÇÃ·¹ÀÌ¾î ¸Å´ÏÀú°¡ Á¸ÀçÇÏ´ÂÁö È®ÀÎ
+        // í”Œë ˆì´ì–´ ë§¤ë‹ˆì €ê°€ ì¡´ìž¬í•˜ëŠ”ì§€ í™•ì¸
         if (PlayerManager.instance != null)
         {
             switch (_nextDebuff)
             {
                 case DebuffType.Lag:
-                    // [ÁÖÀÇÁ¡ 1 Âü°í] ÀüÅõ Ä«µå ¸Å´ÏÀú¿Í ¿¬µ¿ ÇÊ¿ä
+                    // [ì£¼ì˜ì  1 ì°¸ê³ ] ì „íˆ¬ ì¹´ë“œ ë§¤ë‹ˆì €ì™€ ì—°ë™ í•„ìš”
                     PlayerManager.instance.lagDebuffTurns += PlayerManager.instance.lagDebuffValue + 1;
-                    Debug.Log($"È¿°ú: ¸ðµç Ä«µåÀÇ ÄðÅ¸ÀÓÀÌ {PlayerManager.instance.lagDebuffValue} Áõ°¡ (1ÅÏ)");
+                    Debug.Log($"íš¨ê³¼: ëª¨ë“  ì¹´ë“œì˜ ì¿¨íƒ€ìž„ì´ {PlayerManager.instance.lagDebuffValue} ì¦ê°€ (1í„´)");
                     break;
 
                 case DebuffType.Backdoor:
-                    // [ÁÖÀÇÁ¡ 2 Âü°í] ´ÙÁß ÅÏ À¯Áö ·ÎÁ÷ ÇÊ¿ä     ¼öÁ¤¿Ï·á
-                    PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 2+1, "°ø°Ý·Â °¨¼Ò");
-                    Debug.Log("È¿°ú: ÇÃ·¹ÀÌ¾î °ø°Ý·Â °¨¼Ò (2ÅÏ)");
+                    // [ì£¼ì˜ì  2 ì°¸ê³ ] ë‹¤ì¤‘ í„´ ìœ ì§€ ë¡œì§ í•„ìš”     ìˆ˜ì •ì™„ë£Œ
+                    PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 2+1, Loc.T("ê³µê²©ë ¥ ê°ì†Œ"));
+                    Debug.Log("íš¨ê³¼: í”Œë ˆì´ì–´ ê³µê²©ë ¥ ê°ì†Œ (2í„´)");
                     break;
 
                 case DebuffType.PacketLoss:
-                    // [ÁÖÀÇÁ¡ 3 Âü°í] ¹æ¾î ºÒ°¡ »óÅÂ Ãß°¡ ÇÊ¿ä    ¼öÁ¤¿Ï·á    // ¹æ¾îµµ Áõ°¡/°¨¼Ò ¼öÁ¤ ÇÊ¿ä
+                    // [ì£¼ì˜ì  3 ì°¸ê³ ] ë°©ì–´ ë¶ˆê°€ ìƒíƒœ ì¶”ê°€ í•„ìš”    ìˆ˜ì •ì™„ë£Œ    // ë°©ì–´ë„ ì¦ê°€/ê°ì†Œ ìˆ˜ì • í•„ìš”
                     PlayerManager.instance.cannotGainDefenseTurns = 1+1;
-                    Debug.Log("È¿°ú: ¹æ¾îµµ ½×±â ºÒ°¡ (1ÅÏ)");
+                    Debug.Log("íš¨ê³¼: ë°©ì–´ë„ ìŒ“ê¸° ë¶ˆê°€ (1í„´)");
                     break;
 
                 //case DebuffType.CardLock:
-                //    // [ÁÖÀÇÁ¡ 1 Âü°í] ÀüÅõ ÁßÀÎ ¼ÕÆÐ(Hand) Á¦¾î ÇÊ¿ä
-                //    Debug.Log("È¿°ú: N¹ø Ä«µå »ç¿ë ºÒ°¡ (1ÅÏ)");
+                //    // [ì£¼ì˜ì  1 ì°¸ê³ ] ì „íˆ¬ ì¤‘ì¸ ì†íŒ¨(Hand) ì œì–´ í•„ìš”
+                //    Debug.Log("íš¨ê³¼: Në²ˆ ì¹´ë“œ ì‚¬ìš© ë¶ˆê°€ (1í„´)");
                 //    break;
             }
         }

@@ -1538,7 +1538,7 @@ Rootkit.ZERO
 패킷 로스는 그 턴 동안 방어력 획득이 완전히 막혀버려요! 공격 예고가 있을 때 걸리면 꽤 위험하다구요!,Packet Loss completely stops you from gaining Defense that turn! It's pretty dangerous when the enemy is about to attack!,パケットロスは、そのターン防御力をまったく得られなくなります！ 攻撃予告があるときにかかると、かなり危険ですよ！,丢包会让你在该回合完全无法获得防御力！在敌人预告攻击时中招可是很危险的！,丟包會讓你在該回合完全無法獲得防禦力！在敵人預告攻擊時中招可是很危險的！
 이제 배운 걸 총동원해서 싸워볼까요? 할 수 있겠죠?,"Ready to fight with everything you've learned? You can do it, right?",それじゃ、習ったことを総動員して戦ってみましょうか？ できますよね？,现在把学到的都用上，战斗一场吧？没问题吧？,現在把學到的都用上，戰鬥一場吧？沒問題吧？
 이겼어요! 수고했어요~,We won! Great job~,勝ちました！ お疲れさまです～,赢了！辛苦啦~,贏了！辛苦啦~
-전투에서 이기면 세 가지 증강체 중 하나를 고를 수 있어요. 한번 골라보세요!,"When you win a battle, you can choose one of three Augments. Go ahead and pick one!",戦闘に勝つと、3つの強化から1つを選べます。選んでみてください！,战斗胜利后，可以从三个强化中选择一个。选选看吧！,戰鬥勝利後，可以從三個強化中選擇一個。選選看吧！
+"전투에서 이기면 카드를 얻고, 가끔 증강체도 얻어요. 이번에는 증강체예요. 셋 중 하나를 골라보세요!","When you win a battle, you get a card, and sometimes an Augment too. This time it's an Augment. Pick one of the three!",戦闘に勝つとカードがもらえて、ときどき強化ももらえます。今回は強化です。3つの中から1つ選んでください！,战斗胜利后会获得卡牌，有时还会获得强化。这次是强化。从三个中选一个吧！,戰鬥勝利後會獲得卡牌，有時還會獲得強化。這次是強化。從三個中選一個吧！
 증강체는 덱의 카드 스탯이나 저의 영구 스탯을 바꿔줘요.,Augments change the stats of the cards in your deck or my permanent stats.,強化は、デッキのカードの数値やわたしの永続ステータスを変えてくれます。,强化会改变卡组中卡牌的数值，或是我的永久属性。,強化會改變卡組中卡牌的數值，或是我的永久屬性。
 효과가 즉시 적용되니까 덱 전략에 잘 맞는 걸 골라야 해요!,"The effect applies right away, so pick one that fits your deck!",効果はすぐに適用されるので、デッキの戦略に合うものを選んでくださいね！,效果会立即生效，所以要选适合卡组策略的！,效果會立即生效，所以要選適合卡組策略的！
 "자, 이제 기본은 다 배웠어요!","Okay, now you know all the basics!",さあ、これで基本は全部覚えました！,好了，基础都学完了！,好了，基礎都學完了！
@@ -1642,7 +1642,7 @@ CHAPTER 04  /  GPU   렌더링 미로,CHAPTER 04  /  GPU   Rendering Maze,CHAPTE
 수리하기,Repair,修理する,修理,修理
 전투 시작,Start Battle,戦闘開始,开始战斗,開始戰鬥
 보상,Rewards,報酬,奖励,獎勵
-"카드 1장, 증강 {0}개 선택","1 card, choose {0} Augment(s)",カード1枚、強化を{0}個選択,1张卡牌，选择{0}个强化,1張卡牌，選擇{0}個強化
+"카드 1장, {0}% 확률로 증강 1개","1 card, {0}% Augment chance",カード1枚、{0}%の確率で強化1個,1张卡牌，{0}%几率获得1个强化,1張卡牌，{0}%機率獲得1個強化
 높은 등급이 더 잘 나옴,Better odds of high ranks,高い等級が出やすい,更容易出现高等级,更容易出現高等級
 최대 체력의 {0}% 회복,Restores {0}% of max HP,最大HPの{0}%回復,恢复最大生命的{0}%,恢復最大生命的{0}%
 적 체력 {0}배,Enemy HP ×{0},敵のHP {0}倍,敌人生命 {0}倍,敵人生命 {0}倍
@@ -3019,15 +3019,15 @@ Whoever signs takes responsibility.","管理者の名で危険を承認する。
 "해당 턴 코스트 +2, 다음 턴 전체 코스트 -3","Cost this turn +2, Total Cost next turn -3","このターンのコスト +2, 次のターンの全体コスト -3","本回合费用 +2, 下回合总费用 -3","本回合費用 +2, 下回合總費用 -3"
 한계를 넘긴 성능에는 반드시 대가가 따른다.,Performance beyond the limit always has a price.,限界を超えた性能には必ず代償が伴う。,超越极限的性能必然要付出代价。,超越極限的效能必然要付出代價。
 긴급 정리,Emergency Cleanup,緊急クリーンアップ,紧急清理,緊急清理
-"손패를 모두 버리고
+"조합 밖 손패를 버리고
 새로 뽑는 카드 <color=#E24E3A>{0}</color>
-방어력 <color=#4152E5>{1}</color>","Discard your whole hand,
+방어력 <color=#4152E5>{1}</color>","Discard cards outside the combo,
 then draw new cards <color=#E24E3A>{0}</color>
-Defense <color=#4152E5>{1}</color>","手札をすべて捨てて
+Defense <color=#4152E5>{1}</color>","コンボ外の手札を捨てて
 新しく引くカード <color=#E24E3A>{0}</color>
-防御力 <color=#4152E5>{1}</color>","弃掉所有手牌
+防御力 <color=#4152E5>{1}</color>","弃掉未放入组合的手牌
 重新抽取的卡牌 <color=#E24E3A>{0}</color>
-防御力 <color=#4152E5>{1}</color>","棄掉所有手牌
+防御力 <color=#4152E5>{1}</color>","棄掉未放入組合的手牌
 重新抽取的卡牌 <color=#E24E3A>{0}</color>
 防禦力 <color=#4152E5>{1}</color>"
 "불필요한 데이터를 비우고 다시 시작한다.
@@ -3502,3 +3502,4 @@ ATK × 2回攻撃します。次のターンは行動不能になります。","
 웜,Worm,ワーム,蠕虫,蠕蟲
 VRAM 버퍼,VRAM Buffer,VRAMバッファ,VRAM缓冲,VRAM緩衝
 언어,Language,言語,语言,語言
+Press the any button,Press any button,ボタンを押してください,按任意键开始,按任意鍵開始

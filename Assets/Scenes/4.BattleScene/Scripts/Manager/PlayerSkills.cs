@@ -122,7 +122,7 @@ public partial class PlayerManager
         activeModifiers.Add(new StatModifier
         {
             statType = stat, amount = value, durationTurns = turns, isBuff = value > 0, fromCard = true,
-            descriptionText = $"{source}\n{GetStatNameKorean(stat)} {value:+#;-#;0}"
+            descriptionText = $"{Loc.T(source)}\n{GetStatNameKorean(stat)} {value:+#;-#;0}"
         });
     }
 

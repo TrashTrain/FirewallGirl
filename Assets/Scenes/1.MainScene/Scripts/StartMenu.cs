@@ -24,6 +24,7 @@ public sealed class StartMenu : MonoBehaviour
         menuGroup.alpha = 0;
         menuGroup.blocksRaycasts = false;
         Loc.Changed += Translate;
+        Translate(); // 메뉴가 닫혀 있는 동안 언어가 바뀌었을 수 있다.
         InvokeRepeating(nameof(ShowTime), 0, 1);
         StartCoroutine(Enter());
     }
@@ -58,7 +59,9 @@ public sealed class StartMenu : MonoBehaviour
         if (save == null) { continueNote.text = Loc.T("저장된 게임이 없습니다"); return; }
         int chapter = Mathf.Max(1, save.currentChapterId);
         string device = chapter switch { 1 => "HDD", 2 => "SSD", 3 => "RAM", 4 => "GPU", _ => "CPU" };
-        continueNote.text = $"CHAPTER {chapter:00} / {device}";
+        // 이긴 횟수까지 적어 어디서 이어지는지 알 수 있게 한다. CPU는 지도가 없다.
+        string wins = chapter > 4 || save.map == null ? "" : chapter == 4 ? $"  ({save.map.wins})" : $"  ({save.map.wins}/{StageMap.Goal})";
+        continueNote.text = $"CHAPTER {chapter:00} / {device}{wins}";
     }
 
     private IEnumerator Enter()
