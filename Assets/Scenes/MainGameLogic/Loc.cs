@@ -40,6 +40,13 @@ public static class Loc
         Application.quitting += DropFonts;
     }
 
+    // 에디터가 장면을 다시 불러오지 않고 시작하면 첫 장면은 sceneLoaded를 거치지 않는다. 이미 붙은 글자는 건너뛴다.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void ApplyFirst()
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++) OnScene(SceneManager.GetSceneAt(i), LoadSceneMode.Single);
+    }
+
     private static int FromSystem() => Application.systemLanguage switch
     {
         SystemLanguage.Korean => 0,
