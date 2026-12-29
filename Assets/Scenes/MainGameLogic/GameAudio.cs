@@ -30,6 +30,7 @@ public sealed class GameAudio : MonoBehaviour
     {
         clips.Clear();
         lastPlayed.Clear();
+        Cue = null;
         bank = Resources.Load<SoundBank>("Sounds/SoundBank");
         var go = new GameObject("GameAudio");
         DontDestroyOnLoad(go);
@@ -112,25 +113,27 @@ public sealed class GameAudio : MonoBehaviour
 
     // ── 배경음 ───────────────────────────────────────────────────
 
+    /// <summary>대화 장면이 지금 줄에서 고른 곡. 대본의 Music 칸에서 온다. null이면 나오던 곡을 잇고, 빈 글자면 소리를 끈다.</summary>
+    public static string Cue;
+
+    /// <summary>대본의 Music 칸을 읽는다. 비어 있으면 앞의 곡을 잇고 '-'이면 끈다.</summary>
+    public static void Follow(string cell)
+    {
+        if (cell.Length > 0) Cue = cell == "-" ? "" : cell;
+    }
+
     /// <summary>지금 나와야 하는 곡. null이면 나오던 곡을 잇는다.</summary>
     private static string Track()
     {
         string scene = SceneManager.GetActiveScene().name;
         int chapter = Mathf.Clamp(ChapterManager.instance.CurrentChapterId, 1, 5);
         bool boss = scene.EndsWith("BossScene");
-        if (StoryPlayer.Playing)
-        {
-            string id = StoryPlayer.CurrentId;
-            if (id == "5_Ending") return "ending";
-            // 보스를 만나는 장면과 전투 도중의 장면은 흐름을 끊지 않는다.
-            if (id.EndsWith("_Boss") || (boss || scene == "IntegratedScene") && !id.EndsWith("_Clear")) return null;
-            return "story";
-        }
+        if (StoryPlayer.Playing) return Cue;
         if (boss) return chapter == 5 ? "final" : "boss";
         return scene switch
         {
             "MainScene" => "title",
-            "PrologueScene" => "story",
+            "PrologueScene" => Cue,
             "TutorialScene" => "battle1",
             "DeckBuildingScene" or "StageScene" => "map",
             "IntegratedScene" => "battle" + Mathf.Min(chapter, 4),
@@ -165,8 +168,8 @@ public sealed class GameAudio : MonoBehaviour
         track = next;
         (front, back) = (back, front);
         (frontLevel, backLevel) = (0, frontLevel);
-        front.clip = Clip("Music/" + next);
+        front.clip = next.Length > 0 ? Clip("Music/" + next) : null;
         front.volume = 0;
-        front.Play();
+        if (front.clip) front.Play();
     }
 }

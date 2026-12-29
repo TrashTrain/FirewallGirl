@@ -511,7 +511,22 @@ T['5_Ending'] = '''
 |우당탕-!|||-|Shake
 |||||Credits
 '''
-HEAD = ['Name', 'Dialog', 'Left', 'Right', 'Bg', 'Effect', 'SFX']
+HEAD = ['Name', 'Dialog', 'Left', 'Right', 'Bg', 'Effect', 'SFX', 'Music']
+# 장면의 배경음. 첫 곡 뒤에는 (대사의 일부, 그 줄에서 바뀌는 곡)을 적는다. '-'는 소리를 끈다. 고른 까닭은 ConceptArt/Audio/README.md에 있다.
+MUSIC = {
+    '1_Enter': ['depart'], '1_Boss': ['omen'], '1_Clear': ['restored'],
+    '2_Enter': ['depart'], '2_Map1': ['uneasy', ('숨어 있던 플래시가', 'comic')], '2_Boss': ['omen'],
+    '2_Desperate': ['crisis', ('반투명한 파란색 방벽', 'hope')], '2_Clear': ['restored'],
+    '3_Enter': ['uneasy'], '3_Map1': ['uneasy'], '3_Boss': ['omen'],
+    '3_Clear': ['restored', ('에.', 'comic'), ('흠. 괜찮습니다.', 'restored')],
+    '4_Enter': ['depart', ('멀리서 우리를 알아보고', 'comic')], '4_Map1': ['comic'], '4_Map2': ['comic'], '4_Map3': ['comic'],
+    '4_Map6': ['uneasy'], '4_Boss': ['omen'], '4_Clear': ['restored'],
+    '5_Enter': ['restored', ('드디어 도착했네요. CPU', 'core')], '5_Boss': ['omen'],
+    '5_Ambush': ['restored', ('무언가 잘못되었다', 'uneasy'), ('키-잉', '-'), ('아아. 감사합니다', 'crisis')],
+    '5_Rescue': ['crisis', ('수고하셨습니다. 사용자님', 'hope'), ('이런, 도망간 줄', 'omen'), ('준비 시간이 깁니다', 'hope')],
+    '5_Render': ['hope'],
+    '5_Ending': ['crisis', ('미안하지만. 그건 제가', 'hope'), ('어떻게 돌아온 거예요', 'farewell'), ('으이..?!', 'ending')],
+}
 def main():
     lines = 0
     for key, body in T.items():
@@ -522,7 +537,13 @@ def main():
             for col, sub in ((2, 'Characters/'), (3, 'Characters/'), (4, 'Backgrounds/'), (6, 'Sounds/')):
                 v = cells[col]
                 if v and v != '-' and not any(os.path.exists(f'Assets/Resources/{sub}{v}{e}') for e in ('.png', '.wav')): print('없는 리소스', key, v)
-            rows.append(cells); lines += 1
+            rows.append(cells + ['']); lines += 1
+        first, *cues = MUSIC[key]
+        rows[0][7] = first; at = 0
+        for words, track in cues:
+            at = next(i for i in range(at + 1, len(rows)) if words in rows[i][1]); rows[at][7] = track
+        for r in rows:
+            if r[7] not in ('', '-') and not os.path.exists(f'Assets/Resources/Sounds/Music/{r[7]}.ogg'): print('없는 곡', key, r[7])
         with open(OUT + key + '.csv', 'w', encoding='utf-8', newline='') as f:
             w = csv.writer(f, lineterminator='\n'); w.writerow(HEAD); w.writerows(rows)
     print(len(T), '장면', lines, '줄')

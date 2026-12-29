@@ -4,7 +4,7 @@ import glob,os,sys
 import numpy as np, soundfile as sf
 SRC,OUT=sys.argv[1:3]
 MUSIC={'title':'action/*Title*','battle1':'action/*Level 1*','battle2':'action/*Level 2*','battle3':'action/*Level 3*','ending':'action/*Ending*',
- 'battle4':'adventure/*Stage 2*','boss':'adventure/*Boss Fight*','map':'adventure/*Stage Select*','final':'boss2/f*','story':'piano/f*','gameover':'tragic/f*'}
+ 'battle4':'adventure/*Stage 2*','boss':'adventure/*Boss Fight*','map':'adventure/*Stage Select*','final':'boss2/f*','gameover':'tragic/f*'}
 # 이름: (원본, 세기 dB)
 SFX={'click':('iface/click_001',-24),'card_pick':('casino/card-place-2',-20),'card_back':('casino/card-slide-4',-22),'card_draw':('casino/card-fan-1',-22),
  'denied':('sfx512/sfx_sounds_error3',-23),'combine':('sfx512/sfx_sounds_powerup3',-19),'special':('sfx512/sfx_sounds_powerup13',-19),'turn':('sfx512/sfx_sounds_pause1_in',-22),

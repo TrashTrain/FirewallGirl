@@ -117,6 +117,7 @@ public class ChatMgr : MonoBehaviour
         ResetZoomEffect();
 
         var row = chatData[scriptCount];
+        GameAudio.Follow(row.TryGetValue("Music", out object music) ? music.ToString() : "");
 
         // --- 1. 이름 설정 ---
         string nName = row.ContainsKey("Name_Character") ? row["Name_Character"].ToString() : "";

@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 어느 씬 위에서나 Resources/Story의 CSV 한 장면을 재생한다. 재생 중에는 게임 시간을 멈춘다.
-/// 열: Name, Dialog, Left, Right, Bg, Effect, SFX. 그림 칸이 비면 유지하고 '-'이면 치운다.
+/// 열: Name, Dialog, Left, Right, Bg, Effect, SFX, Music. 그림과 배경음 칸이 비면 유지하고 '-'이면 치운다.
 /// Effect: Shake, Flash, ZoomL, ZoomR, Black, Mail, Notice, Command, Credits.
 /// Memory는 그 줄만 회색 회상으로 보여 주고, Move는 화면을 어둡게 했다가 새 배경에서 흔들며 연다.
 /// </summary>
@@ -54,6 +54,7 @@ public sealed class StoryPlayer : MonoBehaviour
         }
         BattleTalk.Clear();
         CurrentId = id;
+        GameAudio.Cue = null;
         var canvas = CreateCanvas("Story " + id, 5000);
         DontDestroyOnLoad(canvas.gameObject);
         current = canvas.gameObject.AddComponent<StoryPlayer>();
@@ -265,6 +266,7 @@ public sealed class StoryPlayer : MonoBehaviour
         string shownName = Loc.T(name);
         text = Loc.T(text);
         string bg = Cell(row, "Bg"), sfx = Cell(row, "SFX");
+        GameAudio.Follow(Cell(row, "Music"));
         bool memory = effect == "Memory", cut = memory || inMemory || effect == "Move";
         Color cover = memory || inMemory ? Color.white : Color.black;
         if (cut)
