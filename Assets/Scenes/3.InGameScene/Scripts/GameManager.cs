@@ -44,14 +44,7 @@ public class GameManager : MonoBehaviour
                 PlayerManager.instance.RestoreFromSave(pending);
                 PlayerManager.instance.RestoreAugments(pending.augmentIds, pending.augmentTexts);
 
-                if (CardDatabaseManager.instance == null)
-                {
-                    // DeckBuildingScene을 거치지 않으므로 CDM이 없음 — 동적 생성
-                    // AddComponent 즉시 Awake()가 실행되어 카드 딕셔너리가 채워짐
-                    var go = new GameObject("CardDatabaseManager");
-                    go.AddComponent<CardDatabaseManager>();
-                }
-                CardDatabaseManager.instance.RestoreDeckFromSave(pending.deck, pending.bench);
+                CardDatabaseManager.Ensure().RestoreDeckFromSave(pending.deck, pending.bench);
                 PlayerStateSaveManager.instance.ClearPendingRestore();
             }
 
@@ -96,7 +89,7 @@ public class GameManager : MonoBehaviour
 
     public void GameClear() => GameOverScreen.Enter(true);
 
-    /// <summary>저장은 챕터를 시작할 때만 하므로 여기서는 끄기만 한다.</summary>
+    /// <summary>저장은 전투에서 이길 때마다 하므로 여기서는 끄기만 한다. 싸우던 전투는 이어할 때 처음부터 다시 한다.</summary>
     public void QuitGame()
     {
 #if UNITY_EDITOR

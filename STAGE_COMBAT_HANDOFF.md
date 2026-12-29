@@ -69,7 +69,7 @@
 | 5 CPU | 지도 없이 `Stage5BossScene`으로 바로 간다. | 없음 |
 
 - 칸은 전투, 정예, 수리가 있다. 정예는 적의 체력이 1.5배이고 공격력도 오르며 높은 등급의 보상이 더 잘 나온다. 수리는 최대 체력의 30%를 회복한다.
-- 이기면 카드 3장 중 하나, 이어서 증강 3개 중 하나를 고른다. 확률은 [RewardTable.cs](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/RewardTable.cs)의 표에서, 등급은 카드와 증강 에셋의 `rank`에서 고친다.
+- 이기면 카드 3장 중 하나를 고르고, 칸에 증강이 걸려 있으면 증강 3개 중 하나도 고른다. 증강이 걸릴 확률은 일반 25%, 정예 60%이고, 1챕터 안쪽 트랙과 2챕터 감염 2단계는 15%를 더한다. 칸마다 지도를 만들 때 정해지므로 이어하기로 다시 뽑을 수 없다. 등급 확률은 [RewardTable.cs](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/RewardTable.cs)의 표에서, 등급은 카드와 증강 에셋의 `rank`에서 고친다.
 
 | 전투 | 커먼 | 레어 | 유니크 | 에픽 |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@
 - 보스 보상은 `ChapterManager.CoBossReward`가 띄운다. 아직 얻지 않은 유니크와 에픽 증강이 3개 이상이면 증강도 고른다.
 - 기본 방어력은 공격을 막으면 영구히 깎인다. 의도한 규칙이다.
 - 1~3챕터는 보스가 열리면 남은 칸을 고를 수 없다.
-- 증강 선택 횟수와 회복량은 `StageMap.Picks`와 `HealPercent`, 적 강화는 `AttackBonus`와 `HealthScale`에서 고친다. 전투에는 `VirusSpawn.Strengthen`이 적용한다.
+- 증강 확률과 회복량은 `StageMap.AugmentChance`와 `HealPercent`, 적 강화는 `AttackBonus`와 `HealthScale`에서 고친다. 전투에는 `VirusSpawn.Strengthen`이 적용한다.
 - 에디터에서만 지도 화면의 F1~F5로 각 보스 씬에 바로 갈 수 있다.
 
 <a id="encounters"></a>
@@ -121,7 +121,7 @@
 | 2 | [PlayerManager](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerManager.cs) | 카드 조합, 비용 결제, 턴 종료 후 앞쪽 적부터 사격을 담당한다. 적을 쓰러뜨리고 남은 피해가 있으면 다음 적을 조준한다. |
 | 3 | [EnemyTurnManager](Assets/Scenes/4.Enemy/Scripts/EnemyTurnManager.cs) | 턴 종료 효과를 계산하고 한 번 기다린다. 살아 있는 적을 스폰 순서로 실행하고 다음 행동을 정한다. 다음 플레이어 턴에 손패와 코스트를 갱신한다. |
 | 4 | [Virus](Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)와 VirusSpawn | 일반 적 전멸 시 `VictoryPending`을 설정한다. 마지막 사격과 턴 종료 효과가 끝나면 `OnAllEnemiesDefeated`를 발행한다. 승리 후 불필요한 적 행동과 다음 손패 생성을 막는다. |
-| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 증강 3개를 제시한다. 칸의 보상 횟수만큼 고르면 체력을 회복하고 선택한 칸을 완료 처리한 뒤 지도로 돌아간다. |
+| 5 | [UIManager](Assets/Scenes/0.IntegratedScene/UIManager.cs)와 [UpDownMgr](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/UpDownMgr.cs) | 현재 씬의 보상 패널에 카드 3장을, 증강이 걸린 칸이면 이어서 증강 3개를 제시한다. 다 고르면 체력을 회복하고 선택한 칸을 완료 처리한 뒤 저장하고 지도로 돌아간다. |
 
 보상 패널을 여는 것만으로 스테이지가 완료되지는 않는다. 일반 전투는 보상 확정 시점에, 보스전은 `Virus.OnBossDeath`와 `ChapterManager.HandleBossClear()` 경로에서 진행을 갱신한다. 루트킷 전용 웨이브는 일반 보상을 억제한다.
 
@@ -158,14 +158,14 @@
 ## 6. 세이브와 챕터 전환
 
 - [StageSaveManager.cs](Assets/Scenes/2.StageScene/Scripts/StageSaveManager.cs)는 현재 지도 전체를 PlayerPrefs의 `StageMap` 키에 JSON으로 기록한다. 저장 파일에도 같은 지도가 들어가므로 이어하면 칸의 배치, 감염, 열, 현재 위치가 그대로 돌아온다. 지도가 없는 옛 저장 파일은 이긴 횟수만 새 지도로 옮긴다.
-- [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 지도, 체력, 기본 능력치, 증강과 덱을 저장한다. **저장은 챕터의 덱을 정한 직후 한 번만 한다**(`SaveChapterStart`). 전투나 지도 도중에는 저장하지 않으므로, 이어하면 그 챕터를 처음부터 다시 한다. 새 게임의 1챕터는 아이가 아직 없어 체력과 능력치를 비워 두고, 이어할 때 기본값으로 시작한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
+- [PlayerStateSaveManager.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerStateSaveManager.cs)는 `Application.persistentDataPath` 아래 `player_save.json`에 챕터, 지도, 체력, 기본 능력치, 증강과 덱을 저장한다. **저장은 전투에서 이겨 보상을 고른 직후, 보스를 이긴 직후, 챕터의 덱을 정한 직후에 한다**(`SaveProgress`). 전투 도중에는 저장하지 않으므로, 이어하면 마지막으로 이긴 전투 다음부터 한다. 수리 칸과 출구에서는 저장하지 않는다. 보스를 이긴 뒤 덱을 정하지 않고 껐다면 `pickDeck`이 켜져 있어 덱 구성 화면으로 이어진다. 새 게임의 1챕터는 아이가 아직 없어 체력과 능력치를 비워 두고, 이어할 때 기본값으로 시작한다. 덱은 증강 적용을 반영한 현재 카드 데이터베이스에서 읽는다.
 - [PlayerSaveData.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSaveData.cs)에 `collectedData`, `highestCollection`, `frameDropStacks`를 추가했다. 이전 세이브에서 없는 정수 필드는 0으로 시작한다.
-- 이어하기는 `StageMgr.RestoreFromSaveFile`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 메뉴의 "게임 종료"는 저장하지 않고 끝낸다.
+- 이어하기는 `PlayerStateSaveManager.Resume`에서 지도 상태를 복원하고 다음 전투 시작 때 대기 중인 데이터로 덱과 챕터 효과를 복원한다. 전투 메뉴의 "게임 종료"는 그 전투를 저장하지 않고 끝낸다.
 - [ChapterManager.cs](Assets/Scenes/2.StageScene/Scripts/ChapterManager.cs)는 챕터 변경과 새 게임에서 누적 효과를 초기화한다. 1~4챕터 보스를 쓰러뜨리면 다음 챕터 덱 구성으로, 마지막 보스를 쓰러뜨리면 게임 클리어로 연결한다.
 - [RunRecord.cs](<Assets/Scenes/11. GameOverScene/Scripts/RunRecord.cs>)는 한 판의 처치 수, 클리어한 스테이지 수, 얻은 카드를 센다. 저장 파일의 `record`에 들어가므로 이어하기를 해도 이어진다. 다음 판으로 가져갈 카드 번호는 새 게임이 저장 파일을 지워도 남도록 PlayerPrefs의 `CarriedCards`에 따로 둔다.
 - 보상 창은 [UpDownMgr.cs](<Assets/Scenes/5. UpDownCardSysScene/Scripts/UpDownMgr.cs>)가 `WindowBlank.png`로 만들고 [RewardCard.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardCard.cs)가 한 줄씩 채운다. 씬의 `CardChoicePanel` 안에는 따로 배치한 것이 없다. [RewardText.cs](Assets/Scenes/4.BattleScene/Scripts/UI/RewardText.cs)는 설명을 오르는 효과와 부정 효과로 나눈다. 카드는 파란색(`#4152E5`) 수치 앞의 줄바꿈이나 ` / `, 증강은 빈 줄에서 나뉘므로 새 설명도 이 형식을 지킨다.
 - 획득한 증강은 [AugmentTray.cs](Assets/Scenes/4.BattleScene/Scripts/UI/AugmentTray.cs)가 전투 씬마다 스스로 붙어 보여 준다. 지도 화면에서는 `StageBoard`가 같은 목록을 제목 줄에 붙이고, 이어한 직후에는 저장 파일의 증강을 읽는다. 손패는 이 자리를 피해 6장부터 줄어든다. 임의 조정처럼 뽑을 때 정해지는 설명은 저장 파일의 `augmentTexts`에 남긴다.
-- [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 그 챕터의 처음부터 이어할 수 있다. 최종전에서 이기면 엔딩 크레딧이 끝난 뒤에 나온다.
+- [GameOverScreen.cs](<Assets/Scenes/11. GameOverScene/Scripts/GameOverScreen.cs>)는 `GameManager.GameOver`와 `GameClear`가 부르는 결과 화면이다. 전투 씬에 남아 있는 옛 `gameOverPanel`과 `gameClearPanel` 오브젝트는 꺼진 채로 쓰지 않는다. 쓰러진 뒤에도 저장 파일은 지우지 않으므로 메인 화면에서 마지막으로 이긴 전투 다음부터 이어할 수 있다. 최종전에서 이기면 엔딩 크레딧이 끝난 뒤에 나온다.
 
 <a id="timing"></a>
 ## 7. 플레이어와 적의 행동 간격
@@ -252,7 +252,7 @@
 <a id="story-art"></a>
 ## 11. 시나리오 원고와 그림 관리
 
-원고는 [story.py](ConceptArt/Story/story.py) 한 파일에 모았다. 대사를 고친 뒤 프로젝트 루트에서 `python ConceptArt/Story/story.py`를 실행하면 `Assets/Resources/Story`의 CSV가 다시 만들어지고 없는 그림 이름을 알려 준다. CSV를 직접 고치면 다음 실행 때 덮어쓴다. 제작진 명단은 `Assets/Resources/Story/Credits.txt`에서 바꾼다.
+원고는 [story.py](ConceptArt/Story/story.py) 한 파일에 모았다. 대사를 고친 뒤 프로젝트 루트에서 `python ConceptArt/Story/story.py`를 실행하면 `Assets/Resources/Story`의 CSV가 다시 만들어지고 없는 그림 이름을 알려 준다. CSV를 직접 고치면 다음 실행 때 덮어쓴다. 제작진 명단은 `Assets/Resources/Story/Credits.txt`에서 바꾼다. 대사 어디에서 어떤 곡으로 바뀌는지는 같은 파일의 `MUSIC` 표에 있고, 장면별 분위기는 [소리 문서](ConceptArt/Audio/README.md)에 정리했다.
 
 `python ConceptArt/Story/export_dialogue.py`는 프롤로그, 튜토리얼, 시나리오, 전투 중 대사를 `방화벽소녀_대사집.xlsx`로 뽑는다(openpyxl, Pillow 필요). 대사집은 검토용이고 원본은 위의 파일들이다. 대사집이 이미 있으면 덮어쓰지 않고 멈춘다.
 
@@ -335,8 +335,8 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 
  작업 확인은 새 빌드를 만들지 않고 Unity 에디터에서 한다.
 
-1. **소리 확인**: CC0 배경음 11곡과 효과음 25개를 넣었다. 사람이 들어 보고 어울리지 않는 곡이나 음량을 고친다. 버튼, 피격, 회복, 강화와 약화, 보스 처치, 패배, 대사 소리는 연결만 했고 실제로 나는지 확인하지 않았다. 이전부터 있던 `sfx_alarm.wav`는 출처 기록이 없어 공개 전에 확인하거나 바꾼다. 출처와 바꾸는 방법은 [소리 문서](ConceptArt/Audio/README.md)에 있다.
-2. **난이도 조정**: 사람이 기본 덱으로 처음부터 끝까지 플레이하고 적과 루트킷의 수치를 고친다. 적이 두 번 행동하던 결함을 고쳤으므로 이전에 느낀 난이도와 다를 수 있다.
+1. **소리 확인**: CC0 배경음 10곡과 효과음 25개, Codex로 작곡한 대화용 배경음 10곡을 넣었다. 새 10곡은 수치로만 검사했고 아직 아무도 들어 보지 않았다. 사람이 들어 보고 어울리지 않는 곡이나 음량을 고친다. 버튼, 피격, 회복, 강화와 약화, 보스 처치, 패배, 대사 소리는 연결만 했고 실제로 나는지 확인하지 않았다. 이전부터 있던 `sfx_alarm.wav`는 출처 기록이 없어 공개 전에 확인하거나 바꾼다. 출처와 바꾸는 방법은 [소리 문서](ConceptArt/Audio/README.md)에 있다.
+2. **난이도 조정**: 증강을 얻는 횟수가 크게 줄었다. 확률은 `StageMap.AugmentChance`에서 고친다. 사람이 기본 덱으로 처음부터 끝까지 플레이하고 적과 루트킷의 수치를 고친다. 적이 두 번 행동하던 결함을 고쳤으므로 이전에 느낀 난이도와 다를 수 있다.
 3. **그림 확인**: 빠진 손동작 자세, 프롤로그와 엔딩 그림의 분위기를 확인받는다. 자세한 내용은 [STORY_QUESTIONS.md](STORY_QUESTIONS.md)에 있다. 구출 장면 `cg_rescue`의 플래시를 새 모습에 맞춰 다시 그릴지도 정한다.
 4. **새 대사 1줄**: 대사집 "5챕터 CPU와 엔딩" 시트 219행의 수정 대사는 아직 게임에 넣지 않았다. 사용자에게 확인받은 뒤 원본에 옮기고 네 언어 번역을 추가한다. 대사집의 이 수정은 커밋하지 않은 상태다.
 5. **번역 검수**: 네 언어 모두 초벌이다. 공개 전에 원어민 검수를 받는다. 2026-12-28에 만든 `Builds/FirewallGirl`에는 번역과 언어 선택이 없다.
@@ -454,3 +454,13 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 - 게임 오버 화면의 아이를 무릎 꿇고 두 손을 짚은 자세로 바꿨다.
 - 플래시의 기본 그림을 헬멧을 어깨에 멘 자세로 바꾸고 표정 4장을 여기에 맞춰 다시 만들었다.
 - 제시안 7장과 비교 그림은 `ConceptArt/Story/RedrawDesigns`에 있다. 그리는 스크립트는 `gen_redraw.py`, 비교 그림은 `redraw_compare.py`다.
+
+### 플레이 점검에서 나온 문제
+
+- **튜토리얼 카드 창**: 대사가 나올 때 열려 있던 카드 창을 닫는다. 카드를 처음 눌렀을 때의 설명은 창을 보며 읽어야 하므로 대사가 끝날 때 닫고, 그동안 창은 눌리지 않는다. 카드가 사라지면 그 카드의 창도 함께 사라진다.
+- **긴급 정리**: 조합에 담은 카드는 버리지 않는다. 새로 뽑은 뒤에도 담긴 카드를 적용하거나 뺄 수 있다. 전에는 버려진 카드가 조합 칸에 이름만 남아 적용도 취소도 되지 않았다. 튜토리얼의 조합 단계에서도 칸을 눌러 뺄 수 있다.
+- **체력 35/83**: 프리팹에 적힌 예시 글자였다. 체력 막대가 첫 턴 갱신보다 늦게 준비되면 그대로 남았으므로, 준비되는 즉시 실제 값을 쓴다. 일반 전투와 보스 씬 5개에서 재현하고 고친 것을 확인했다.
+- **이어하기**: 마지막으로 이긴 전투를 기준으로 바꿨다. 규칙은 [6절](#save)에 있다.
+- **증강**: 보스가 아닌 칸은 확률로만 준다. 규칙은 [2절](#map)에 있다.
+- **배경음**: 대화 장면 전체에 한 곡만 나오던 것을 장면과 대사의 분위기에 따라 바뀌게 했다.
+- **언어**: 상태 아이콘 설명에 카드와 증강 이름이 한국어로 남던 것, 저장 안내 문구가 언어를 바꿔도 그대로이던 것, 타이틀의 "Press the any button"을 고쳤다. 카드 48장, 증강 28개, 적 16종과 보스 5명의 설명을 영어, 일본어, 중국어 간체로 모두 띄워 한국어가 남지 않은 것을 확인했다. 타이틀 로고 그림은 그대로다.

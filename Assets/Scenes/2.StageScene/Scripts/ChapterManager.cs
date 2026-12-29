@@ -140,6 +140,7 @@ public class ChapterManager
         else
         {
             AdvanceChapter();
+            PlayerStateSaveManager.instance.SaveProgress(pickDeck: true);
             SceneManager.LoadScene("DeckBuildingScene");
         }
     }

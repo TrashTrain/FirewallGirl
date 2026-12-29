@@ -71,8 +71,8 @@ public sealed class CombinationPanel : MonoBehaviour
         {
             bool filled = i < p.cards.Count;
             shown[i] = filled ? p.cards[i] : null;
-            // 튜토리얼은 정해진 순서로 진행되므로 담은 카드를 빼지 못하게 한다.
-            slots[i].interactable = filled && !PlayerManager.instance.isTutorialMode;
+            // 튜토리얼은 정해진 순서로 진행되므로 조합을 배우는 단계에서만 담은 카드를 뺄 수 있다.
+            slots[i].interactable = filled && (!PlayerManager.instance.isTutorialMode || TutorialManager.instance && TutorialManager.instance.CanUnpick);
             slots[i].image.color = filled ? TypeColor(p.types[i]) : Empty;
             slotNames[i].alignment = filled ? TextAlignmentOptions.Left : TextAlignmentOptions.Center;
             slotNames[i].color = filled ? Text : Dim;

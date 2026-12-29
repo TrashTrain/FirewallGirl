@@ -335,6 +335,22 @@ public class PlayerCard : MonoBehaviour
         // }
     }
 
+    /// <summary>열려 있는 카드 창을 모두 닫는다.</summary>
+    public static void CloseAll()
+    {
+        foreach (PlayerCard card in FindObjectsOfType<PlayerCard>())
+        {
+            if (card.detailView && card.detailView.activeSelf) card.HideDetailView();
+            if (card.hoverView) card.hoverView.SetActive(false);
+        }
+    }
+
+    // 열린 카드 창은 캔버스로 옮겨져 있어 카드와 함께 사라지지 않는다.
+    private void OnDestroy()
+    {
+        if (detailView) Destroy(detailView);
+    }
+
     public void HideDetailView()
     {
         if (detailView != null)

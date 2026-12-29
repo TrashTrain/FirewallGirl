@@ -9,6 +9,8 @@ public class HealthBar : MonoBehaviour
     public void Start()
     {
         PlayerManager.instance.hpBar = this;
+        // 첫 턴의 갱신이 이 막대보다 먼저 끝나는 씬이 있다. 프리팹에 적힌 견본 수치가 남지 않게 바로 채운다.
+        PlayerManager.instance.UpdateUI();
     }
 
     public void UpdateHPBar(int current, int max)

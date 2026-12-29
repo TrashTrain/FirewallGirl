@@ -1149,7 +1149,7 @@ public partial class PlayerManager : MonoBehaviour
         }
     }
 
-    private void ClearHand(RootkitHand retained = null, bool keepReserved = false)
+    private void ClearHand(RootkitHand retained = null, bool keepReserved = false, bool keepCombo = false)
     {
         for (int i = handCards.Count - 1; i >= 0; i--)
         {
@@ -1157,7 +1157,7 @@ public partial class PlayerManager : MonoBehaviour
             {
                 if (Keep(handCards[i]))
                 {
-                    handCards[i].SetPreviewState(false);
+                    handCards[i].SetPreviewState(keepCombo && sequenceQueue.Contains(handCards[i]));
                     continue;
                 }
                 if (!handCards[i].isTemporary)
@@ -1166,8 +1166,11 @@ public partial class PlayerManager : MonoBehaviour
             }
         }
         handCards.RemoveAll(card => !card || !Keep(card));
+        // 버린 카드가 조합 칸에 남으면 적용도 취소도 할 수 없다.
+        sequenceQueue.RemoveAll(card => !handCards.Contains(card));
 
-        bool Keep(PlayerCard card) => keepReserved && card.Reserved || retained != null && retained.Keep(card);
+        bool Keep(PlayerCard card) => keepReserved && card.Reserved || keepCombo && sequenceQueue.Contains(card) ||
+            retained != null && retained.Keep(card);
 
         if (CardDeckController.instance != null)
         {
@@ -1175,10 +1178,10 @@ public partial class PlayerManager : MonoBehaviour
         }
     }
 
-    // 손에 있는 카드를 모두 버리고 drawPile을 섞은 뒤 지정된 수만큼 새로 뽑는다. (긴급 정리 등 즉시발동 카드용)
+    // 조합 칸에 담지 않은 손의 카드를 버리고 drawPile을 섞은 뒤 지정된 수만큼 새로 뽑는다. (긴급 정리 등 즉시발동 카드용)
     public void DiscardHandAndRedraw(int count)
     {
-        ClearHand();
+        ClearHand(keepCombo: true);
         Shuffle(drawPile);
         DrawCards(count);
     }

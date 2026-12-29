@@ -79,7 +79,7 @@ public class UpDownMgr : MonoBehaviour
         {
             int room = StageSaveManager.CurrentStageIdx;
             source = StageSaveManager.Map.rooms[room].kind == RoomKind.Elite ? RewardSource.Elite : RewardSource.Normal;
-            augments = StageSaveManager.Map.Picks(room);
+            augments = StageSaveManager.Map.HasAugment(room) ? 1 : 0;
         }
 
         if (!lesson) steps.Enqueue(true);
@@ -315,6 +315,7 @@ public class UpDownMgr : MonoBehaviour
         int room = StageSaveManager.CurrentStageIdx;
         StageRewards.Heal(StageSaveManager.Map.HealPercent(room));
         StageSaveManager.ClearStage(room);
+        PlayerStateSaveManager.instance.SaveProgress();
         SceneManager.LoadScene("StageScene");
     }
 }

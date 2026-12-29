@@ -35,6 +35,10 @@ public class CardDatabaseManager : MonoBehaviour
         }
     }
     
+    /// <summary>덱 구성 씬을 거치지 않고 이어할 때는 관리자가 아직 없으므로 만든다.</summary>
+    public static CardDatabaseManager Ensure() =>
+        instance ? instance : new GameObject("CardDatabaseManager").AddComponent<CardDatabaseManager>();
+
     private void InitCardDatabase()
     {
         // "Resources/Cards" 폴더 안의 모든 CardData 타입 에셋을 배열로 불러옴

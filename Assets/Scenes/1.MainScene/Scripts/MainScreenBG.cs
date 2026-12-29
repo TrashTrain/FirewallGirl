@@ -47,6 +47,17 @@ public class MainScreenBG : MonoBehaviour
     {
         // 쓰러진 판의 능력치가 남지 않게 아이를 저장에서 새로 만든다.
         if (PlayerManager.instance) Destroy(PlayerManager.instance.gameObject);
+        PlayerSaveData save = PlayerStateSaveManager.instance.Load();
+        if (save != null && save.pickDeck)
+        {
+            // 보스를 쓰러뜨린 뒤 덱을 정하기 전에 끈 저장이다.
+            PlayerStateSaveManager.instance.IsLoadingFromSave = false;
+            save = PlayerStateSaveManager.instance.Resume();
+            CardDatabaseManager.Ensure().RestoreDeckFromSave(save.deck, save.bench);
+            ChapterManager.instance.IsChapterTransition = true;
+            SceneLoader.LoadDeckBuildingScene();
+            return;
+        }
         PlayerStateSaveManager.instance.IsLoadingFromSave = true;
         SceneLoader.LoadStageScene();
     }

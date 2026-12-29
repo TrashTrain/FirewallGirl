@@ -200,12 +200,24 @@ public class TutorialManager : MonoBehaviour
         PlayerManager.instance.DrawTutorialHand(new System.Collections.Generic.List<CardObject>(tutorialHandCards));
     }
 
-    private IEnumerator ShowDialogsAndWait(DialogLine[] lines)
+    /// <summary>조합 칸을 눌러 카드를 뺄 수 있는 단계인가. 다른 단계에서 빼면 다시 담을 수 없어 진행이 막힌다.</summary>
+    public bool CanUnpick => _currentPhase == TutorialPhase.CombineLearn;
+
+    /// <param name="keepCard">방금 연 카드 창을 보면서 설명을 듣게 둔다. 대사가 끝나면 닫는다.</param>
+    private IEnumerator ShowDialogsAndWait(DialogLine[] lines, bool keepCard = false)
     {
         _dialogDone = false;
+        if (keepCard)
+        {
+            // 카드 창은 캔버스 맨 앞에 열린다. 대사와 입력 막기가 그 위에 오게 한다.
+            inputBlocker.transform.SetAsLastSibling();
+            dialogPanel.transform.SetAsLastSibling();
+        }
+        else PlayerCard.CloseAll();
         LockInput();
         dialogPanel.ShowDialogs(lines, () => _dialogDone = true);
         yield return new WaitUntil(() => _dialogDone);
+        PlayerCard.CloseAll();
         UnlockInput();
     }
 
@@ -463,7 +475,7 @@ public class TutorialManager : MonoBehaviour
             MakeLine("공격력 +3, 방어력 -2 이런 식이죠. 등가교환! 세상의 이치랄까요?", aiThinkingSprite),
             MakeLine("스탯 종류는 공격력, 방어력, 코스트, 체력 이렇게 네 가지예요.", aiDefaultSprite),
             MakeLine("카드 위에 마우스를 올리면 간단 설명이 나오고, 클릭하면 상세 정보를 볼 수 있어요!", aiSmileSprite),
-        });
+        }, keepCard: true);
 
         // ═══════════════════════════════════════
         // 4단계: 첫 번째 전투 — 카드 1장 사용
@@ -653,7 +665,7 @@ public class TutorialManager : MonoBehaviour
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("이겼어요! 수고했어요~", aiSmileSprite),
-            MakeLine("전투에서 이기면 세 가지 증강체 중 하나를 고를 수 있어요. 한번 골라보세요!", aiSmileSprite),
+            MakeLine("전투에서 이기면 카드를 얻고, 가끔 증강체도 얻어요. 이번에는 증강체예요. 셋 중 하나를 골라보세요!", aiSmileSprite),
         });
 
         _augmentSelected = false;

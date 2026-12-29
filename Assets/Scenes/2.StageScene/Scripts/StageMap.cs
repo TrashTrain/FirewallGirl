@@ -228,8 +228,11 @@ public class StageMap
 
     public float HealthScale(int room) => rooms[room].kind == RoomKind.Elite ? 1.5f : 1;
 
-    /// <summary>이겼을 때 고르는 증강의 수.</summary>
-    public int Picks(int room) => 1 + (chapter <= 2 && rooms[room].level == 2 ? 1 : 0);
+    /// <summary>이겼을 때 증강이 나올 확률(%). 보스는 이 값을 쓰지 않는다.</summary>
+    public int AugmentChance(int room) => (rooms[room].kind == RoomKind.Elite ? 60 : 25) + (chapter <= 2 && rooms[room].level == 2 ? 15 : 0);
+
+    /// <summary>이 칸에서 증강이 나오는가. 지도를 만들 때의 씨앗으로 정해져 이어하기로 다시 뽑을 수 없다.</summary>
+    public bool HasAugment(int room) => new Random(seed ^ (room + 1) * 7919).Next(100) < AugmentChance(room);
 
     /// <summary>끝낸 뒤 회복하는 최대 체력의 비율(%).</summary>
     public int HealPercent(int room) => rooms[room].kind == RoomKind.Repair ? 30 : chapter <= 2 && rooms[room].level == 1 ? 10 : 0;

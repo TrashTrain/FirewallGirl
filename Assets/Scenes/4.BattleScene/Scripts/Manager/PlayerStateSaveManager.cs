@@ -68,12 +68,43 @@ public class PlayerStateSaveManager
 
     // ─── 저장 데이터 생성 ─────────────────────────────────────────────────────
 
-    /// <summary>챕터의 덱을 정한 직후에만 저장한다. 전투나 지도 도중에는 저장하지 않으므로 이어하면 이 자리로 돌아온다.</summary>
-    public void SaveChapterStart() => Save(BuildSaveData());
+    /// <summary>
+    /// 전투에서 이겨 보상까지 받았을 때와 챕터의 덱을 정했을 때 저장한다.
+    /// 전투 도중에는 저장하지 않으므로, 이어하면 마지막으로 이긴 전투 다음으로 돌아온다.
+    /// </summary>
+    public void SaveProgress(bool pickDeck = false)
+    {
+        PlayerSaveData data = BuildSaveData();
+        data.pickDeck = pickDeck;
+        Save(data);
+        // 이어하기로 덱을 짠 뒤에는 새로 정한 덱을 첫 전투에서 되살린다.
+        if (PendingRestoreData != null) PendingRestoreData = data;
+    }
 
-    private static PlayerSaveData BuildSaveData()
+    /// <summary>저장한 챕터, 지도, 기록을 되돌린다. 아이는 첫 전투에서 만들어지므로 그때까지 기다린다. 저장이 없으면 null.</summary>
+    public PlayerSaveData Resume()
+    {
+        PlayerSaveData save = Load();
+        if (save == null) return null;
+        ChapterManager.instance.Initialize();
+        ChapterManager.instance.SetChapter(save.currentChapterId > 0 ? save.currentChapterId : 1);
+        StageSaveManager.ResetStage();
+        if (save.map != null && save.map.chapter == ChapterManager.instance.CurrentChapterId) StageSaveManager.Map = save.map;
+        else if (ChapterManager.instance.GetCurrentChapter().normalStageCount > 0)
+        {
+            // 지도가 없던 때의 저장은 새 지도에 이긴 횟수만 옮긴다.
+            StageSaveManager.Map.wins = save.clearedStageIds.Count;
+            StageSaveManager.Write();
+        }
+        RunRecord.Restore(save.record);
+        SetPendingRestore(save);
+        return save;
+    }
+
+    private PlayerSaveData BuildSaveData()
     {
         PlayerManager pm = PlayerManager.instance;
+        PlayerSaveData waiting = PendingRestoreData;
         var data = new PlayerSaveData
         {
             record = RunRecord.Current.Copy(),
@@ -81,7 +112,16 @@ public class PlayerStateSaveManager
         };
 
         // 새 게임의 첫 챕터에서는 아이가 첫 전투 때 만들어진다. 비워 두면 이어할 때 기본 능력치로 시작한다.
-        if (pm)
+        if (waiting != null)
+        {
+            data.currentHP = waiting.currentHP;
+            data.fullHP = waiting.fullHP;
+            data.baseStats = waiting.baseStats;
+            data.loopCount = waiting.loopCount;
+            data.augmentIds = waiting.augmentIds;
+            data.augmentTexts = waiting.augmentTexts;
+        }
+        else if (pm)
         {
             data.currentHP = pm.currentHP;
             data.fullHP = pm.MaxHP;

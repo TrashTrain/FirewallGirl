@@ -73,23 +73,8 @@ public class StageMgr : MonoBehaviour
 
     private void RestoreFromSaveFile()
     {
-        PlayerSaveData save = PlayerStateSaveManager.instance.Load();
-        if (save == null)
-        {
+        if (PlayerStateSaveManager.instance.Resume() == null)
             Debug.LogWarning("[StageMgr] 세이브 파일 불러오기 실패 — 새 게임 상태 유지");
-            return;
-        }
-        ChapterManager.instance.SetChapter(save.currentChapterId > 0 ? save.currentChapterId : 1);
-        StageSaveManager.ResetStage();
-        if (save.map != null && save.map.chapter == ChapterManager.instance.CurrentChapterId) StageSaveManager.Map = save.map;
-        else if (ChapterManager.instance.GetCurrentChapter().normalStageCount > 0)
-        {
-            // 지도가 없던 때의 저장은 새 지도에 이긴 횟수만 옮긴다.
-            Map.wins = save.clearedStageIds.Count;
-            StageSaveManager.Write();
-        }
-        RunRecord.Restore(save.record);
-        PlayerStateSaveManager.instance.SetPendingRestore(save);
     }
 
     // ── 고르기와 들어가기 ────────────────────────────────────────
