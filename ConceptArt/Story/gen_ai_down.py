@@ -10,7 +10,7 @@ CHARACTER (keep identical to reference 1): same face shape, orange eyes with tin
 POSE: {pose}
 COMPOSITION: one figure only, whole body, all hair and headset inside the frame with a margin on every side. Transparent background, no floor, no shadow, no text, no effects.'''
 
-# hug은 지금 게임에 있는 그림(Masters/AI_Down.png)이다. kneel은 사용 한도 때문에 아직 그리지 못했다.
+# 지금 게임에 있는 그림(Masters/AI_Down.png)은 kneel 자세다(gen_redraw.py의 AI_A). hug은 2026-12-30까지 쓰던 자세다.
 POSES = {
     'hug': '''Three-quarter view facing left. Sitting on the floor with both knees drawn up together in front of her and slightly to one side, arms loosely wrapped around her shins, shoulders dropped, head bowed and tilted a little. Eyes half closed looking down, eyebrows tilted sadly, small closed mouth hidden by or just above the collar. Twin tails fall down and pool on the floor around her. A few small scuff marks on the gloves and shoes. The mood is tired and sad but gentle. Modest, wholesome, all-ages.''',
     'kneel': '''she has collapsed to her knees. Three-quarter view facing left, camera at her eye level. Kneeling and sitting back on her folded lower legs, knees together on the floor pointing left, white socks and shoes folded behind and beside her. Both gloved hands rest limply on the floor in front of her knees, arms straight and tired, covering her lap. Shoulders dropped, back rounded, head bowed and tilted a little. Eyes half closed looking down, eyebrows tilted sadly, small closed mouth hidden by or just above the collar. Twin tails fall down and pool on the floor around her. A few small scuff marks on the gloves and shoes. The mood is tired and sad but gentle. Modest, wholesome, all-ages.''',

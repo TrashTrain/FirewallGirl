@@ -98,7 +98,7 @@ from PIL import ImageDraw
 TOP, HEIGHT = 24, 1011  # 위 여백, 화면에 서는 높이(1080p에서 1:1)
 INK = np.array((36, 36, 54.)); OUT = .7  # 그림에 이미 있는 윤곽선 바깥으로 덧대는 두께. 가장자리의 흐린 픽셀도 함께 정리한다
 AREA = {  # 표정이 바뀔 수 있는 얼굴 안쪽(340칸 기준). 여기서 원화와 달라진 부분만 바꾼다
-    'Flash': [(74, 112), (112, 118), (130, 112), (142, 66), (200, 62), (232, 102), (238, 140), (228, 200), (162, 260), (112, 222), (86, 165)]}
+    'Flash': [(90, 150), (130, 120), (145, 70), (165, 62), (205, 90), (245, 112), (245, 170), (232, 225), (185, 276), (125, 235), (98, 200)]}
 def drawing(who):
     a = np.array(Image.open(SRC + who + '.png').convert('RGBA')).astype(float); on = a[..., 3] > 110
     lab, n = nd.label(on, np.ones((3, 3))); size = np.bincount(lab.ravel()); on &= size[lab] > 60  # 떠 있는 점
@@ -112,11 +112,10 @@ def finish(rgb, on):
     p = np.array(im).astype('float32'); p[..., :3] *= p[..., 3:] / 255; size = round(im.width * s), HEIGHT
     p = np.dstack([np.array(Image.fromarray(p[..., k], 'F').resize(size, Image.LANCZOS)) for k in range(4)]); p[..., :3] *= 255 / np.maximum(p[..., 3:], 1)
     return Image.fromarray(p.clip(0, 255).astype('uint8'))
-done = {}
 for who, (cx, cy) in CENTER.items():
     art, on = drawing(who); face = np.s_[cy - S // 2:cy + S // 2, cx - S // 2:cx + S // 2]
     m = Image.new('L', (S, S)); ImageDraw.Draw(m).polygon(AREA[who], fill=1); area = np.array(m) > 0
-    o = art[face]; seen = on[face]
+    o = art[face]; seen = on[face]; finish(art, on).save(C + who + '_Default.png')  # 기본 얼굴은 원화 그대로
     for name in [k for k in FACES if k.startswith(who)]:
         g = Image.open(SRC + 'Faces/' + name + '.png').convert('RGBA').resize((S, S), Image.LANCZOS)
         def miss(k, dy, dx): t = fit(g, k, dy, dx); ok = seen & (t[..., 3] > 235) & ~area; return np.abs(t[..., :3] - o).mean(2)[ok].mean(), k, dy, dx
@@ -127,11 +126,7 @@ for who, (cx, cy) in CENTER.items():
         diff = np.abs(nd.gaussian_filter(np.where(seen[..., None], t - o, 0), (.8, .8, 0))).max(2)
         m = nd.binary_dilation(nd.binary_opening((diff > 20) & area), iterations=4) & area; lb, n = nd.label(m); z = np.bincount(lb.ravel()); m = nd.binary_fill_holes(m & (z[lb] > 70)) & seen
         f = nd.gaussian_filter(m.astype(float), .8)[..., None]; pic = art.copy(); pic[face] = o * (1 - f) + t * f
-        done[name] = pic; finish(pic, on).save(C + name + '.png'); print(name, [round(float(v), 3) for v in best], int(m.sum()))
-    if who == 'Flash':  # 차분한 걱정: 진심 어린 얼굴의 눈과 눈썹에 다문 입을 그려 넣는다
-        pic = done['Flash_Default'].copy(); q = pic[face]; q[:157] = done['Flash_Soft'][face][:157]; q[172:236, 122:208] = o[172:236, 122:208]
-        q[214:231, 128:143] = np.median(o[195:212, 140:180], (0, 1)); m = Image.new('L', (S * 4, S * 4)); ImageDraw.Draw(m).arc((4 * 137, 4 * 213, 4 * 169, 4 * 235), 200, 325, 255, 11)
-        f = np.array(m.resize((S, S), Image.LANCZOS))[..., None] / 255.; q[:] = q * (1 - f) + INK * f; finish(pic, on).save(C + 'Flash_Concern.png')
+        finish(pic, on).save(C + name + '.png'); print(name, [round(float(v), 3) for v in best], int(m.sum()))
 # ── 아카이브, 템포, 렌더, 코어: 원화 상반신을 배경 없이 잘라 쓰고, 확대해 고친 얼굴에서 달라진 부분만 얼굴 안쪽에 얹는다. ──
 SIDE = 884  # 원화에서 가져오는 높이. 화면 바닥까지 이어진다
 ADMIN = {  # 원화, 확대한 얼굴의 중심, 얼굴 안쪽 다각형(256칸 기준), 표정

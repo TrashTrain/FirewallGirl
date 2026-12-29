@@ -20,11 +20,11 @@
       "name": "플래시",
       "role": "administrator",
       "stage": 2,
-      "visual": "고글과 묶은 갈색 머리, 검은색과 빨간색 레이싱 슈트, 헬멧과 SSD",
+      "visual": "목에 건 고글과 묶은 갈색 머리, 검은색과 빨간색 레이싱 슈트, 어깨에 멘 헬멧과 SSD",
       "file": "ConceptArt/Story/Masters/Administrators/Flash.png",
       "width": 1024,
       "height": 1536,
-      "sha256": "2818dabc48a34e2e887da8ad41156f77e62c29fc60a4f2032885118c04f5b94b"
+      "sha256": "03ee6f773042252ffc1f26ad3ef8e82e45dfcd2b2c112f2721df0fbdbe7de66b"
     },
     {
       "id": "Tempo",
