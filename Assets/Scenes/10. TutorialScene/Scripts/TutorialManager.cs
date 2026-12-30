@@ -50,7 +50,6 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Tutorial Highlight")]
     [SerializeField] private TutorialHighlightController _highlight;
-    [SerializeField] private RectTransform augmentOptionsPanel; // 증강체 선택 옵션 패널 루트
 
     // ── 튜토리얼 전용 고정 핸드 ──────────────────────────────────
     [Header("Tutorial Hand")]
@@ -188,6 +187,64 @@ public class TutorialManager : MonoBehaviour
     }
 
     private void HandleAugmentSelected() => _augmentSelected = true;
+
+    // ── 강조 위치 맞추기 ─────────────────────────────────────────
+
+    private RectTransform _hpBar, _attack, _defense, _costLabel, _costText;
+
+    /// <summary>강조와 대화창의 기준 칸(TutorialPositions)을 실제 전투 UI에 맞춘다. 화면 비율이나 UI 배치가 바뀌어도 어긋나지 않는다.</summary>
+    private void LateUpdate()
+    {
+        if (battleUI == null || !battleUI.activeInHierarchy) return;
+        if (_hpBar == null)
+        {
+            _hpBar = FindBattleUI("PlayerHP", "HP");
+            _attack = FindBattleUI("PlayerAttackPower");
+            _defense = FindBattleUI("PlayerDefense");
+            _costLabel = FindBattleUI("PlayerCost", "CostLabel");
+            _costText = FindBattleUI("PlayerCost", "CostText");
+        }
+        Fit(hpBarTarget, 4, _hpBar);
+        // 공격력과 방어력은 아이콘보다 칸이 커서 크기는 두고 가운데만 맞춘다.
+        if (_attack != null) attackPowerUITarget.position = _attack.TransformPoint(_attack.rect.center);
+        if (_defense != null) defensePowerUITarget.position = _defense.TransformPoint(_defense.rect.center);
+        Fit(costUITarget, 3, _costLabel, _costText);
+        Fit(cardPanelTarget, 5, GetChildRects(battleCardHandGroup.transform));
+    }
+
+    private RectTransform FindBattleUI(string group, string child = null)
+    {
+        foreach (RectTransform rect in battleUI.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (rect.name != group) continue;
+            if (child == null) return rect;
+            foreach (RectTransform inner in rect.GetComponentsInChildren<RectTransform>(true))
+                if (inner.name == child) return inner;
+        }
+        Debug.LogWarning($"[Tutorial] 강조할 UI가 없습니다: {group}/{child}");
+        return null;
+    }
+
+    /// <summary>box를 targets 전체를 감싸는 크기로 맞춘다.</summary>
+    private static void Fit(RectTransform box, float padding, params RectTransform[] targets)
+    {
+        var corners = new Vector3[4];
+        Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+        foreach (RectTransform target in targets)
+        {
+            if (target == null) continue;
+            target.GetWorldCorners(corners);
+            foreach (Vector3 corner in corners)
+            {
+                Vector2 point = box.parent.InverseTransformPoint(corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+        }
+        if (min.x > max.x) return;
+        box.sizeDelta = max - min + Vector2.one * (padding * 2);
+        box.localPosition = (min + max) / 2;
+    }
 
     // ── 헬퍼 메서드 ──────────────────────────────────────────────
 
@@ -669,7 +726,10 @@ public class TutorialManager : MonoBehaviour
         });
 
         _augmentSelected = false;
-        if (augmentOptionsPanel != null) _highlight?.ShowGlowOnly(GetChildRects(augmentOptionsPanel));
+        // 보상 창은 실행할 때 만들어지므로 고를 수 있는 세 줄을 직접 찾는다.
+        var reward = FindObjectOfType<UpDownMgr>();
+        if (reward != null && reward.Card != null)
+            _highlight?.ShowGlowOnly(System.Array.ConvertAll(reward.Card, row => row.rectTransform));
         yield return new WaitUntil(() => _augmentSelected);
         _highlight?.HideAll();
 

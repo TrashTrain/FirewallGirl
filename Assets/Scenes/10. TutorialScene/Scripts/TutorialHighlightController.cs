@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// Sort Order가 높은 별도 Canvas에 부착해야 한다 (예: Screen Space Overlay, Sort Order 100).
 /// </summary>
 [RequireComponent(typeof(Canvas))]
+[DefaultExecutionOrder(200)] // 전투 HUD가 자리를 잡은 뒤에 맞춘다.
 public class TutorialHighlightController : MonoBehaviour
 {
     [Header("Spotlight")]
@@ -28,6 +29,8 @@ public class TutorialHighlightController : MonoBehaviour
     private RectTransform _spotRight;
 
     private readonly List<GameObject> _activeGlows = new List<GameObject>();
+    private readonly List<RectTransform> _glowTargets = new List<RectTransform>(); // _activeGlows와 같은 순서
+    private RectTransform _spotTarget;
 
     private void Awake()
     {
@@ -37,12 +40,26 @@ public class TutorialHighlightController : MonoBehaviour
         HideSpotlight();
     }
 
+    /// <summary>대상이 움직이거나 화면 크기가 바뀌어도 강조가 따라가게 한다.</summary>
+    private void LateUpdate()
+    {
+        if (_spotTarget != null) PositionSpotlight(_spotTarget);
+        for (int i = 0; i < _activeGlows.Count; i++)
+        {
+            RectTransform target = _glowTargets[i];
+            bool visible = target != null && target.gameObject.activeInHierarchy;
+            if (_activeGlows[i].activeSelf != visible) _activeGlows[i].SetActive(visible);
+            if (visible) PositionGlow((RectTransform)_activeGlows[i].transform, target);
+        }
+    }
+
     // ── 퍼블릭 API ────────────────────────────────────────────────
 
     /// <summary>스포트라이트(배경 어둡게) + 글로우 아웃라인을 단일 대상에 표시한다.</summary>
     public void ShowSpotlightWithGlow(RectTransform target)
     {
         if (target == null) return;
+        _spotTarget = target;
         PositionSpotlight(target);
         ClearGlows();
         CreateGlowFor(target);
@@ -121,6 +138,7 @@ public class TutorialHighlightController : MonoBehaviour
 
     private void HideSpotlight()
     {
+        _spotTarget = null;
         if (_spotTop    != null) _spotTop.gameObject.SetActive(false);
         if (_spotBottom != null) _spotBottom.gameObject.SetActive(false);
         if (_spotLeft   != null) _spotLeft.gameObject.SetActive(false);
@@ -129,7 +147,7 @@ public class TutorialHighlightController : MonoBehaviour
 
     // ── 글로우 오버레이 ───────────────────────────────────────────
 
-    private void CreateGlowFor(RectTransform target)
+    private void PositionGlow(RectTransform rootRect, RectTransform target)
     {
         Camera cam = _canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : _canvas.worldCamera;
 
@@ -149,6 +167,12 @@ public class TutorialHighlightController : MonoBehaviour
         Vector2 center = (blLocal + trLocal) * 0.5f;
         Vector2 size   = (trLocal - blLocal) + new Vector2(glowPadding * 2f, glowPadding * 2f);
 
+        rootRect.anchoredPosition = center;
+        rootRect.sizeDelta        = size;
+    }
+
+    private void CreateGlowFor(RectTransform target)
+    {
         var root = new GameObject("GlowOverlay", typeof(RectTransform));
         root.transform.SetParent(transform, false);
 
@@ -156,8 +180,7 @@ public class TutorialHighlightController : MonoBehaviour
         rootRect.anchorMin        = new Vector2(0.5f, 0.5f);
         rootRect.anchorMax        = new Vector2(0.5f, 0.5f);
         rootRect.pivot            = new Vector2(0.5f, 0.5f);
-        rootRect.anchoredPosition = center;
-        rootRect.sizeDelta        = size;
+        PositionGlow(rootRect, target);
 
         // 4개 테두리 스트립으로 사각형 아웃라인 구성
         AddBorderStrip(root.transform, "GlowTop",    new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f  ), new Vector2(0f,            glowBorderWidth));
@@ -169,6 +192,7 @@ public class TutorialHighlightController : MonoBehaviour
         pulse.Initialize(glowColor, root.GetComponentsInChildren<Image>());
 
         _activeGlows.Add(root);
+        _glowTargets.Add(target);
     }
 
     private static void AddBorderStrip(Transform parent, string stripName,
@@ -192,5 +216,6 @@ public class TutorialHighlightController : MonoBehaviour
             if (glow != null) Destroy(glow);
         }
         _activeGlows.Clear();
+        _glowTargets.Clear();
     }
 }

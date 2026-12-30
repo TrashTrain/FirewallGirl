@@ -23,6 +23,11 @@ public class GlowPulse : MonoBehaviour
         StartCoroutine(Pulse());
     }
 
+    private void OnEnable()
+    {
+        if (_images != null) StartCoroutine(Pulse()); // 꺼졌다 켜지면 다시 깜박인다.
+    }
+
     private IEnumerator Pulse()
     {
         float t = 0f;
