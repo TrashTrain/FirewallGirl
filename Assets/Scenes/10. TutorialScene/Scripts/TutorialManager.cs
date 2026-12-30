@@ -190,7 +190,7 @@ public class TutorialManager : MonoBehaviour
 
     // ── 강조 위치 맞추기 ─────────────────────────────────────────
 
-    private RectTransform _hpBar, _attack, _defense, _costText;
+    private RectTransform _hpBar, _attack, _defense, _cost;
 
     /// <summary>강조와 대화창의 기준 칸(TutorialPositions)을 실제 전투 UI에 맞춘다. 화면 비율이나 UI 배치가 바뀌어도 어긋나지 않는다.</summary>
     private void LateUpdate()
@@ -201,13 +201,13 @@ public class TutorialManager : MonoBehaviour
             _hpBar = FindBattleUI("PlayerHP", "HP");
             _attack = FindBattleUI("PlayerAttackPower");
             _defense = FindBattleUI("PlayerDefense");
-            _costText = FindBattleUI("PlayerCost", "CostText");
+            _cost = FindBattleUI("PlayerCost", "CostTray");
         }
         Fit(hpBarTarget, 4, _hpBar);
         // 공격력과 방어력은 아이콘보다 칸이 커서 크기는 두고 가운데만 맞춘다.
         if (_attack != null) attackPowerUITarget.position = _attack.TransformPoint(_attack.rect.center);
         if (_defense != null) defensePowerUITarget.position = _defense.TransformPoint(_defense.rect.center);
-        Fit(costUITarget, 3, _costText);
+        Fit(costUITarget, 3, _cost);
         Fit(cardPanelTarget, 5, GetChildRects(battleCardHandGroup.transform));
     }
 
