@@ -247,7 +247,7 @@ public partial class PlayerManager
     private void ResetSkills()
     {
         extraCombos = counter = powerSave = pendingDraw = battleVaccines = lostLastTurn = blocked = picks = 0;
-        pierce = keepDefense = false;
+        pierce = keepDefense = ultimateTired = false;
         acting = null;
         picking = CardSkill.None;
         activeModifiers.RemoveAll(mod => mod.fromCard);
@@ -327,6 +327,7 @@ public partial class PlayerManager
         if (counter > 0) add(Loc.F($"역추적\n공격을 막으면 막은 피해의 절반 + {counter}을 돌려줌"), true, counter);
         if (pendingDraw > 0) add(Loc.F($"백도어\n다음 턴에 카드 {pendingDraw}장 더 뽑음"), true, pendingDraw);
         if (powerSave > 0) add(Loc.F($"절전 모드\n남은 코스트를 최대 {powerSave}까지 다음 턴으로 넘김"), true, powerSave);
+        AddUltimateStatus(add);
         AddAugmentStatus(add);
     }
 }

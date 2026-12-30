@@ -3515,3 +3515,17 @@ Press the any button,Press any button,ボタンを押してください,按任�
 해상도,Resolution,解像度,分辨率,解析度
 전체 화면,Fullscreen,フルスクリーン,全屏,全螢幕
 창 모드,Windowed,ウィンドウ,窗口模式,視窗模式
+긴급 방수,Deluge,緊急放水,紧急放水,緊急放水
+"최대 수압, 개방!","Full pressure, release!",最大水圧、開放！,最大水压，释放！,最大水壓，釋放！
+사용 가능,READY,使用可能,可使用,可使用
+긴급 방수: 수압을 다시 채우는 중,Deluge: rebuilding water pressure,緊急放水：水圧を再充填中,紧急放水：正在恢复水压,緊急放水：正在恢復水壓
+"긴급 방수
+다음 턴 코스트 -{0}","Deluge
+Cost -{0} next turn","緊急放水
+次のターンのコスト -{0}","紧急放水
+下回合费用 -{0}","緊急放水
+下回合費用 -{0}"
+모든 적에게 방어력을 무시하고 <color=#FF8A76>{0} + 공격력의 {1}배</color> 피해 (지금 {2}),"Deal <color=#FF8A76>{0} + {1}x Attack</color> damage to all enemies, ignoring Defense (now {2})",すべての敵に防御力を無視して<color=#FF8A76>{0} + 攻撃力の{1}倍</color>のダメージ（現在 {2}）,无视防御力，对所有敌人造成<color=#FF8A76>{0} + 攻击力的{1}倍</color>伤害（当前 {2}）,無視防禦力，對所有敵人造成<color=#FF8A76>{0} + 攻擊力的{1}倍</color>傷害（目前 {2}）
+<color=#8FB0FF>다음 턴 코스트 -{0}</color>,<color=#8FB0FF>Cost -{0} next turn</color>,<color=#8FB0FF>次のターンのコスト -{0}</color>,<color=#8FB0FF>下回合费用 -{0}</color>,<color=#8FB0FF>下回合費用 -{0}</color>
+눌러서 사용합니다.,Click to use.,クリックで使用します。,点击即可使用。,點擊即可使用。
+카드를 조합하거나 적을 쓰러뜨리면 찹니다.,Fills when you combine cards or defeat enemies.,カードを組み合わせるか敵を倒すと溜まります。,组合卡牌或击败敌人时累积。,組合卡牌或擊敗敵人時累積。

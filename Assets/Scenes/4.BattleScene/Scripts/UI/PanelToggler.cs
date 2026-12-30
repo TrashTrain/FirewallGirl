@@ -9,7 +9,7 @@ public class PanelToggler : MonoBehaviour
     private void Update()
     {
         // ESC 키가 눌렸을 때 (한 번 누를 때마다 1회 실행)
-        if (Input.GetKeyDown(KeyCode.Escape) && !StoryPlayer.Playing)
+        if (Input.GetKeyDown(KeyCode.Escape) && !StoryPlayer.Playing && !UltimateCutscene.Playing)
         {
             TogglePanel();
         }

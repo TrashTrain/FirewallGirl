@@ -308,6 +308,14 @@ public sealed class AutoPlay : MonoBehaviour
         if (!Ready(player)) yield break;
         if (player.sequenceQueue.Count > 0) { player.ExecuteCombination(); yield return Rest(.8f); }
         if (!Ready(player)) yield break;
+        if (player.UltimateReady)
+        {
+            player.UseUltimate();
+            yield return null;
+            while (player && player.ResolvingTurn) yield return null;
+            yield return Rest(.5f);
+            if (!Ready(player)) yield break;
+        }
         if (assist && !lesson) Assist();
         yield return Rest(.5f);
         if (!Ready(player)) yield break;

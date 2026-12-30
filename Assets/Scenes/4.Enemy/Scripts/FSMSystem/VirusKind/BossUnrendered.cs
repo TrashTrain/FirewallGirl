@@ -1429,6 +1429,8 @@ public class BossUnrendered : Virus
     private IEnumerator CoBluescreenTimer()
     {
         yield return new WaitForSeconds(5f);
+        // 필살기를 쓰는 도중이면 끝난 뒤에 턴을 넘긴다. 그 사이에 넘기면 무시되어 턴이 끝나지 않는다.
+        while (PlayerManager.instance && PlayerManager.instance.ResolvingTurn) yield return null;
 
         _bluescreenUI?.Hide();
         _bluescreenCoroutine = null;

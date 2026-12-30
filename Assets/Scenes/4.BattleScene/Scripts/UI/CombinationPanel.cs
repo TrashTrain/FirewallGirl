@@ -53,6 +53,7 @@ public sealed class CombinationPanel : MonoBehaviour
         if (!PlayerManager.instance) return;
         PlayerManager.instance.executeCombinationBtn = execute;
         PlayerManager.instance.UpdateSequenceSummaryUI();
+        UltimateButton.Attach(transform);
     }
 
     private void OnDestroy() { if (Current == this) Current = null; }
@@ -64,6 +65,7 @@ public sealed class CombinationPanel : MonoBehaviour
 
     /// <summary>루트킷의 신호 교란 중에는 수치를 읽을 수 없다.</summary>
     public void Obscure(bool value) => details.alpha = value ? 0 : 1;
+    public bool Obscured => details.alpha <= 0;
 
     public void Show(CombinationPreview p)
     {

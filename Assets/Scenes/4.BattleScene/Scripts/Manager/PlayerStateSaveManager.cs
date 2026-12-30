@@ -118,6 +118,7 @@ public class PlayerStateSaveManager
             data.fullHP = waiting.fullHP;
             data.baseStats = waiting.baseStats;
             data.loopCount = waiting.loopCount;
+            data.ultimateCharge = waiting.ultimateCharge;
             data.augmentIds = waiting.augmentIds;
             data.augmentTexts = waiting.augmentTexts;
         }
@@ -127,6 +128,7 @@ public class PlayerStateSaveManager
             data.fullHP = pm.MaxHP;
             data.baseStats = pm.GetBaseStats();
             data.loopCount = pm.loopCount;
+            data.ultimateCharge = pm.UltimateCharge;
             // 증강체 ID 수집 (파일명 기반, " (Clone)" 제거)
             foreach (var aug in pm.activeAugments)
             {

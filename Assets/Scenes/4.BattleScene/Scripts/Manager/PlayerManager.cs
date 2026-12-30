@@ -541,6 +541,12 @@ public partial class PlayerManager : MonoBehaviour
         }
 
         AfterCombo(cardsToExecute.Count, !hasFakeCard, freeCombo);
+        if (!hasFakeCard)
+        {
+            bool strong = false;
+            foreach (float mult in multipliers.Values) strong |= mult >= UltimateCombo;
+            ChargeUltimate(cardsToExecute.Count + (strong ? 1 : 0));
+        }
         TurnCostSpent += price;
         currentCost -= price;
         sequenceQueue.Clear();
@@ -653,6 +659,7 @@ public partial class PlayerManager : MonoBehaviour
 
         SetBaseStats(data.baseStats);
         loopCount = data.loopCount;
+        UltimateCharge = data.ultimateCharge;
 
         // Inspector 노출 필드 동기화
         maxHP        = baseStats[(int)StatType.Health];
@@ -1035,6 +1042,8 @@ public partial class PlayerManager : MonoBehaviour
             pendingNextTurnCostPenalty = 0;
         }
 
+        PayUltimate();
+
         // 카드 효과로 예약된 다음 턴 한정 카드별 코스트 할인 적용 (예: 비용 절감)
         if (pendingNextTurnCostDiscountPerCard != 0)
         {
@@ -1400,6 +1409,7 @@ public partial class PlayerManager : MonoBehaviour
     public void TriggerVirusKilled(Virus killedVirus)
     {
         RunRecord.Current.kills++;
+        ChargeUltimate(1);
         GameAudio.Play("kill");
         BattleContext context = new BattleContext 
         {
@@ -1431,6 +1441,7 @@ public partial class PlayerManager : MonoBehaviour
         ResetTurnDeltaStats();
 
         ResetSkills();
+        ResetUltimate();
         loopCount = 0;
         RunRecord.Reset();
         activeAugments.Clear();

@@ -64,6 +64,7 @@ public class ChapterManager
     public void AdvanceChapter()
     {
         ResetChapterEffects();
+        if (PlayerManager.instance) PlayerManager.instance.ResetUltimate();
         CurrentChapterId++;
         StageSaveManager.ResetStage();
         IsChapterTransition = true;

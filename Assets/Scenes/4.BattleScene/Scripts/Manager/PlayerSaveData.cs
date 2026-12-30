@@ -20,6 +20,7 @@ public class PlayerSaveData
     public int highestCollection;
     public int frameDropStacks;
     public int loopCount;
+    public int ultimateCharge;
     public RunRecord record;
     // 보스를 쓰러뜨린 직후의 저장. 이어하면 지도 대신 다음 챕터의 덱 구성으로 간다.
     public bool pickDeck;
