@@ -144,10 +144,6 @@ public class CardDeckController : MonoBehaviour
                 GameObject newCard = Instantiate(cardPrefab, transform);
                 newCard.transform.localScale = Vector3.one * cardScale;
 
-                // 배틀 모드로 설정
-                CardController cc = newCard.GetComponent<CardController>();
-                if (cc != null) cc.currentMode = CardController.CardMode.Battle;
-
                 // 데이터 주입 (미리 클론된 데이터가 들어가므로 스탯 유지됨!)
                 PlayerCard pc = newCard.GetComponent<PlayerCard>();
                 if (pc != null) pc.cardData = cardData;

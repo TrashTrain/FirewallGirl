@@ -102,7 +102,7 @@ public sealed class RewardCard : MonoBehaviour, IPointerEnterHandler, IPointerEx
         return text;
     }
 
-    private static (string, Color) Kind(CardType type) => type switch
+    internal static (string name, Color color) Kind(CardType type) => type switch
     {
         CardType.Vaccine => (Loc.T("백신"), new Color32(216, 104, 12, 255)),
         CardType.Patch => (Loc.T("패치"), new Color32(47, 154, 80, 255)),

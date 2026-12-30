@@ -190,7 +190,7 @@ public sealed class AutoPlay : MonoBehaviour
         var deck = FindObjectOfType<DeckManager>();
         if (!deck) yield break;
         if (TutorialManager.instance == null) status = $"{ChapterManager.instance.CurrentChapterId}장 덱 구성";
-        var chosen = Get<List<CardController>>(deck, "selectedCards");
+        var chosen = Get<List<DeckTile>>(deck, "selectedCards");
         yield return Rest(chosen.Count == 0 ? .8f : .16f);
         if (!deck || !auto) yield break;
         if (chosen.Count >= deck.maxDeckSize)
@@ -200,9 +200,9 @@ public sealed class AutoPlay : MonoBehaviour
             yield return Rest(.5f);
             yield break;
         }
-        var free = new List<CardController>();
+        var free = new List<DeckTile>();
         foreach (Transform child in deck.collectionContainer)
-            if (child.TryGetComponent(out CardController card) && !chosen.Exists(c => c.originalCard == card)) free.Add(card);
+            if (child.TryGetComponent(out DeckTile card) && !chosen.Contains(card)) free.Add(card);
         if (free.Count == 0) yield break;
         deck.OnCardClicked(free[UnityEngine.Random.Range(0, free.Count)]);
         Moved("deck" + chosen.Count);

@@ -8,20 +8,6 @@ using UnityEngine.UI;
 
 public class CardController : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
-    public enum CardMode { Battle, DeckBuilding }
-
-    [Header("Card Mode")]
-    public CardMode currentMode = CardMode.Battle;
-
-    [Header("Deck Building Settings")]
-    public bool isSelected = false;
-    public bool isClone = false;
-    public CardController originalCard;
-    private DeckManager deckManager;
-    public float hoverScaleFactor = 1.2f; // 마우스 올렸을 때 확대 배율 (기존 크기 대비)
-    private Vector3 originScale;
-    private bool isHoveringDeckBuilder = false;
-    private bool isInteractable = true;
     [HideInInspector] public bool isLockedByTutorial = false;
     
     private RectTransform rect;
@@ -66,42 +52,12 @@ public class CardController : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     
     void Start()
     {
-        originScale = transform.localScale;
-
-        if (currentMode == CardMode.DeckBuilding && deckManager == null)
-        {
-            deckManager = FindObjectOfType<DeckManager>();
-        }
-        else if (currentMode == CardMode.Battle)
-        {
-            playerManager = FindObjectOfType<PlayerManager>();
-        }
-    }
-
-    // 덱 빌딩 모드 초기화용 함수 (DeckManager에서 카드 생성 직후 호출)
-    public void SetupForDeckBuilding(DeckManager manager)
-    {
-        currentMode = CardMode.DeckBuilding;
-        deckManager = manager;
+        playerManager = FindObjectOfType<PlayerManager>();
     }
 
     private void Update()
     {
-        if (currentMode == CardMode.DeckBuilding)
-        {
-            if (isHoveringDeckBuilder && isInteractable)
-            {
-                transform.localScale = Vector3.Lerp(transform.localScale, originScale * hoverScaleFactor, Time.deltaTime * 10f);
-            }
-            else
-            {
-                transform.localScale = Vector3.Lerp(transform.localScale, originScale, Time.deltaTime * 10f);
-            }
-        }
-        else if (currentMode == CardMode.Battle)
-        {
-            UpdateBattleVisuals();
-        }
+        UpdateBattleVisuals();
     }
     
     private void UpdateBattleVisuals()
@@ -132,101 +88,25 @@ public class CardController : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
     }
     
-    public void SetCollectionState(bool isActive)
-    {
-        isInteractable = isActive;
-        isSelected = !isActive; // 활성 상태면 선택 안 된 것, 비활성이면 선택된 것
-
-        if (background != null)
-        {
-            // 비활성(선택됨)이면 회색, 아니면 원래 색
-            background.color = isActive ? bgOriginColor : Color.gray;
-        }
-    }
-
     public void OnPointerClick(PointerEventData eventData)
     {
-        if (currentMode == CardMode.Battle)
-        {
-            if (isLockedByTutorial) return;
-            if (playerCard != null)
-            {
-                OnCardClicked?.Invoke();
-                playerCard.ShowDetailView();
-            }
-        }
-        // DeckBuilding 모드면 매니저에게 알림
-        else if (currentMode == CardMode.DeckBuilding && deckManager != null)
-        {
-            // if (!isInteractable) return;
-            
-            deckManager.OnCardClicked(this);
-        }
+        if (isLockedByTutorial || playerCard == null) return;
+        OnCardClicked?.Invoke();
+        playerCard.ShowDetailView();
     }
-    
+
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (currentMode == CardMode.Battle && playerCard != null)
-        {
-            if (isLockedByTutorial) return;
-            playerCard.ToggleHover(true); // HoverView 애니메이션과 함께 켜기
-            return;
-        }
-
-        if (currentMode == CardMode.DeckBuilding)
-        {
-            if (!isInteractable) return;
-            if (isClone) return;
-            
-            isHoveringDeckBuilder = true;
-
-            if (originScale == Vector3.zero)
-            {
-                originScale = transform.localScale;
-            }
-            
-            transform.localScale = originScale * hoverScaleFactor;
-
-            if (canvas != null)
-            {
-                canvas.overrideSorting = true;
-                canvas.sortingOrder = 100;
-            }
-        }
+        if (isLockedByTutorial || playerCard == null) return;
+        playerCard.ToggleHover(true); // HoverView 애니메이션과 함께 켜기
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (currentMode == CardMode.Battle)
-        {
-            if (isLockedByTutorial)
-            {
-                if (playerCard != null) playerCard.ToggleHover(false);
-                return;
-            }
-            if (!isDragging && playerCard != null)
-            {
-                playerCard.ToggleHover(false); // HoverView 부드럽게 끄기
-            }
-            return;
-        }
-
-        if (currentMode == CardMode.DeckBuilding)
-        {
-            if (!isHoveringDeckBuilder) return;
-            
-            isHoveringDeckBuilder = false;
-            
-            transform.localScale = originScale;
-            
-            if (canvas != null)
-            {
-                canvas.overrideSorting = false;
-                canvas.sortingOrder = 0;
-            }
-        }
+        // 튜토리얼이 잠근 동안에는 끌고 있던 카드도 닫는다.
+        if (playerCard != null && (isLockedByTutorial || !isDragging)) playerCard.ToggleHover(false);
     }
-    
+
     // public void OnBeginDrag(PointerEventData eventData)
     // {
     //     if (currentMode == CardMode.DeckBuilding) return;
