@@ -59,36 +59,131 @@ for name, shift in SHIFT.items():
     r[Y + 75:Y + 82, X + 38:X + 44] = full[Y + 75:Y + 82, X + 38:X + 44]  # 코
     Image.fromarray(r.astype('uint8')).save(C + f'AI_{name}.png')
 
-# 슬픔, 결심, 분노는 기본 얼굴의 눈을 그대로 두고 윗눈꺼풀의 기울기와 눈썹만 바꾼다. 좌표는 AI_Default.png 기준이다.
-# 눈꺼풀: 왼눈과 오른눈의 (x, y) 점. 눈썹: 왼쪽과 오른쪽의 (시작 x, 시작 y, 칸 수, 기울기). 마지막은 눈동자를 내리는 칸 수
-LIDS = {
-    'Sad': ([(268, 174), (272, 171), (277, 168), (282, 167)], [(294, 158.5), (298, 158), (304, 159.5), (309, 162), (314, 166)], (270, 160, 7, -.75), (289, 148, 7, .4), 1),
-    'Determined': ([(268, 165), (272, 165.5), (277, 167.5), (282, 170)], [(294, 161.5), (298, 159.5), (304, 157.5), (309, 157.5), (314, 162)], (271, 157, 7, .5), (289, 154, 7, -.75), 0),
-    'Angry': ([(268, 165), (272, 166.5), (277, 169.5), (282, 173)], [(294, 163.5), (298, 161), (304, 158.5), (309, 158), (314, 162)], (271, 158, 7, .75), (289, 156, 7, -.95), 0)}
-EYES = (268, 283, 164, 183), (294, 315, 153, 175)
+# 슬픔, 결심, 분노는 기본 얼굴의 눈을 한 칸씩 고쳐 그린다. 윗눈꺼풀은 기본 눈처럼 둥글게 흰자를 감싸고, 눈 밖으로 튀어나오지 않는다.
+# N 남색, W 흰자, A 눈동자, B 반사광, L 쌍꺼풀 선, 점은 살색. 눈썹은 왼쪽과 오른쪽의 (시작 x, 시작 y, 칸 수, 기울기)
+EYES = {'Angry': ((270, 155, 7, .6), (289, 153, 7, -.8), (269, 165, """
+NN............
+NNNNN.........
+.NNNNNNN......
+.NNNNNNNNNN...
+.NNWWNNNNNNNN.
+.NNWWAAANNNNN.
+.NNWWAAAAAANN.
+.NNWWAAAANNAA.
+.NNNWAAAANNAA.
+.NNWWWAAAAAAA.
+.NNNWWAAAABBB.
+..NNNWWAABWWB.
+..NN.WWWAABWWN
+......WWWWWWW.
+.......WWWWN..
+.......N.N.N..
+.........N...."""), (295, 156, """
+...........NNNN...
+........NNNNNNNN..
+......NNNNNNNNNNN.
+....NNNNNNAAWNNNNN
+..NNNNAAAAAAAWNNNN
+.NNWWAAAAAAAAWNNNN
+NNWWWAAAANAAAAWNNN
+NWWWWAAANNNAAAWNN.
+NWWWWAAANNNAAAW...
+.WWWWAAAANAAAAW...
+.WWWWWAAAABBBAW...
+..WWWWAAABWWBAW...
+..WWWWWAABWWBW....
+...WWWWWABBWWW....
+....WWWWWWWWW.N...
+......WWWWWN......
+.....N..N..N......
+.....N..N.........""")),
+        'Determined': ((270, 156, 7, .4), (289, 151, 7, -.65), (269, 164, """
+.NNNNN........
+NNNNNNNNN.....
+NNNNNNNNNNN...
+.NNWWWANNNNNN.
+NNWWWABBAANNN.
+NNWWWABBAAAN..
+NNWWWAAAAAAA..
+NNWWWAAAANNA..
+NNWWWAAAANNAA.
+NNNWWAAAAANAA.
+.NNWWWAAAAAAA.
+.NNNWWAAAABBB.
+..NNNWWAABWWB.
+..NN.WWWAABWWN
+......WWWWWWW.
+.......WWWWN..
+.......N.N.N..
+.........N...."""), (295, 155, """
+.........NNNNN....
+.....NNNNNNNNNNN..
+...NNNNNNNNNNNNN..
+..NNNNNAAAAAWNNNN.
+.NNWWAAAAAAAAWNNNN
+NNWWWAAABBAAAAWNNN
+NNWWWAAABBAAAAWNNN
+NWWWWAAAANAAAAWNNN
+NWWWWAAANNNAAAWNN.
+NWWWWAAANNNAAAW...
+.WWWWAAAANAAAAW...
+.WWWWAAAAABBBAW...
+..WWWWAAABWWBAW...
+..WWWWWAABWWBW....
+...WWWWWABBWWW....
+....WWWWWWWWW.N...
+......WWWWWN......
+.....N..N..N......
+.....N..N.........""")),
+        'Sad': ((270, 159, 7, -.7), (289, 147, 7, .4), (269, 163, """
+.......LLLL...
+.....LL.......
+........NNN...
+......NNNNNN..
+....NNNNWWNNN.
+..NNNNWWAAANN.
+.NNNWWWAAAAA..
+NNNWWWAABBAAA.
+NNWWWWAABBAAA.
+NNWWWWAAAANNA.
+.NNWWWAAAANNA.
+.NNWWWAAAAAAA.
+.NNNWWAAAABBB.
+..NNNWWAABWWB.
+..NN.WWWAABWWN
+......WWWWWWW.
+.......WWWWN..
+.......N.N.N..
+.........N...."""), (295, 154, """
+....LLLL..........
+........LL........
+...NNNNN..........
+..NNNNNNNNN.......
+.NNWWWNNNNNNN.....
+.NWWWWAAANNNNNN...
+NNWWWAAAAAAANNNN..
+NNWWWAABBAAAAWNNN.
+NWWWWAABBANAAAWNNN
+NWWWWAAAANNNAAWNNN
+NWWWWAAAANNNAAW.NN
+.WWWWAAAAANAAAW...
+.WWWWAAAAAABBBW...
+..WWWWAAAABWWBW...
+..WWWWWAAABWWB....
+...WWWWWAABBWW....
+....WWWWWWWWW.N...
+......WWWWWN......
+.....N..N..N......
+.....N..N........."""))}
+INK = {'N': NAVY, 'W': (239, 240, 236), 'A': AMBER, 'B': BLUE, 'L': LINE}
 bare = full[..., :3].copy(); bare[Y:Y + N, X:X + N] = blank
-near = lambda p, c: np.abs(p - c).sum(-1) < 40
-for name, (left, right, browl, browr, drop) in LIDS.items():
+for name, (browl, browr, *eyes) in EYES.items():
     out = bare.copy()
-    for side, ((x0, x1, y0, y1), pts) in enumerate(zip(EYES, (left, right))):
-        src = full[y0:y1, x0:x1, :3]; ball = np.zeros(src.shape[:2], bool)
-        for c in ((239, 240, 236), AMBER, BLUE): ball |= near(src, np.array(c))
-        ink = near(src, np.array(NAVY)); yy, xx = np.mgrid[y0:y1, x0:x1]
-        ball &= ~((xx > 311) | ((xx < 271) & (side == 0) & (yy > 176)))
-        pupil = ink & nd.binary_dilation(near(src, np.array(AMBER)), iterations=2) & (yy > (168 if side == 0 else 160)) & ((xx > 276) & (xx < 281) & (yy < 175) if side == 0 else (xx > 303) & (xx < 307) & (yy < 167))
-        ball |= pupil; white = np.array((239, 240, 236)); pic = src.copy()
-        if drop:  # 눈동자만 내리고 흰자와 아래 속눈썹은 제자리에 둔다
-            iris = ball & ~near(src, white); pic[iris] = white; ys, xs = np.where(iris); ok = ys + drop < len(src); ys, xs = ys[ok], xs[ok]; ok = ball[ys + drop, xs]; pic[ys[ok] + drop, xs[ok]] = src[ys[ok], xs[ok]]
-        lid = np.interp(np.arange(x0, x1), *zip(*pts)); keep = yy > lid
-        lower = ink & ~ball & (yy > lid + 1)
-        if side: lower &= (yy > 168) | (xx < 297) | (xx > 313)
-        out[y0:y1, x0:x1][ball & keep] = pic[ball & keep]; out[y0:y1, x0:x1][lower] = NAVY
-        cols = np.where((ball & keep).any(0))[0]; a, b = cols[0] + x0 - (2 if side == 0 else 1), cols[-1] + x0 + (2 if side == 0 else 4)
-        for x in range(a, min(b, x1)):  # 눈꼬리 쪽이 두꺼운 윗속눈썹
-            t = (x - a) / max(1, b - a); thick = round(1 + 1.9 * ((1 - t) if side == 0 else t) ** .6) if .06 < t < .97 else 1
-            top = round(np.interp(x, *zip(*pts))); out[top - thick + 2:top + 2, x] = NAVY
-    for bx, by, n, slope in (browl, browr):
-        brow_lines(out, (bx, by, n, slope))
+    for x0, y0, art in eyes:
+        for y, line in enumerate(art.strip('\n').splitlines()):
+            for x, k in enumerate(line):
+                if k in INK: out[y0 + y, x0 + x] = INK[k]
+    for spec in (browl, browr): brow_lines(out, spec)
     out[Y + 75:Y + 82, X + 38:X + 44] = full[Y + 75:Y + 82, X + 38:X + 44, :3]
     Image.fromarray(np.dstack([out, full[..., 3]]).astype('uint8')).save(C + f'AI_{name}.png')
 
@@ -179,6 +274,9 @@ def draw_lines(pic, bg, face):
     thick = nd.binary_dilation(nd.binary_opening(~bg, disk), iterations=2)  # 가는 머리카락과 칩의 핀은 색이 남도록 바깥쪽 위주로 칠한다
     w = (np.where(thick, IN, 1.5) - d + .5).clip(0, 1)[..., None]
     return pic * (1 - w) + INK * w, (d + OUT + .5).clip(0, 1)
+def cells(path):  # 원화 한 칸을 크게 확대해 그린 도트 그림을 칸마다 가운데 색 하나로 되돌린다. 번지지 않게 줄인다
+    g = np.array(Image.open(path).convert('RGB')).astype(float); s = len(g) / 256; q = [slice(int((i + .25) * s), max(int((i + .25) * s) + 1, int((i + .75) * s))) for i in range(256)]
+    return np.array([[np.median(g[q[y], q[x]].reshape(-1, 3), 0) for x in range(256)] for y in range(256)])
 for who, (src, (cx, cy), poly, names) in ADMIN.items():
     art = load(f'ConceptArt/Administrators/{src}.png', 'RGB'); bg = cutout(who, art, cx, cy)
     top = max(0, np.where(~bg.all(1))[0][0] - 24); cols = np.where((~bg[top:top + SIDE]).any(0))[0]; x0, x1 = cols[0] - 8, cols[-1] + 9
@@ -199,7 +297,7 @@ for who, (src, (cx, cy), poly, names) in ADMIN.items():
     for name in ['Default'] + names.split():
         pic = art.astype(float).copy()
         if name != 'Default':
-            try: g = np.array(Image.open(E + f'{who}_{name}.png').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(float)
+            try: g = cells(E + f'{who}_{name}.png') if who == 'Render' else np.array(Image.open(E + f'{who}_{name}.png').convert('RGB').resize((256, 256), Image.LANCZOS)).astype(float)
             except FileNotFoundError: continue
             o = pic[face]; best = min((np.abs(np.roll(g, (dy, dx), (0, 1)) - o)[30:226, 30:226].mean(), dy, dx) for dy in range(-4, 5) for dx in range(-4, 5)); g = np.roll(g, best[1:], (0, 1))
             d = np.abs(nd.gaussian_filter(g - o, (1, 1, 0))).max(2); same = area & (d < 10)
@@ -207,7 +305,9 @@ for who, (src, (cx, cy), poly, names) in ADMIN.items():
             d = np.abs(nd.gaussian_filter(g - o, (1, 1, 0))).max(2)
             m = nd.binary_dilation(nd.binary_opening((d > 14) & area), iterations=3) & area
             lb, n = nd.label(m); sz = nd.sum(m, lb, range(n + 1)); m = nd.binary_fill_holes(np.isin(lb, [j for j in range(1, n + 1) if sz[j] > 60]))
-            f = nd.gaussian_filter(m.astype(float), 1)[..., None]; pic[face] = o * (1 - f) + g * f
+            if name == 'Unmask':  # 머리카락 위에 남는 가는 가면 끝 선도 함께 지운다
+                for tip in ([(178, 98), (228, 76), (236, 84), (212, 164), (196, 150)], [(26, 134), (70, 134), (96, 196), (60, 188)]): m |= shape(tip, m.shape)
+            f = (m.astype(float) if who == 'Render' else nd.gaussian_filter(m.astype(float), 1))[..., None]; pic[face] = o * (1 - f) + g * f
         if who == 'Render':  # 어두운 머리와 옷 가장자리에 남은 작은 흰 점
             lb, n = nd.label((pic.min(2) > 120) & ~bg & (nd.distance_transform_edt(~bg) < 6), np.ones((3, 3))); sz = nd.sum(lb > 0, lb, range(n + 1))
             pic[nd.binary_dilation(np.isin(lb, np.where((sz > 0) & (sz < 26))[0]) & (lb > 0)) & ~bg & ~inner] = INK
