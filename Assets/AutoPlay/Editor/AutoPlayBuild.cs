@@ -15,12 +15,12 @@ public static class AutoPlayBuild
     {
         string product = PlayerSettings.productName;
         var mode = PlayerSettings.fullScreenMode;
-        bool background = PlayerSettings.runInBackground, resize = PlayerSettings.resizableWindow;
+        bool background = PlayerSettings.runInBackground;
         try
         {
             PlayerSettings.productName = "FirewallGirl_AutoPlay";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-            PlayerSettings.runInBackground = PlayerSettings.resizableWindow = true;
+            PlayerSettings.runInBackground = true;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
@@ -36,7 +36,6 @@ public static class AutoPlayBuild
             PlayerSettings.productName = product;
             PlayerSettings.fullScreenMode = mode;
             PlayerSettings.runInBackground = background;
-            PlayerSettings.resizableWindow = resize;
         }
     }
 }

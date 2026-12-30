@@ -3,18 +3,18 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 언어를 고르는 두 자리. 설정 창의 언어 줄과 작업 표시줄 시계 옆의 목록을 만든다.
+/// 설정 창의 언어, 화면 모드, 해상도 줄과 작업 표시줄 시계 옆의 언어 목록을 만든다.
 /// 장면의 글자를 번역하기 전에 만들어야 하므로 MainScreenBG.Awake에서 부른다.
 /// </summary>
 public sealed class LanguagePicker : MonoBehaviour
 {
-    private const float RowHeight = 54, ListWidth = 348;
+    private const float RowHeight = 54, ListWidth = 348, RowGap = 115;
 
     private static readonly string[] Marks = { "한", "EN", "日", "简", "繁" };
     private static readonly Color Ink = new Color32(22, 30, 70, 255), Paper = new Color32(236, 241, 252, 255), Blue = new Color32(56, 72, 220, 255),
         Line = new Color32(190, 200, 226, 255), Sky = new Color32(124, 199, 255, 255), Hot = new Color32(220, 232, 255, 255);
 
-    private TextMeshProUGUI current, mark;
+    private TextMeshProUGUI current, mark, mode, size;
     private GameObject list;
     private readonly Image[] rows = new Image[Loc.Names.Length];
     private readonly TextMeshProUGUI[] names = new TextMeshProUGUI[Loc.Names.Length];
@@ -23,42 +23,57 @@ public sealed class LanguagePicker : MonoBehaviour
     public static void Create(GameObject owner, RectTransform window, RectTransform screen, RectTransform taskbar)
     {
         var picker = owner.AddComponent<LanguagePicker>();
-        picker.BuildRow(window);
+        picker.BuildRows(window);
         picker.BuildList(screen, taskbar);
         picker.Show();
         Loc.Changed += picker.Show;
+        GameScreen.Changed += picker.Show;
     }
 
-    private void OnDestroy() => Loc.Changed -= Show;
+    private void OnDestroy()
+    {
+        Loc.Changed -= Show;
+        GameScreen.Changed -= Show;
+    }
 
     // ── 설정 창 ──────────────────────────────────────────────────
 
-    private void BuildRow(RectTransform window)
+    private void BuildRows(RectTransform window)
     {
-        // 창을 한 줄만큼 늘리고, 가운데를 기준으로 놓인 소리 조절 칸을 위로 올린다.
-        const float extra = 106;
+        // 창을 세 줄만큼 늘리고, 가운데를 기준으로 놓인 소리 조절 칸을 위로 올린다.
+        const float extra = 106 + RowGap * 2;
         window.sizeDelta += Vector2.up * extra;
         foreach (RectTransform child in window)
             if (child.anchorMin == Vector2.one * .5f && child.anchorMax == child.anchorMin) child.anchoredPosition += Vector2.up * (extra / 2);
 
+        current = Row(window, 1, "Language", "언어", step => Loc.Set((Loc.Index + step + Loc.Names.Length) % Loc.Names.Length));
+        mode = Row(window, 2, "ScreenMode", "화면 모드", _ => GameScreen.SetFull(!GameScreen.Full));
+        size = Row(window, 3, "Resolution", "해상도", GameScreen.Step);
+    }
+
+    /// <summary>효과음 아래 order번째에, 화살표로 값을 바꾸는 줄을 놓는다. 값을 적을 글자를 돌려준다.</summary>
+    private static TextMeshProUGUI Row(RectTransform window, int order, string label, string words, System.Action<int> change)
+    {
         var sample = (RectTransform)window.Find("SFX");
         var title = Instantiate(sample.gameObject, window, false).GetComponent<TextMeshProUGUI>();
-        title.name = "Language";
-        title.text = "언어";
-        title.rectTransform.anchoredPosition = sample.anchoredPosition + Vector2.down * 115;
+        title.name = label;
+        title.text = words;
+        title.rectTransform.anchoredPosition = sample.anchoredPosition + Vector2.down * (RowGap * order);
 
-        Image frame = StoryPlayer.Panel(window, "LanguageBox", Line);
+        Image frame = StoryPlayer.Panel(window, label + "Box", Line);
         StoryPlayer.Place(frame.rectTransform, Vector2.one * .5f, new Vector2(110, title.rectTransform.anchoredPosition.y), new Vector2(440, 54));
         Image paper = StoryPlayer.Panel(frame.transform, "Paper", Color.white);
         StoryPlayer.Place(paper.rectTransform, Vector2.one * .5f, Vector2.zero, new Vector2(436, 50));
-        current = Text(frame.transform, 30, Ink, Vector2.zero, new Vector2(300, 48), TextAlignmentOptions.Center);
-        Arrow(frame.transform, "◀", -190, -1);
-        Arrow(frame.transform, "▶", 190, 1);
+        Arrow(frame.transform, "◀", -190, () => change(-1));
+        Arrow(frame.transform, "▶", 190, () => change(1));
+        TextMeshProUGUI value = Text(frame.transform, 30, Ink, Vector2.zero, new Vector2(300, 48), TextAlignmentOptions.Center);
+        value.fontStyle = FontStyles.Bold; // 작은 해상도에서도 또렷하게
+        return value;
     }
 
-    private void Arrow(Transform parent, string shape, float x, int step)
+    private static void Arrow(Transform parent, string shape, float x, UnityEngine.Events.UnityAction press)
     {
-        Image back = Pressable(parent, "Arrow", Blue, () => Loc.Set((Loc.Index + step + Loc.Names.Length) % Loc.Names.Length));
+        Image back = Pressable(parent, "Arrow", Blue, press);
         StoryPlayer.Place(back.rectTransform, Vector2.one * .5f, new Vector2(x, 0), new Vector2(60, 54));
         Text(back.transform, 24, Color.white, Vector2.zero, new Vector2(60, 54), TextAlignmentOptions.Center).text = shape;
     }
@@ -111,6 +126,8 @@ public sealed class LanguagePicker : MonoBehaviour
     {
         current.text = Loc.Names[Loc.Index];
         mark.text = Marks[Loc.Index];
+        mode.text = Loc.T(GameScreen.Full ? "전체 화면" : "창 모드");
+        size.text = $"{GameScreen.Width} × {GameScreen.Height}";
         for (int i = 0; i < rows.Length; i++)
         {
             bool on = i == Loc.Index;
