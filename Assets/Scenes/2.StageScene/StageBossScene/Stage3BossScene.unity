@@ -4839,11 +4839,11 @@ PrefabInstance:
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[8].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 3b6921a5540aaa24ea7d5e7d9ce3cc89, type: 3}
+      objectReference: {fileID: 21300000, guid: fb8a2eec1ddde2a4291c8faaf233a354, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[9].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 3b6921a5540aaa24ea7d5e7d9ce3cc89, type: 3}
+      objectReference: {fileID: 21300000, guid: fb8a2eec1ddde2a4291c8faaf233a354, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[0].description
       value: "\uB367\uC50C\uC6B0\uAE30\n\uBC29\uC5B4\uB3C4\uB97C 5 \uD68D\uB4DD\uD569\uB2C8\uB2E4."
@@ -4851,31 +4851,31 @@ PrefabInstance:
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[10].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 8073e423cfb531a429e653bc058adba8, type: 3}
+      objectReference: {fileID: 21300000, guid: 21537652c62f41e4a89fa17a477388c0, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[11].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+      objectReference: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[12].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+      objectReference: {fileID: 21300000, guid: 263d7c47f1eb42daa19dc419bcffa74b, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[13].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: c5f2406129fc0644089047d425f2fa2a, type: 3}
+      objectReference: {fileID: 21300000, guid: c1c2176bd51a3c94bb0de5391ab8d305, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[14].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+      objectReference: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[15].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+      objectReference: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[16].iconSprite
       value: 
-      objectReference: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+      objectReference: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
     - target: {fileID: 5716941435176422974, guid: bfb183c32b915d1458374cb172a826e9, type: 3}
       propertyPath: stateIcons.Array.data[1].description
       value: "\uC9C1\uC811 \uACF5\uACA9\uC744 \uC900\uBE44\uC911\uC785\uB2C8\uB2E4."
@@ -5556,11 +5556,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffIcon: {fileID: 957151029}
   debuffIcon: {fileID: 430151087}
-  defaultBuffIconSprite: {fileID: 21300000, guid: 8073e423cfb531a429e653bc058adba8, type: 3}
-  defaultDebuffIconSprite: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
-  iconDefenseBan: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
-  iconLag: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
-  iconDotDamage: {fileID: 21300000, guid: 9891432105a81f34f81d3a91636ae149, type: 3}
+  defaultBuffIconSprite: {fileID: 21300000, guid: 21537652c62f41e4a89fa17a477388c0, type: 3}
+  defaultDebuffIconSprite: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
+  iconDefenseBan: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
+  iconLag: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
+  iconDotDamage: {fileID: 21300000, guid: d625ac4c61f708240bd3fede526b5a33, type: 3}
 --- !u!1 &1789587444
 GameObject:
   m_ObjectHideFlags: 0
