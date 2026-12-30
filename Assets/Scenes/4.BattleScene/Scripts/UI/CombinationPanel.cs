@@ -54,6 +54,7 @@ public sealed class CombinationPanel : MonoBehaviour
         PlayerManager.instance.executeCombinationBtn = execute;
         PlayerManager.instance.UpdateSequenceSummaryUI();
         UltimateButton.Attach(transform);
+        gameObject.AddComponent<TargetMark>();
     }
 
     private void OnDestroy() { if (Current == this) Current = null; }

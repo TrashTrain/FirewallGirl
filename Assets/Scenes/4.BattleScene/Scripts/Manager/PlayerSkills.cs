@@ -137,6 +137,8 @@ public partial class PlayerManager
         return foes;
     }
 
+    public IReadOnlyList<Virus> AliveFoes() => Foes();
+
     private static Virus Front()
     {
         var foes = Foes();

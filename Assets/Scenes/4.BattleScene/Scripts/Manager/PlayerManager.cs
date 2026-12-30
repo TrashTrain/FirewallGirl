@@ -1254,8 +1254,7 @@ public partial class PlayerManager : MonoBehaviour
             int remainingDamage = AttackPower;
             if (BossRootkitZero.Active && BossRootkitZero.Active.FlashActive) remainingDamage *= 2;
 
-            Virus[] enemies = FindObjectsOfType<Virus>();
-            System.Array.Sort(enemies, (a, b) => a.spawnNum.CompareTo(b.spawnNum));
+            Virus[] enemies = AttackOrder();
 
             for (int i = 0; i < enemies.Length; i++)
             {
