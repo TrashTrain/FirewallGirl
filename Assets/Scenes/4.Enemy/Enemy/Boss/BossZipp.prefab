@@ -371,8 +371,8 @@ MonoBehaviour:
   - {fileID: 5368261607086323737, guid: 8686617d91b6cd94ebe01dd85a1682b3, type: 3}
   - {fileID: 7750796116713643236, guid: ae71dc134fe945b40a5c035a1043964d, type: 3}
   phase1Sprite: {fileID: 21300000, guid: 5b1046ee66dc66b0a89a7685e95b2b49, type: 3}
-  phase2Sprite: {fileID: 21300000, guid: 5b1046ee66dc66b0a89a7685e95b2b49, type: 3}
-  phase3Sprite: {fileID: 21300000, guid: 5b1046ee66dc66b0a89a7685e95b2b49, type: 3}
+  phase2Sprite: {fileID: 21300000, guid: befffe2a439f6fbee0e6ceec153b9a14, type: 3}
+  phase3Sprite: {fileID: 21300000, guid: 5acca748cf6bd23e4a6b2f000de9ef75, type: 3}
 --- !u!61 &5475475581245915417
 BoxCollider2D:
   m_ObjectHideFlags: 0

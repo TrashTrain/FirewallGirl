@@ -44,6 +44,8 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 | 대상 | 공격 | 피격 | 행동 |
 |---|---|---|---|
 | 집행자 `Zipp` | Attack | Hit | Summon, Compress, Reform, Drain |
+| 집행자 페이즈 2 `ZippCoat` | Attack | Hit | Enter, Summon, Compress |
+| 집행자 페이즈 3 `ZippOpen` | Attack | Hit | Enter, Drain, Reform |
 | 망각 `Null` | Attack | Hit | Guard, Wave, Absorb, Desperate, Destruct |
 | 오버클럭과 분신 `Overclock` | Attack | Hit | Summon, Heat, Stun, Enhance, Overheat, Explode, Rampage, Reignite |
 | 인간형 `UnrenderedRender` | Attack | Hit | Chaos, Collapse, Copy |
@@ -67,3 +69,15 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 ### 다시 만들거나 추가하기
 
 원본 시트는 `Masters/Attack`과 `Masters/Motion`, 문구는 [MotionPrompts.md](MotionPrompts.md)에 있다. [Tools](Tools)에는 이번에 쓴 생성(`gen.py`), 변환(`pack.py`), 흔들림 측정과 보정(`stab.py`) 스크립트를 참고용으로 보관했다. 작업 폴더 경로에 맞춰 쓴 것이라 그대로 실행되지는 않는다. [BossSprites.json](BossSprites.json)의 `motions`에는 모션별 파일 경로가 있다.
+
+## 집행자.ZIP의 페이즈별 모습
+
+[미리보기](Preview/ZippForms.gif) · 자세 모음 [페이즈 2](Preview/ZippCoat.png) · [페이즈 3](Preview/ZippOpen.png)
+
+기준 그림은 `ConceptArt/Bosses/ZippPhases/A.png`다. 프로젝트 루트에서 차례로 실행한다.
+
+1. `Tools/zipp_forms_base.py`: 기준 그림을 160x160 대기 도트로 줄인다.
+2. `Tools/gen_zipp_forms.py [이름_시트...]`: 돌진, 기술, 변신·피격·쓰러짐 원본을 `Masters/ZippForms`에 그린다.
+3. `Tools/pack_zipp_forms.py`: 도트 시트, 대기 모션, 클립, `Zipp.controller`의 `Phase2*`, `Phase3*` 상태를 만든다. 다시 실행해도 GUID는 같다.
+
+모습은 `BossZipp.CoPhaseShift`가 바꾼다. 타격점은 `BossStrike.ZipCoat`와 `BossStrike.ZipOpen`에 있고, 변환할 때 출력되는 "타격 끝" 좌표에 맞춘다.

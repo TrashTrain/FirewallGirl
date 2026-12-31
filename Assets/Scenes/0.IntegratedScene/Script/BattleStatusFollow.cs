@@ -68,6 +68,11 @@ public sealed class BattleStatusFollow : MonoBehaviour
             lower = .73f * scale;
             upper = gpu.StatusTop * scale;
         }
+        else if (enemy is BossZipp)
+        {
+            // 모션 그림의 칸이 대기보다 커도 체력 바와 아이콘은 제자리에 둔다.
+            lower = upper = .8f * Mathf.Abs(target.transform.lossyScale.y);
+        }
         if (!Project(bounds.center - Vector3.up * lower, out Vector2 bottom) ||
             !Project(bounds.center + Vector3.up * upper, out Vector2 top)) return;
 

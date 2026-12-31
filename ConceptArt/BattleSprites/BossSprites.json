@@ -117,7 +117,79 @@
         ],
         "frameCount": 6,
         "seconds": 0.36
-      }
+      },
+      "forms": [
+        {
+          "id": "ZippCoat",
+          "phase": 2,
+          "art": "ConceptArt/Bosses/ZippPhases/A.png",
+          "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/ZippCoat_Left.png",
+          "idle": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Idle.png",
+          "fall": "Assets/Resources/Fall/ZippCoat.png",
+          "motions": {
+            "Attack": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Rush.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Rush.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippCoat_Rush.png"
+            },
+            "Hit": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Hit.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Hit.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippCoat_Misc.png"
+            },
+            "Enter": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Enter.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Enter.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippCoat_Misc.png"
+            },
+            "Summon": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Summon.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Summon.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippCoat_Cast.png"
+            },
+            "Compress": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Compress.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippCoat_Compress.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippCoat_Cast.png"
+            }
+          }
+        },
+        {
+          "id": "ZippOpen",
+          "phase": 3,
+          "art": "ConceptArt/Bosses/ZippPhases/A.png",
+          "left": "Assets/Scenes/4.Enemy/Enemy/Image/Boss/ZippOpen_Left.png",
+          "idle": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Idle.png",
+          "fall": "Assets/Resources/Fall/ZippOpen.png",
+          "motions": {
+            "Attack": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Rush.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Rush.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippOpen_Rush.png"
+            },
+            "Hit": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Hit.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Hit.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippOpen_Misc.png"
+            },
+            "Enter": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Enter.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Enter.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippOpen_Misc.png"
+            },
+            "Drain": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Drain.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Drain.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippOpen_Cast.png"
+            },
+            "Reform": {
+              "sheet": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Reform.png",
+              "clip": "Assets/Scenes/4.Enemy/Animation/Boss/ZippOpen_Reform.anim",
+              "master": "ConceptArt/BattleSprites/Masters/ZippForms/ZippOpen_Cast.png"
+            }
+          }
+        }
+      ]
     },
     {
       "id": "Null",

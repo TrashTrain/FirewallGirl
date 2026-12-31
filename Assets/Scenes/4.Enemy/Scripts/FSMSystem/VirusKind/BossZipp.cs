@@ -12,7 +12,14 @@ public class BossZipp : Virus
     public Sprite phase2Sprite; // 사람과 비슷한 형태
     public Sprite phase3Sprite; // 지퍼가 열린 검은색 형체
 
-    protected override BossStrike Strike => BossStrike.Zip;
+    // 모습은 변신 모션이 시작될 때 바뀐다. 그때까지의 피격은 이전 모습으로 재생한다.
+    private int _form = 1;
+    private Coroutine _shift;
+
+    protected override string IdleStateName => _form == 1 ? base.IdleStateName : "Base Layer.Phase" + _form;
+    protected override string AttackStateName => _form == 1 ? base.AttackStateName : MotionStateName("Attack");
+    protected override string MotionStateName(string motion) => _form == 1 ? base.MotionStateName(motion) : IdleStateName + motion;
+    protected override BossStrike Strike => _form switch { 1 => BossStrike.Zip, 2 => BossStrike.ZipCoat, _ => BossStrike.ZipOpen };
 
     private int _currentPhase = 1;
     private int _turnInPhase = 0; // 현재 페이즈에서 진행된 턴 수
@@ -82,22 +89,27 @@ public class BossZipp : Virus
 
         _currentPhase = next;
         _turnInPhase = 0;
-        ChangeSprite(next == 2 ? phase2Sprite : phase3Sprite);
         Debug.Log($"[BossZipp] {next}페이즈 진입");
-        StartCoroutine(CoPhaseShift(next == 2 ? "Reform" : "Summon"));
+        if (_shift != null) StopCoroutine(_shift);
+        _shift = StartCoroutine(CoPhaseShift(next));
         // 적 턴에 바뀌면 턴이 끝날 때 다음 행동을 정하므로 여기서는 플레이어 턴에만 다시 정한다.
         if (GameManager.PlayerTurn) RollNextActionAndUpdateIcon();
     }
 
-    // 2페이즈는 폴더를 두르고, 3페이즈는 지퍼를 활짝 연다. 끝날 때까지 다음 행동을 미룬다.
-    private IEnumerator CoPhaseShift(string motion)
+    // 2페이즈는 코트를 목까지 잠그고, 3페이즈는 지퍼가 터지며 본체가 쏟아져 나온다. 끝날 때까지 다음 행동을 미룬다.
+    private IEnumerator CoPhaseShift(int form)
     {
-        HoldAction(HitLength + MotionLength + .1f);
+        const float gather = .6f, release = .5f;
+        HoldAction(HitLength + gather + release + .1f);
         yield return new WaitForSeconds(HitLength);
-        yield return CoMotionWindup(motion);
+        while (AttackHome.HasValue) yield return null; // 공격하다가 반사 피해를 받았으면 돌아온 뒤 변신한다.
+        _form = form;
+        ChangeSprite(form == 2 ? phase2Sprite : phase3Sprite);
+        yield return CoMotionRange("Enter", 0f, .499f, gather);
         if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
         GameAudio.Play("buff");
-        yield return CoMotionRecover();
+        yield return CoMotionRange("Enter", .5f, 1f, release);
+        _shift = null;
     }
 
     // 이미지를 교체하는 공통 함수

@@ -29,6 +29,8 @@ public readonly struct BossStrike
     public static readonly BossStrike RootSpell = new(0, 0, 0, 0, 0, 0, 0, new Color32(255, 32, 89, 255));
     public static readonly BossStrike RootCube = new(0, 0, 0, 0, 0, 0, 0, new Color32(255, 178, 36, 255));
     public static readonly BossStrike Zip = new(86, -10, .27f, .10f, 8, .07f, .23f, new Color32(255, 184, 35, 255));
+    public static readonly BossStrike ZipCoat = new(78, 12, .25f, .09f, 5, .07f, .23f, new Color32(255, 184, 35, 255));
+    public static readonly BossStrike ZipOpen = new(102, 0, .32f, .11f, 10, .10f, .27f, new Color32(255, 184, 35, 255));
     public static readonly BossStrike Null = new(107, -9, .33f, .11f, -6, .08f, .26f, new Color32(255, 33, 104, 255));
     public static readonly BossStrike Overclock = new(72, 10, .32f, .12f, 7, .09f, .26f, new Color32(255, 83, 18, 255));
     public static readonly BossStrike Render = new(79, 6, .25f, .11f, 9, .07f, .23f, Violet);
