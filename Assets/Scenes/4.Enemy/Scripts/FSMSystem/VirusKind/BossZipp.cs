@@ -50,18 +50,11 @@ public class BossZipp : Virus
         }
         else if (_currentPhase == 2)
         {
-            if (_turnInPhase <= 2)
-            {
-                NextAction = State.Idle; // 진입 후 2턴간 대기
-            }
-            else
-            {
-                // 3가지 행동 완전 랜덤
-                int rand = Random.Range(0, 3);
-                if (rand == 0) NextAction = State.Atk;
-                else if (rand == 1) NextAction = State.Sup;
-                else NextAction = State.Def;
-            }
+            // 3가지 행동 완전 랜덤
+            int rand = Random.Range(0, 3);
+            if (rand == 0) NextAction = State.Atk;
+            else if (rand == 1) NextAction = State.Sup;
+            else NextAction = State.Def;
         }
         else if (_currentPhase == 3)
         {
