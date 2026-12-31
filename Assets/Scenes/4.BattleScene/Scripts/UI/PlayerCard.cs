@@ -280,6 +280,7 @@ public class PlayerCard : MonoBehaviour
                 hideHoverCoroutine = null;
             }
             hoverView.SetActive(true);
+            LiftHover();
         }
         else
         {
@@ -291,9 +292,46 @@ public class PlayerCard : MonoBehaviour
         }
     }
     
+    // 왼쪽 아래의 필살기 칸과 겹치는 카드는 정보를 그 칸 위로 올리고 맨 앞에 그린다.
+    private const float HoverGap = 8f, HoverGrace = .15f, LiftedGrace = .45f;
+    private Vector2? hoverHome;
+    private bool lifted;
+
+    private void LiftHover()
+    {
+        var view = (RectTransform)hoverView.transform;
+        hoverHome ??= view.anchoredPosition;
+        view.anchoredPosition = hoverHome.Value;
+        lifted = false;
+        RectTransform area = UltimateButton.Area;
+        if (area && area.gameObject.activeInHierarchy)
+        {
+            // 화면 비율과 카드 크기가 달라도 맞도록 필살기 칸의 좌표로 비교한다.
+            var corners = new Vector3[4];
+            view.GetWorldCorners(corners);
+            Vector2 low = area.InverseTransformPoint(corners[0]), high = area.InverseTransformPoint(corners[2]);
+            Rect box = area.rect;
+            float rise = box.yMax + HoverGap - low.y;
+            if (low.x < box.xMax && high.x > box.xMin && high.y > box.yMin && rise > 0)
+            {
+                lifted = true;
+                view.position += area.TransformVector(0, rise, 0);
+            }
+        }
+        if (!hoverView.TryGetComponent(out Canvas front))
+        {
+            if (!lifted) return;
+            front = hoverView.AddComponent<Canvas>();
+            hoverView.AddComponent<GraphicRaycaster>();
+        }
+        front.overrideSorting = lifted;
+        if (lifted) front.sortingOrder = GetComponentInParent<Canvas>().rootCanvas.sortingOrder + 1;
+    }
+
     private IEnumerator HideHoverDelayed()
     {
-        yield return new WaitForSeconds(0.15f); // 0.15�� ���� �ð� (�ʿ信 ���� ����)
+        // 올라간 정보까지 마우스를 옮기는 동안 닫히지 않게 조금 더 기다린다.
+        yield return new WaitForSeconds(lifted ? LiftedGrace : HoverGrace);
         hoverView.SetActive(false);
         hideHoverCoroutine = null;
     }
@@ -303,6 +341,7 @@ public class PlayerCard : MonoBehaviour
         if (detailView == null || detailView.activeSelf) return;
 
         ToggleHover(false); // �� â�� ������ ȣ���� ��
+        if (lifted && hoverView) hoverView.SetActive(false); // 큰 창 앞에 남지 않게 바로 닫는다.
         detailView.SetActive(true);
         
         // �ϴ� �г�(���̾ƿ� �׷�)�� ������ ���� �ʵ��� ĵ���� �ֻ������ �θ� �̵�

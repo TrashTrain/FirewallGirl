@@ -1555,6 +1555,7 @@ public class BossUnrendered : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         CleanupEffects();
         VirusSpawn.instance.SetDiscountVirusCount();
 

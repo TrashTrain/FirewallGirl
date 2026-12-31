@@ -226,6 +226,14 @@ public class Fragment : Virus
         base.OnDeath();
     }
 
+    // 겹쳐 둔 파편도 함께 쓰러진다.
+    protected override void ShowFall(SpriteRenderer body)
+    {
+        foreach (var copy in _extraSprites)
+            if (copy && copy.gameObject.activeInHierarchy) EnemyFall.Play(copy);
+        base.ShowFall(body);
+    }
+
     private IEnumerator CoResplit()
     {
         _phase = Phase.Split;

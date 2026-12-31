@@ -70,6 +70,7 @@ public class VirusSpawn : MonoBehaviour
         {
             enemyUIController[virusIdx].panel.SetActive(true);
             virus.enemyUIController = enemyUIController[virusIdx];
+            SortStatus();
             virus.InitData();
             if (IsNormalStage) Strengthen(virus.virusData);
             if (virus.enemyUIController.TryGetComponent(out BattleStatusFollow status))
@@ -103,6 +104,17 @@ public class VirusSpawn : MonoBehaviour
         }
     }
 
+    // 상태 UI도 더 아래에 선 적의 것을 앞에 그린다. 위쪽 적의 체력 바가 아래쪽 적의 행동 아이콘을 덮지 않는다.
+    void SortStatus()
+    {
+        var order = Enumerable.Range(0, Mathf.Min(spawns.Count, enemyUIController.Count))
+                              .Where(i => spawns[i] && enemyUIController[i])
+                              .OrderByDescending(i => spawns[i].position.y).Select(i => enemyUIController[i].transform).ToList();
+        if (order.Count == 0 || order.Any(ui => ui.parent != order[0].parent)) return;
+        var places = order.Select(ui => ui.GetSiblingIndex()).OrderBy(place => place).ToList();
+        for (int i = 0; i < order.Count; i++) order[i].SetSiblingIndex(places[i]);
+    }
+
     // 정예, 감염, 열처럼 지도에서 정해진 만큼 적을 강하게 한다.
     static void Strengthen(VirusData data)
     {
@@ -123,6 +135,21 @@ public class VirusSpawn : MonoBehaviour
                 Destroy(spawns[i].GetChild(0).gameObject);
             }
         }
+    }
+
+    /// <summary>혼자 나온 일반 몬스터의 크기. 보스가 부른 몬스터도 이보다 커지지 않는다.</summary>
+    public const float AloneSize = 2.9f;
+
+    /// <summary>그림의 긴 변이 limit이 되도록 자리의 배율을 정한다.</summary>
+    /// <param name="shrinkOnly">참이면 큰 그림만 줄인다.</param>
+    public void FitSlot(int slot, GameObject prefab, float limit, bool shrinkOnly = false)
+    {
+        var art = prefab.GetComponent<Virus>().virusObjectSO.virusImage;
+        if (!art) return;
+        Vector2 size = Vector2.Scale(art.bounds.size, prefab.transform.localScale);
+        size = Vector2.Scale(size, spawns[slot].parent.lossyScale);
+        float scale = limit / Mathf.Max(size.x, size.y);
+        spawns[slot].localScale = Vector3.one * (shrinkOnly ? Mathf.Min(1f, scale) : scale);
     }
 
     // 필드에 랜덤 몬스터 스폰
@@ -154,14 +181,7 @@ public class VirusSpawn : MonoBehaviour
                 spawns[slot].localPosition = Vector3.Lerp(bottom, spawns[slot].localPosition, .52f);
             }
             // Fit the whole sprite inside its own slot. Keep the original scene anchors.
-            var art = prefab.GetComponent<Virus>().virusObjectSO.virusImage;
-            if (art)
-            {
-                Vector2 size = Vector2.Scale(art.bounds.size, prefab.transform.localScale);
-                size = Vector2.Scale(size, spawns[slot].parent.lossyScale);
-                float limit = roster.Length == 1 ? 2.9f : 2.18f;
-                spawns[slot].localScale = Vector3.one * (limit / Mathf.Max(size.x, size.y));
-            }
+            FitSlot(slot, prefab, roster.Length == 1 ? AloneSize : 2.18f);
             SpawnVirus(slot, prefab);
         }
         GameManager.Instance.enemyCount = roster.Length;

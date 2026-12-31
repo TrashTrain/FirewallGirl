@@ -2549,23 +2549,23 @@ is also <color=#4152E5>doubled</color>","カード1枚だけでコンボする�
 下降數值也 <color=#4152E5>2倍</color>"
 전염성 백신,Contagious Vaccine,感染するワクチン,传染性疫苗,傳染性疫苗
 "쓰러진 적의 남은 <color=#E24E3A>검역</color>이
-맨 앞 적에게 옮겨 감
+고른 적에게 옮겨 감
 
 옮겨 갈 때마다
 체력 <color=#4152E5>-2</color>","A fallen enemy's leftover <color=#E24E3A>Quarantine</color>
-moves to the front enemy
+moves to the chosen enemy
 
 Each time it moves,
 HP <color=#4152E5>-2</color>","倒れた敵に残った <color=#E24E3A>隔離</color> が
-先頭の敵に移る
+選んだ敵に移る
 
 移るたびに
 HP <color=#4152E5>-2</color>","倒下敌人剩余的<color=#E24E3A>隔离</color>
-转移到最前方的敌人
+转移到选中的敌人
 
 每次转移
 生命 <color=#4152E5>-2</color>","倒下敵人剩餘的<color=#E24E3A>隔離</color>
-轉移到最前方的敵人
+轉移到選中的敵人
 
 每次轉移
 生命 <color=#4152E5>-2</color>"

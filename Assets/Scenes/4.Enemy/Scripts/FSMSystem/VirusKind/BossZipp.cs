@@ -72,25 +72,39 @@ public class BossZipp : Virus
         }
     }
 
-    // 턴이 돌아올 때마다 체력 비율을 체크해 페이즈를 넘기고 외형을 변경합니다.
+    // 체력이 기준까지 내려간 순간 페이즈를 넘긴다. 카드, 사격, 검역 피해가 모두 이곳을 지난다.
+    public override int ApplyDamage(int damage)
+    {
+        int remaining = base.ApplyDamage(damage);
+        if (virusData.CurHpCnt > 0) CheckPhaseTransition();
+        return remaining;
+    }
+
+    // 한 번에 크게 맞으면 2페이즈를 건너뛴다. 회복해도 이전 페이즈로 돌아가지 않는다.
     private void CheckPhaseTransition()
     {
         float hpRatio = (float)virusData.CurHpCnt / virusData.HpCnt;
+        int next = hpRatio <= 0.25f ? 3 : hpRatio <= 0.5f ? 2 : 1;
+        if (next <= _currentPhase) return;
 
-        if (_currentPhase == 1 && hpRatio <= 0.5f)
-        {
-            _currentPhase = 2;
-            _turnInPhase = 0;
-            ChangeSprite(phase2Sprite); // 💡 2페이즈 이미지로 변경
-            Debug.Log("보스 2페이즈 진입! 외형이 사람과 비슷한 형태로 변합니다.");
-        }
-        else if (_currentPhase == 2 && hpRatio <= 0.25f)
-        {
-            _currentPhase = 3;
-            _turnInPhase = 0;
-            ChangeSprite(phase3Sprite); // 💡 3페이즈 이미지로 변경
-            Debug.Log("보스 3페이즈 진입! 지퍼가 개방되며 검은색 형체로 변합니다.");
-        }
+        _currentPhase = next;
+        _turnInPhase = 0;
+        ChangeSprite(next == 2 ? phase2Sprite : phase3Sprite);
+        Debug.Log($"[BossZipp] {next}페이즈 진입");
+        StartCoroutine(CoPhaseShift(next == 2 ? "Reform" : "Summon"));
+        // 적 턴에 바뀌면 턴이 끝날 때 다음 행동을 정하므로 여기서는 플레이어 턴에만 다시 정한다.
+        if (GameManager.PlayerTurn) RollNextActionAndUpdateIcon();
+    }
+
+    // 2페이즈는 폴더를 두르고, 3페이즈는 지퍼를 활짝 연다. 끝날 때까지 다음 행동을 미룬다.
+    private IEnumerator CoPhaseShift(string motion)
+    {
+        HoldAction(HitLength + MotionLength + .1f);
+        yield return new WaitForSeconds(HitLength);
+        yield return CoMotionWindup(motion);
+        if (CameraShake.Instance) CameraShake.Instance.ShakeImpact();
+        GameAudio.Play("buff");
+        yield return CoMotionRecover();
     }
 
     // 이미지를 교체하는 공통 함수
@@ -223,6 +237,7 @@ public class BossZipp : Virus
         GameObject prefabToSpawn = randomVirusPrefabs[rand];
 
         // 스포너에게 특정 위치(spawnIndex)에 특정 몬스터(prefabToSpawn)를 소환하라고 명령
+        VirusSpawn.instance.FitSlot(spawnIndex, prefabToSpawn, VirusSpawn.AloneSize, true);
         VirusSpawn.instance.SpawnVirus(spawnIndex, prefabToSpawn);
 
         // 💡 [선택사항] 몬스터가 늘어났으므로 GameManager의 적 숫자도 올려줍니다 (스테이지 클리어 판정 오류 방지)
@@ -275,6 +290,7 @@ public class BossZipp : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         VirusSpawn.instance.SetDiscountVirusCount();
 
         if (VirusSpawn.instance.virusCnt <= 0)

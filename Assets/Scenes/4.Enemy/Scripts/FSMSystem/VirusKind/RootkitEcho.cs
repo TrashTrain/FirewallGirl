@@ -44,6 +44,7 @@ public sealed class RootkitEcho : RootkitCaster
 
     protected override void OnDeath()
     {
+        PlayFall();
         owner.EchoKilled();
         Dismiss();
     }

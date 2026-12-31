@@ -149,6 +149,7 @@ public class OverclockDecoy : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         // 플레이어가 처치: 본체에 패널티 알림 (virusCnt는 여기서 줄이지 않음)
         _boss?.OnDecoyExpired(selfDestructed: false);
 

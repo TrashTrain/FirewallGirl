@@ -80,6 +80,7 @@ public class BombVirus : Virus
         yield return new WaitForSeconds(0.5f);
 
         // 2. µ¥¹ÌÁö¸¦ ÁØ ÈÄ ¸ó½ºÅÍ º»ÀÎ »ç¸Á Ã³¸®
+        SkipFall(); // ì´ë¯¸ í„°ì¡Œë‹¤.
         ApplyDamage(9999);
     }
 }

@@ -389,6 +389,7 @@ public class BossNull : Virus
             {
                 yield return CoMotionWindup("Destruct");
                 yield return CoMotionRecover(0.78f); // 파편이 흩어진 채로 사라진다.
+                SkipFall();
                 _desperateActive = false;
                 OnDeath();
                 yield break;
@@ -409,6 +410,7 @@ public class BossNull : Virus
             {
                 yield return CoMotionWindup("Destruct");
                 yield return CoMotionRecover(0.78f); // 파편이 흩어진 채로 사라진다.
+                SkipFall();
                 _desperateActive = false;
                 OnDeath();
             }
@@ -700,6 +702,7 @@ public class BossNull : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         // PlayerManager에 적용했던 디버프/버프 모두 복원
         if (_costDebuffApplied)
             PlayerManager.instance.AddPermanentStat(StatType.Cost, 1);

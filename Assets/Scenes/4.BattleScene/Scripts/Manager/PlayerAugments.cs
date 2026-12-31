@@ -122,11 +122,12 @@ public partial class PlayerManager
         currentHP = Mathf.Min(before, MaxHP);
     }
 
-    /// <summary>쓰러진 적에게 남은 검역을 맨 앞 적에게 옮긴다.</summary>
+    /// <summary>쓰러진 적에게 남은 검역을 고른 적에게 옮긴다. 고른 적이 없거나 쓰러졌으면 맨 앞 적이다.</summary>
     public bool SpreadQuarantine(Virus dead)
     {
         if (!dead || dead.Quarantine <= 0) return false;
-        Virus next = Foes().Find(foe => foe != dead);
+        Virus next = Target;
+        if (!next || next == dead) next = Foes().Find(foe => foe != dead);
         if (!next) return false;
         next.AddQuarantine(dead.Quarantine);
         return true;

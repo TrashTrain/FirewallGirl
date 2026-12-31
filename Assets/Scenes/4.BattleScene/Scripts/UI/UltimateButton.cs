@@ -12,6 +12,9 @@ public sealed class UltimateButton : MonoBehaviour, IPointerEnterHandler, IPoint
     private static readonly Color Sky = new Color32(96, 200, 255, 255), Gold = new Color32(255, 214, 92, 255),
         Empty = new Color32(52, 62, 150, 255);
 
+    /// <summary>전투 화면에 떠 있는 게이지 칸. 카드 정보가 이 칸을 피해 올라간다.</summary>
+    public static RectTransform Area { get; private set; }
+
     private Button button;
     private Image frame, bar;
     private TextMeshProUGUI state, tipText;
@@ -40,6 +43,7 @@ public sealed class UltimateButton : MonoBehaviour, IPointerEnterHandler, IPoint
     private void Build(Image back)
     {
         frame = back;
+        Area = back.rectTransform;
         button = gameObject.AddComponent<Button>();
         button.transition = Selectable.Transition.None;
         button.navigation = new Navigation { mode = Navigation.Mode.None };

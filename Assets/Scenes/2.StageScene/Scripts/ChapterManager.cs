@@ -97,7 +97,7 @@ public class ChapterManager
 
     private IEnumerator CoBossClear()
     {
-        yield return new WaitForSeconds(0.8f); // 마지막 타격을 보여 준다.
+        yield return new WaitForSeconds(1.4f); // 보스가 쓰러지는 모습을 보여 준다.
         if (PlayerManager.instance && PlayerManager.instance.currentHP <= 0) yield break;
         ChapterData current = GetCurrentChapter();
         if (current != null && current.isFinalChapter) StoryPlayer.Play("5_Ending", FinishBossClear);

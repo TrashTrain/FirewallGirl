@@ -32,6 +32,7 @@ public class Virus : MonoBehaviour
     /// <summary>보스 서브클래스의 OnDeath()에서 호출. OnBossDeath 이벤트를 발행한다.</summary>
     protected void InvokeOnDeathBoss()
     {
+        PlayFall();
         PlayerManager.instance.TriggerVirusKilled(this);
         OnBossDeath?.Invoke();
     }
@@ -634,6 +635,24 @@ public class Virus : MonoBehaviour
         return remaining;
     }
 
+    // ─── 쓰러지는 모션 ───────────────────────────────────────
+    // 몸은 바로 사라지고 그 자리에 쓰러지는 그림만 남는다. 처치 규칙과 다음 행동을 기다리게 하지 않는다.
+    private bool _fell;
+
+    /// <summary>폭발하거나 흩어지는 모션으로 끝난 적은 쓰러지는 그림을 남기지 않는다.</summary>
+    protected void SkipFall() => _fell = true;
+
+    /// <summary>처치될 때 한 번만 재생한다. 여러 번 불러도 된다.</summary>
+    protected void PlayFall()
+    {
+        if (_fell || !TryGetComponent(out SpriteRenderer body)) return;
+        _fell = true;
+        if (enemyUIController != null) enemyUIController.panel.SetActive(false);
+        ShowFall(body);
+    }
+
+    protected virtual void ShowFall(SpriteRenderer body) => EnemyFall.Play(body);
+
     // ─── 카드가 거는 상태 ────────────────────────────────────
 
     /// <summary>적 턴이 끝날 때마다 이만큼 방어력을 무시한 피해를 받고 1 줄어든다.</summary>
@@ -711,6 +730,7 @@ public class Virus : MonoBehaviour
     // ���� ó���� ����ϴ� �Լ� �߰�
     protected virtual void OnDeath()
     {
+        PlayFall();
         if (PlayerManager.instance) PlayerManager.instance.TriggerVirusKilled(this);
         VirusSpawn.instance.SetDiscountVirusCount();
         

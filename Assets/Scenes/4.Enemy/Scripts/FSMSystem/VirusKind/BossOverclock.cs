@@ -809,6 +809,7 @@ public class BossOverclock : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         CleanupEffects();
         VirusSpawn.instance.SetDiscountVirusCount();
 

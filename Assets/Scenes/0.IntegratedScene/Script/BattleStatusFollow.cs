@@ -20,6 +20,8 @@ public sealed class BattleStatusFollow : MonoBehaviour
     [SerializeField] private RectTransform actionIcon;
     [SerializeField] private RectTransform actionTooltip;
 
+    private const float StatsFloor = 90f; // 작업 표시줄 높이 60과 수치 그림의 절반
+
     private SpriteRenderer target;
     private Virus enemy;
     private Camera worldCamera;
@@ -77,7 +79,10 @@ public sealed class BattleStatusFollow : MonoBehaviour
             Place(enemyPanel, origin);
         }
 
-        Vector2 row = bottom + statsOffset - origin;
+        // 아래에 선 적의 체력 바가 작업 표시줄 뒤로 내려가지 않게 한다.
+        Vector2 stats = bottom + statsOffset;
+        if (enemyPanel) stats.y = Mathf.Max(stats.y, StatsFloor - ((RectTransform)canvas.transform).rect.height * .5f);
+        Vector2 row = stats - origin;
         Place(health, row);
         Place(attack, row + attackSpacing);
         Place(defense, row + defenseSpacing);
