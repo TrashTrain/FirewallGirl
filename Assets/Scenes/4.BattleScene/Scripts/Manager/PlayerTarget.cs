@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-/// <summary>먼저 공격할 적. 고르지 않으면 앞쪽 적부터 공격한다.</summary>
+/// <summary>먼저 공격하고 카드를 쓸 적. 고르지 않으면 앞쪽 적부터다.</summary>
 public partial class PlayerManager
 {
     private Virus target;

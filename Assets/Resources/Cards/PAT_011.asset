@@ -25,5 +25,5 @@ MonoBehaviour:
   negativeStatValue: -2
   cost: 1
   coolTime: 0
-  summaryDescription: "\uc774\ubc88 \uc801 \ud134\uc5d0 \ub9e8 \uc55e \uc801\uc758\n\uacf5\uaca9 \ud53c\ud574 \uac10\uc18c <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  summaryDescription: "\uc774\ubc88 \uc801 \ud134\uc5d0 \uace0\ub978 \uc801\uc758\n\uacf5\uaca9 \ud53c\ud574 \uac10\uc18c <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
   description: "\ub4dc\ub098\ub4dc\ub294 \ud3ec\ud2b8\ub97c \ub2eb\ub294\ub2e4.\n\ub0b4 \uacf5\uaca9\uc774 \ub098\uac08 \uae38\ub3c4 \uc881\uc544\uc9c4\ub2e4."

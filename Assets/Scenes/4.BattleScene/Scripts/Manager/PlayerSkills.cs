@@ -87,22 +87,22 @@ public partial class PlayerManager
             return;
         }
         AddTurnStatDelta(data.positiveStatType, gain);
-        Virus front = Front();
+        Virus aimed = Aimed();
         switch (data.skill)
         {
             case CardSkill.Quarantine:
-                if (front) front.AddQuarantine(pos);
+                if (aimed) aimed.AddQuarantine(pos);
                 break;
             case CardSkill.QuarantineAll:
                 foreach (Virus foe in Foes()) foe.AddQuarantine(pos);
                 break;
             case CardSkill.Detonate:
-                if (front) front.Detonate(pos);
+                if (aimed) aimed.Detonate(pos);
                 break;
             case CardSkill.DoubleWall: keepDefense = true; break;
             case CardSkill.Traceback: counter += pos; break;
             case CardSkill.PortBlock:
-                if (front) front.AddWeaken(pos);
+                if (aimed) aimed.AddWeaken(pos);
                 break;
             case CardSkill.Pierce: pierce = true; break;
             case CardSkill.Backdoor: pendingDraw += pos; break;
@@ -139,8 +139,11 @@ public partial class PlayerManager
 
     public IReadOnlyList<Virus> AliveFoes() => Foes();
 
-    private static Virus Front()
+    /// <summary>적 한 명에게 쓰는 카드의 대상. 고른 적이 없으면 맨 앞 적이다.</summary>
+    private Virus Aimed()
     {
+        Virus chosen = Target;
+        if (chosen) return chosen;
         var foes = Foes();
         return foes.Count > 0 ? foes[0] : null;
     }

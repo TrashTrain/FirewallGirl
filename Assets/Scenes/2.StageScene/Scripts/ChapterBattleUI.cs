@@ -88,7 +88,7 @@ public sealed class ChapterBattleUI : MonoBehaviour
         else
         {
             title.text = stage + (chapter == 1 ? "     HDD" : "     SSD");
-            detail.text = chapter == 1 ? Loc.T("앞쪽 적부터 공격합니다. 적을 누르면 먼저 공격합니다.") :
+            detail.text = chapter == 1 ? Loc.T("공격과 카드는 앞쪽 적부터 노립니다. 적을 눌러 고르세요.") :
                 Loc.T("적의 행동 아이콘을 확인하세요. 랜섬웨어의 요구에는 코스트 3 이상을 사용하세요.");
         }
     }

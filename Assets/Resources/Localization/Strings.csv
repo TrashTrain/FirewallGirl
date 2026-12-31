@@ -1575,7 +1575,7 @@ Rootkit.ZERO
 정지 강화,Freeze+,停止強化,卡顿加强,卡頓加強
 노이즈,Noise,ノイズ,噪点,噪點
 최대,Max,最大,最大,最大
-앞쪽 적부터 공격합니다. 적을 누르면 먼저 공격합니다.,Attacks start from the front. Click an enemy to attack it first.,手前の敵から攻撃します。敵をクリックすると先に攻撃します。,从前面的敌人开始攻击。点击敌人可优先攻击。,從前面的敵人開始攻擊。點擊敵人可優先攻擊。
+공격과 카드는 앞쪽 적부터 노립니다. 적을 눌러 고르세요.,Attacks and cards target the front enemy. Click one to choose.,攻撃とカードは手前の敵から狙います。敵をクリックして選べます。,攻击和卡牌先瞄准前面的敌人。点击敌人可选择。,攻擊和卡牌先瞄準前面的敵人。點擊敵人可選擇。
 적의 행동 아이콘을 확인하세요. 랜섬웨어의 요구에는 코스트 3 이상을 사용하세요.,Check the enemies' action icons. Spend at least 3 Cost to meet Ransomware's demand.,敵の行動アイコンを確認してください。ランサムウェアの要求にはコストを3以上使ってください。,请确认敌人的行动图标。面对勒索软件的要求，请使用3点以上费用。,請確認敵人的行動圖示。面對勒索軟體的要求，請使用3點以上費用。
 정예,Elite,精鋭,精英,精英
 적 공격력 +{0},Enemy Attack +{0},敵の攻撃力 +{0},敌人攻击力 +{0},敵人攻擊力 +{0}
@@ -2856,15 +2856,15 @@ Tracking gives away my position, too.","攻撃が来た経路をたどる。
 追踪期间自己的位置也会暴露。","回溯攻擊的來路。
 追蹤期間自己的位置也會暴露。"
 포트 차단,Port Block,ポート遮断,端口封锁,埠封鎖
-"이번 적 턴에 맨 앞 적의
+"이번 적 턴에 고른 적의
 공격 피해 감소 <color=#E24E3A>{0}</color>
 공격력 <color=#4152E5>{1}</color>","On this enemy turn, lowers
-the front enemy's damage <color=#E24E3A>{0}</color>
-Attack <color=#4152E5>{1}</color>","この敵ターンに先頭の敵の
+the chosen enemy's damage <color=#E24E3A>{0}</color>
+Attack <color=#4152E5>{1}</color>","この敵ターンに選んだ敵の
 攻撃ダメージ減少 <color=#E24E3A>{0}</color>
-攻撃力 <color=#4152E5>{1}</color>","本次敌方回合最前方敌人的
+攻撃力 <color=#4152E5>{1}</color>","本次敌方回合选中敌人的
 攻击伤害减少 <color=#E24E3A>{0}</color>
-攻击力 <color=#4152E5>{1}</color>","本次敵方回合最前方敵人的
+攻击力 <color=#4152E5>{1}</color>","本次敵方回合選中敵人的
 攻擊傷害減少 <color=#E24E3A>{0}</color>
 攻擊力 <color=#4152E5>{1}</color>"
 "드나드는 포트를 닫는다.
@@ -3237,11 +3237,11 @@ Attack drops while saving power.","残った電力を取っておく。
 긴급 복구,Emergency Restore,緊急復旧,紧急修复,緊急修復
 시스템 복구 모드로 체력이 회복된다.,Restores HP in system recovery mode.,システム復旧モードでHPが回復する。,通过系统恢复模式恢复生命。,透過系統恢復模式恢復生命。
 검역 격리,Quarantine Isolation,隔離保管,隔离封存,隔離封存
-"맨 앞 적에게 검역 <color=#E24E3A>{0}</color>
-공격력 <color=#4152E5>{1}</color>","Quarantine on front enemy <color=#E24E3A>{0}</color>
-Attack <color=#4152E5>{1}</color>","先頭の敵に隔離 <color=#E24E3A>{0}</color>
-攻撃力 <color=#4152E5>{1}</color>","对最前方敌人施加隔离 <color=#E24E3A>{0}</color>
-攻击力 <color=#4152E5>{1}</color>","對最前方敵人施加隔離 <color=#E24E3A>{0}</color>
+"고른 적에게 검역 <color=#E24E3A>{0}</color>
+공격력 <color=#4152E5>{1}</color>","Quarantine on chosen enemy <color=#E24E3A>{0}</color>
+Attack <color=#4152E5>{1}</color>","選んだ敵に隔離 <color=#E24E3A>{0}</color>
+攻撃力 <color=#4152E5>{1}</color>","对选中的敌人施加隔离 <color=#E24E3A>{0}</color>
+攻击力 <color=#4152E5>{1}</color>","對選中的敵人施加隔離 <color=#E24E3A>{0}</color>
 攻擊力 <color=#4152E5>{1}</color>"
 "감염 파일을 가둬 천천히 없앤다.
 가둔 파일은 바로 때리기 어렵다.","Locks up an infected file and slowly erases it.
@@ -3291,15 +3291,15 @@ The body runs a fever first.","感染情報を分析して抗体を作る。
 身体会先发一场烧。","分析感染資訊，製造抗體。
 身體會先發一場燒。"
 정밀 치료,Precision Treatment,精密治療,精准治疗,精準治療
-"맨 앞 적의 검역을 모두
+"고른 적의 검역을 모두
 터뜨림, 피해 배율 <color=#E24E3A>{0}</color>
 방어력 <color=#4152E5>{1}</color>","Detonates all Quarantine on
-the front enemy, damage multiplier <color=#E24E3A>{0}</color>
-Defense <color=#4152E5>{1}</color>","先頭の敵の隔離をすべて
+the chosen enemy, damage multiplier <color=#E24E3A>{0}</color>
+Defense <color=#4152E5>{1}</color>","選んだ敵の隔離をすべて
 爆発させる、ダメージ倍率 <color=#E24E3A>{0}</color>
-防御力 <color=#4152E5>{1}</color>","引爆最前方敌人的
+防御力 <color=#4152E5>{1}</color>","引爆选中敌人的
 所有隔离，伤害倍率 <color=#E24E3A>{0}</color>
-防御力 <color=#4152E5>{1}</color>","引爆最前方敵人的
+防御力 <color=#4152E5>{1}</color>","引爆選中敵人的
 所有隔離，傷害倍率 <color=#E24E3A>{0}</color>
 防禦力 <color=#4152E5>{1}</color>"
 "격리한 감염원을 한 번에 도려낸다.
