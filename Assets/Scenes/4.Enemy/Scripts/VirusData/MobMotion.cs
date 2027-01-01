@@ -8,10 +8,10 @@ using UnityEngine;
 [RequireComponent(typeof(SpriteRenderer))]
 public sealed class MobMotion : MonoBehaviour
 {
-    public enum Pose { Windup, Dash, Strike, Guard, Charge, Release }
+    public enum Pose { Windup, Dash, Strike, Guard, Charge, Release, Smear }
 
     [SerializeField] private Sprite[] idle;
-    [Tooltip("공격 준비, 돌진, 타격, 방어, 특수능력 준비, 특수능력 발동 순서")]
+    [Tooltip("공격 준비, 돌진, 타격, 방어, 특수능력 준비, 특수능력 발동, 타격 직전 스미어 순서")]
     [SerializeField] private Sprite[] poses;
     [Header("프래그먼트 강화형 (다른 몬스터는 비워 둔다)")]
     [SerializeField] private Sprite[] mergedIdle;
@@ -28,6 +28,7 @@ public sealed class MobMotion : MonoBehaviour
     private float phase, nextEcho;
 
     public Color Accent => accent;
+    public bool HasSmear => (merged ? mergedPoses : poses).Length > (int)Pose.Smear;
 
     private void Awake()
     {

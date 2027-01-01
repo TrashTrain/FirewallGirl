@@ -415,7 +415,7 @@ public class Virus : MonoBehaviour
             yield break;
         }
 
-        const float windup = .28f, dash = .12f, stop = .16f, back = .2f;
+        const float windup = .28f, dash = .12f, smear = .62f, stop = .16f, back = .2f;
         Bounds body = GetComponent<SpriteRenderer>().bounds;
         Vector3 front = home;
         front.x = player.transform.TransformPoint(.16f, 0f, 0f).x + body.extents.x * .85f;
@@ -435,7 +435,9 @@ public class Virus : MonoBehaviour
             for (float t = 0f; t < dash; t += Time.deltaTime)
             {
                 float u = t / dash;
-                Mob.Trail();
+                // 타격 직전에는 잔상 대신 늘어난 그림 한 장만 보여 준다.
+                if (u >= smear && Mob.HasSmear) ShowPose(MobMotion.Pose.Smear);
+                else Mob.Trail();
                 transform.position = Vector3.Lerp(home + pullback, front, u) + lift * (4f * u * (1f - u));
                 yield return null;
             }

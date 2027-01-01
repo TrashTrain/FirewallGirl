@@ -800,6 +800,7 @@ MonoBehaviour:
   - {fileID: 958656828832359228, guid: c17a3bdc213edac499ffa52c82b15548, type: 3}
   - {fileID: 1029790121654908085, guid: c17a3bdc213edac499ffa52c82b15548, type: 3}
   - {fileID: 225143658597699011, guid: c17a3bdc213edac499ffa52c82b15548, type: 3}
+  - {fileID: 21300000, guid: f1164ac958f7b9ffe7c4946893d59313, type: 3}
   mergedIdle: []
   mergedPoses: []
   accent: {r: 0.549, g: 0.9412, b: 0.1569, a: 1}

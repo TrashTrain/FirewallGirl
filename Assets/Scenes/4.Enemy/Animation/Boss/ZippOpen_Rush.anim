@@ -33,7 +33,7 @@ AnimationClip:
     - time: 0.366667
       value: {fileID: 246114260427409999, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - time: 0.433333
-      value: {fileID: 852260342045269336, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
+      value: {fileID: 21300000, guid: 5082ca93f08bf4393afad0a803f3852b, type: 3}
     - time: 0.5
       value: {fileID: 925087240009862999, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - time: 0.566667
@@ -72,7 +72,7 @@ AnimationClip:
     - {fileID: 319309147720000385, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - {fileID: 716089257212825852, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - {fileID: 246114260427409999, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
-    - {fileID: 852260342045269336, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
+    - {fileID: 21300000, guid: 5082ca93f08bf4393afad0a803f3852b, type: 3}
     - {fileID: 925087240009862999, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - {fileID: 576787385052192896, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}
     - {fileID: 1149998373900892532, guid: c3a02e65b6bcd3677cb3b0e49acee104, type: 3}

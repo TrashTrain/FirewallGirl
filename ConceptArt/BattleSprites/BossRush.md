@@ -13,7 +13,7 @@
 | 호랑이형 | 뛰어올라 앞발을 내리긋는다. 자홍색 발톱 자국 세 줄이 남는다. | 0.24 | 0.13 | 0.37 | 0.07 | 0.67 |
 | 고릴라형 | 어깨를 돌리며 주먹을 뻗는다. 번개와 함께 큐브가 튄다. | 0.38 | 0.13 | 0.51 | 0.11 | 0.91 |
 
-시간은 초 단위다. [BossStrike.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)가 공격마다 준비 시간, 도약 높이, 타격점과 정지 시간을 지정한다. [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 CoStrike는 준비 00~04, 돌진 05~06, 접촉 07, 마무리 08~11 순서로 재생하고 시작 위치로 즉시 복귀한다. 정규화 시간 0.5에 접촉과 피해 판정을 맞춘다. 전역 시간 배율은 바꾸지 않는다.
+시간은 초 단위다. [BossStrike.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)가 공격마다 준비 시간, 도약 높이, 타격점과 정지 시간을 지정한다. [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 CoStrike는 준비 00~04, 돌진 05와 [스미어](README.md#타격-직전-스미어), 접촉 07, 마무리 08~11 순서로 재생하고 시작 위치로 즉시 복귀한다. 정규화 시간 0.5에 접촉과 피해 판정을 맞춘다. 전역 시간 배율은 바꾸지 않는다.
 
 [StrikeEffects.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/StrikeEffects.cs)는 전신 잔상과 0.36초짜리 명중 효과를 재생한다. 언렌더드 프리팹의 기본 효과는 인간형이며 추가 배열 순서는 코뿔소, 호랑이, 고릴라다. 박살은 두 차례 타격하고 리소스 회수는 기존 Recover 동작에 고릴라형 명중 효과를 쓴다. 완전 방어 시 돌진 잔상과 방어 표시만 남는다. 가짜 공격에는 피해, 잔상, 폭발과 화면 효과가 없다.
 

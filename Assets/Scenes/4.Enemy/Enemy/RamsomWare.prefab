@@ -792,6 +792,7 @@ MonoBehaviour:
   - {fileID: 949846770326330929, guid: 83371d4383bdae17e56564347e13c813, type: 3}
   - {fileID: 359336216885100585, guid: 83371d4383bdae17e56564347e13c813, type: 3}
   - {fileID: 395628728327531099, guid: 83371d4383bdae17e56564347e13c813, type: 3}
+  - {fileID: 21300000, guid: 4756f4ba37aa61b2e89f749d97a41cbf, type: 3}
   mergedIdle: []
   mergedPoses: []
   accent: {r: 0.902, g: 0.1569, b: 0.3529, a: 1}

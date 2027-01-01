@@ -27,6 +27,7 @@
 2. `python ConceptArt/Monsters/pack_mobs.py`는 원본을 160x160 도트로 줄여 `Assets/Scenes/4.Enemy/Enemy/Image/Monster`에 넣고 몬스터 데이터에 연결한다.
 3. `python ConceptArt/Monsters/gen_motion.py 이름`은 위 그림을 참조해 자세 6개를 한 장(3x2칸)에 그려 `Masters/Motion`에 넣는다.
 4. `python ConceptArt/Monsters/pack_motion.py`는 대기 6장과 자세 6장을 `Assets/Scenes/4.Enemy/Animation/Monster`에 만들고 프리팹의 `MobMotion`에 연결한다. 그림을 바꿨다면 3번과 4번도 다시 실행한다.
+5. `python ConceptArt/BattleSprites/Tools/pack_smear.py`는 타격 직전의 스미어를 다시 연결한다. 4번이 연결을 지우므로 4번 뒤에 꼭 실행한다. 설명은 [보스 그림 문서](../BattleSprites/README.md#타격-직전-스미어)에 있다.
 
 웜은 `gen_worm.py`로 만든 제시안 중 B안이다. 나머지 안은 `WormDesigns`에 있다.
 
@@ -37,7 +38,7 @@
 | 동작 | 자세 순서 | 효과가 적용되는 때 |
 |---|---|---|
 | 대기 | 6장 반복 (한 장 0.14초) | |
-| 공격 `CoMobStrike` | 공격 준비 → 돌진 → 타격 → 제자리 | 타격 자세로 바뀔 때 |
+| 공격 `CoMobStrike` | 공격 준비 → 돌진 → 스미어 → 타격 → 제자리 | 타격 자세로 바뀔 때 |
 | 수비 `CoGuard` | 방어 | 자세를 잡을 때 |
 | 특수능력 `CoSpecial` | 특수 준비 → 발동 | 발동 자세로 바뀔 때 |
 

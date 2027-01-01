@@ -81,3 +81,21 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 3. `Tools/pack_zipp_forms.py`: 도트 시트, 대기 모션, 클립, `Zipp.controller`의 `Phase2*`, `Phase3*` 상태를 만든다. 다시 실행해도 GUID는 같다.
 
 모습은 `BossZipp.CoPhaseShift`가 바꾼다. 타격점은 `BossStrike.ZipCoat`와 `BossStrike.ZipOpen`에 있고, 변환할 때 출력되는 "타격 끝" 좌표에 맞춘다.
+
+## 타격 직전 스미어
+
+[전체 그림](Preview/Smear/Smear_Frames.png) · [보스](Preview/Smear/Smear_Boss.gif) · [일반 몬스터](Preview/Smear/Smear_Mob.gif)
+
+돌진의 마지막 0.045~0.075초 동안 늘어난 그림 한 장을 보여 준다. 공격 시간과 피해 시점은 바뀌지 않는다. 흐림 없이 단색 도트로만 그린다.
+
+| 세기 | 대상 | 모양 |
+|---|---|---|
+| 크게 | 집행자 세 모습, 망각, 오버클럭(분신과 디코이 포함), 언렌더드 인간형·호랑이·고릴라, 에러코드, 프래그먼트 강화형, 랜섬웨어, RAM 누수, VRAM 버퍼 | 손이나 날이 지나온 궤적 |
+| 약하게 | 코뿔소, 트로이, 웜, 메모리 누수, SSD 루트킷, 프래그먼트, 버퍼 오버플로, 쿨러팬, 스로틀 | 몸 뒤로 끌리는 짧은 줄 |
+| 없음 | 아이의 사격, 루트킷의 주문, 바이러스 파일의 자폭, 고릴라형의 리소스 회수 | |
+
+프로젝트 루트에서 `Tools/pack_smear.py`를 실행하면 `Assets/Scenes/4.Enemy/Animation/Smear`에 그림을 만들고 연결한다. Pillow와 NumPy가 필요하다. 크기와 색은 `Tools/smear.py`의 `SMEAR`에서 고친다.
+
+- 보스는 돌진 클립의 06번 자리에, 일반 몬스터는 `MobMotion`의 `poses` 맨 뒤(`Pose.Smear`)에 들어간다.
+- `pack_motion.py`나 `pack_zipp_forms.py`를 다시 실행하면 연결이 지워진다. 그 뒤에 `pack_smear.py`를 한 번 더 실행한다.
+- 스미어가 보이는 동안에는 새 잔상을 만들지 않는다. 보스는 그림 이름이 `_Smear`로 끝나는지로 구분한다.
