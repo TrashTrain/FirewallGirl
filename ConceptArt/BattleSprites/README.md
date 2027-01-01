@@ -61,7 +61,7 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 
 - [Virus.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/Virus.cs)의 `CoMotionWindup`이 제자리 행동의 전반부를 재생하고, 효과를 적용한 뒤 `CoMotionRecover`가 나머지를 재생한다.
 - Animator 상태 이름은 `Hit`, `Summon`처럼 모션 이름과 같고, 공격만 `BossAttack`이다. 언렌더드는 `Phase1Hit`처럼 페이즈 번호를 붙인다. 루트킷은 BossAttack에 Cast 클립을 연결하며 Crush, Infect, Puppet, Guard, Hit는 해당 이름의 상태를 사용한다.
-- 직접 공격은 제자리 준비 0.22~0.37초 후 0.08~0.13초 동안 돌진한다. 타격 후 아이 앞에서 동작을 마무리하고 원래 자리로 즉시 돌아간다.
+- 직접 공격은 제자리 준비 0.18~0.26초, 돌진 0.10~0.15초 뒤에 도착해서 0.13~0.20초 동안 치켜들고 타격한다. 타격 후 아이 앞에서 동작을 마무리하고 원래 자리로 즉시 돌아간다.
 - 직접 공격으로 체력이 줄면 화면 흔들림과 붉은 가장자리가 함께 나온다. 가짜 공격에는 나오지 않는다.
 - 타격 거리와 궤적은 [BossStrike.cs](../../Assets/Scenes/4.Enemy/Scripts/VirusData/BossStrike.cs)에서 형태별로 조절한다.
 - 피격 모션 중에는 보스의 다음 행동을 미룬다.
@@ -86,7 +86,7 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 
 [전체 그림](Preview/Smear/Smear_Frames.png) · [보스](Preview/Smear/Smear_Boss.gif) · [일반 몬스터](Preview/Smear/Smear_Mob.gif)
 
-돌진의 마지막 0.045~0.075초 동안 늘어난 그림 한 장을 보여 준다. 공격 시간과 피해 시점은 바뀌지 않는다. 흐림 없이 단색 도트로만 그린다.
+적은 돌진 자세로 다가와 아이 앞에서 멈춰 치켜든 뒤, 파고드는 0.06초(`BossStrike.Slash`) 동안 늘어난 그림 한 장을 보여 주고 타격한다. 흐림 없이 단색 도트로만 그린다.
 
 | 세기 | 대상 | 모양 |
 |---|---|---|
@@ -98,4 +98,5 @@ Unity 2022.3.62f3 별도 검증 프로젝트에서 시트마다 16개 슬라이�
 
 - 보스는 돌진 클립의 06번 자리에, 일반 몬스터는 `MobMotion`의 `poses` 맨 뒤(`Pose.Smear`)에 들어간다.
 - `pack_motion.py`나 `pack_zipp_forms.py`를 다시 실행하면 연결이 지워진다. 그 뒤에 `pack_smear.py`를 한 번 더 실행한다.
-- 스미어가 보이는 동안에는 새 잔상을 만들지 않는다. 보스는 그림 이름이 `_Smear`로 끝나는지로 구분한다.
+- 잔상은 돌진하는 동안에만 생긴다.
+- 출발 전 준비 그림과 도착해서 치켜드는 그림은 `pack_smear.py`의 `POSES`에서 고른다.

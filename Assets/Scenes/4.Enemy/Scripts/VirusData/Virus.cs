@@ -259,7 +259,7 @@ public class Virus : MonoBehaviour
         if (animator && end >= MotionLength) animator.Play(IdleStateName, 0, 0f);
     }
 
-    // 모든 직접 공격 클립은 정규화 시간 0.367부터 돌진하고 0.5에서 타격한다.
+    // 모든 직접 공격 클립의 정규화 시간: 0 준비, 0.367 돌진, 0.4 도착해서 치켜듦, 0.433 스미어, 0.5 타격.
     private IEnumerator CoStrike(PlayerManager player, Animator animator, BossStrike move, bool feint)
     {
         Vector3 home = transform.position;
@@ -270,14 +270,16 @@ public class Virus : MonoBehaviour
         Vector3 front = contact - tip;
         Vector3 pullback = transform.TransformVector(.085f, 0f, 0f);
         Vector3 lift = transform.TransformVector(0f, move.Lift, 0f);
+        // 한 걸음 앞에 멈춰 서서 치켜든 뒤, 휘두르면서 나머지 거리를 파고든다.
+        Vector3 stand = front + transform.TransformVector(.24f, 0f, 0f);
 
         if (TryGetComponent(out SpriteRenderer body)) AttackHome = body.bounds;
         TryGetComponent(out StrikeEffects effects);
         try
         {
-            // 등 뒤로 무게를 싣고, 돌진 중에만 몸을 뻗은 포즈를 쓴다.
+            // 등 뒤로 무게를 싣고 돌진한다. 공격 자세는 도착한 뒤에 잡는다.
             float elapsed = 0f;
-            while (elapsed < move.Windup + move.Dash)
+            while (elapsed < move.Approach)
             {
                 if (!player || !animator) yield break;
                 if (elapsed < move.Windup)
@@ -286,13 +288,25 @@ public class Virus : MonoBehaviour
                     animator.SetFloat(AttackTime, t * .36f);
                     transform.position = home + pullback * Mathf.SmoothStep(0f, 1f, t);
                 }
-                else
+                else if (elapsed < move.Windup + move.Dash)
                 {
                     float t = (elapsed - move.Windup) / move.Dash;
                     if (effects && !feint) effects.Trail(move.Accent);
-                    animator.SetFloat(AttackTime, Mathf.Lerp(.37f, .495f, t));
-                    transform.position = Vector3.Lerp(home + pullback, front, t * (.6f + .4f * t))
+                    animator.SetFloat(AttackTime, .38f);
+                    transform.position = Vector3.Lerp(home + pullback, stand, t * (1.5f - .5f * t))
                                        + lift * (4f * t * (1f - t));
+                }
+                else if (elapsed < move.Approach - BossStrike.Slash)
+                {
+                    float t = (elapsed - move.Windup - move.Dash) / move.Ready;
+                    animator.SetFloat(AttackTime, .415f);
+                    transform.position = stand + pullback * Mathf.SmoothStep(0f, 1f, t);
+                }
+                else
+                {
+                    float t = (elapsed - move.Approach + BossStrike.Slash) / BossStrike.Slash;
+                    animator.SetFloat(AttackTime, .465f);
+                    transform.position = Vector3.Lerp(stand + pullback, front, t);
                 }
                 yield return null;
                 elapsed += Time.deltaTime;
@@ -415,13 +429,14 @@ public class Virus : MonoBehaviour
             yield break;
         }
 
-        const float windup = .28f, dash = .12f, smear = .62f, stop = .16f, back = .2f;
+        const float windup = .2f, dash = .13f, ready = .15f, slash = BossStrike.Slash, stop = .16f, back = .2f;
         Bounds body = GetComponent<SpriteRenderer>().bounds;
         Vector3 front = home;
         front.x = player.transform.TransformPoint(.16f, 0f, 0f).x + body.extents.x * .85f;
         // 줄이 다른 적도 플레이어의 발 높이로 뛰어든다.
         front.y += player.GetComponent<SpriteRenderer>().bounds.min.y - body.min.y;
         Vector3 pullback = new Vector3(body.extents.x * .18f, 0f, 0f);
+        Vector3 stand = front + new Vector3(body.extents.x * .4f, 0f, 0f);
         Vector3 lift = new Vector3(0f, body.extents.y * .22f, 0f);
         try
         {
@@ -435,10 +450,21 @@ public class Virus : MonoBehaviour
             for (float t = 0f; t < dash; t += Time.deltaTime)
             {
                 float u = t / dash;
-                // 타격 직전에는 잔상 대신 늘어난 그림 한 장만 보여 준다.
-                if (u >= smear && Mob.HasSmear) ShowPose(MobMotion.Pose.Smear);
-                else Mob.Trail();
-                transform.position = Vector3.Lerp(home + pullback, front, u) + lift * (4f * u * (1f - u));
+                Mob.Trail();
+                transform.position = Vector3.Lerp(home + pullback, stand, u * (1.5f - .5f * u)) + lift * (4f * u * (1f - u));
+                yield return null;
+            }
+            // 도착해서 다시 치켜든 뒤, 늘어난 그림 한 장과 함께 파고든다.
+            ShowPose(MobMotion.Pose.Windup);
+            for (float t = 0f; t < ready; t += Time.deltaTime)
+            {
+                transform.position = stand + pullback * Mathf.SmoothStep(0f, 1f, t / ready);
+                yield return null;
+            }
+            if (Mob.HasSmear) ShowPose(MobMotion.Pose.Smear);
+            for (float t = 0f; t < slash; t += Time.deltaTime)
+            {
+                transform.position = Vector3.Lerp(stand + pullback, front, t / slash);
                 yield return null;
             }
             transform.position = front;

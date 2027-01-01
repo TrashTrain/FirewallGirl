@@ -22,8 +22,6 @@ public sealed class StrikeEffects : MonoBehaviour
     public void Trail(Color tint)
     {
         if (!isActiveAndEnabled || !body.sprite || Time.time < nextEcho) return;
-        // 타격 직전의 늘어난 그림에는 잔상을 겹치지 않는다.
-        if (body.sprite.name.EndsWith("_Smear", System.StringComparison.Ordinal)) return;
         nextEcho = Time.time + .033f;
         StartCoroutine(Echo(tint));
     }

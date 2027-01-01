@@ -101,8 +101,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.67,
-        "impactSeconds": 0.37,
+        "seconds": 0.8,
+        "impactSeconds": 0.5,
         "preview": "ConceptArt/BattleSprites/Preview/DiskRush.gif"
       },
       "impact": {
@@ -280,8 +280,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.78,
-        "impactSeconds": 0.44,
+        "seconds": 0.91,
+        "impactSeconds": 0.57,
         "preview": "ConceptArt/BattleSprites/Preview/DiskRush.gif"
       },
       "impact": {
@@ -320,9 +320,9 @@
         "frameCount": 12,
         "fps": 60,
         "loop": false,
-        "seconds": 0.79,
+        "seconds": 0.9,
         "impactFrameIndex": 7,
-        "impactSeconds": 0.44,
+        "impactSeconds": 0.55,
         "preview": "ConceptArt/BattleSprites/Preview/Overclock_Flare.gif"
       },
       "impact": {
@@ -493,8 +493,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.66,
-        "impactSeconds": 0.36,
+        "seconds": 0.78,
+        "impactSeconds": 0.48,
         "preview": "ConceptArt/BattleSprites/Preview/UnrenderedRush.gif"
       },
       "impact": {
@@ -588,8 +588,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.9,
-        "impactSeconds": 0.51,
+        "seconds": 1.04,
+        "impactSeconds": 0.65,
         "preview": "ConceptArt/BattleSprites/Preview/UnrenderedRush.gif"
       },
       "impact": {
@@ -689,8 +689,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.67,
-        "impactSeconds": 0.37,
+        "seconds": 0.8,
+        "impactSeconds": 0.5,
         "preview": "ConceptArt/BattleSprites/Preview/UnrenderedRush.gif"
       },
       "impact": {
@@ -762,8 +762,8 @@
         "fps": 60,
         "loop": false,
         "impactFrameIndex": 7,
-        "seconds": 0.91,
-        "impactSeconds": 0.51,
+        "seconds": 1.05,
+        "impactSeconds": 0.65,
         "preview": "ConceptArt/BattleSprites/Preview/UnrenderedRush.gif"
       },
       "impact": {
