@@ -50,7 +50,6 @@ public class TutorialManager : MonoBehaviour
 
     [Header("Tutorial Highlight")]
     [SerializeField] private TutorialHighlightController _highlight;
-    [SerializeField] private RectTransform augmentOptionsPanel; // 증강체 선택 옵션 패널 루트
 
     // ── 튜토리얼 전용 고정 핸드 ──────────────────────────────────
     [Header("Tutorial Hand")]
@@ -189,6 +188,63 @@ public class TutorialManager : MonoBehaviour
 
     private void HandleAugmentSelected() => _augmentSelected = true;
 
+    // ── 강조 위치 맞추기 ─────────────────────────────────────────
+
+    private RectTransform _hpBar, _attack, _defense, _cost;
+
+    /// <summary>강조와 대화창의 기준 칸(TutorialPositions)을 실제 전투 UI에 맞춘다. 화면 비율이나 UI 배치가 바뀌어도 어긋나지 않는다.</summary>
+    private void LateUpdate()
+    {
+        if (battleUI == null || !battleUI.activeInHierarchy) return;
+        if (_hpBar == null)
+        {
+            _hpBar = FindBattleUI("PlayerHP", "HP");
+            _attack = FindBattleUI("PlayerAttackPower");
+            _defense = FindBattleUI("PlayerDefense");
+            _cost = FindBattleUI("PlayerCost", "CostTray");
+        }
+        Fit(hpBarTarget, 4, _hpBar);
+        // 공격력과 방어력은 아이콘보다 칸이 커서 크기는 두고 가운데만 맞춘다.
+        if (_attack != null) attackPowerUITarget.position = _attack.TransformPoint(_attack.rect.center);
+        if (_defense != null) defensePowerUITarget.position = _defense.TransformPoint(_defense.rect.center);
+        Fit(costUITarget, 3, _cost);
+        Fit(cardPanelTarget, 5, GetChildRects(battleCardHandGroup.transform));
+    }
+
+    private RectTransform FindBattleUI(string group, string child = null)
+    {
+        foreach (RectTransform rect in battleUI.GetComponentsInChildren<RectTransform>(true))
+        {
+            if (rect.name != group) continue;
+            if (child == null) return rect;
+            foreach (RectTransform inner in rect.GetComponentsInChildren<RectTransform>(true))
+                if (inner.name == child) return inner;
+        }
+        Debug.LogWarning($"[Tutorial] 강조할 UI가 없습니다: {group}/{child}");
+        return null;
+    }
+
+    /// <summary>box를 targets 전체를 감싸는 크기로 맞춘다.</summary>
+    private static void Fit(RectTransform box, float padding, params RectTransform[] targets)
+    {
+        var corners = new Vector3[4];
+        Vector2 min = Vector2.positiveInfinity, max = Vector2.negativeInfinity;
+        foreach (RectTransform target in targets)
+        {
+            if (target == null) continue;
+            target.GetWorldCorners(corners);
+            foreach (Vector3 corner in corners)
+            {
+                Vector2 point = box.parent.InverseTransformPoint(corner);
+                min = Vector2.Min(min, point);
+                max = Vector2.Max(max, point);
+            }
+        }
+        if (min.x > max.x) return;
+        box.sizeDelta = max - min + Vector2.one * (padding * 2);
+        box.localPosition = (min + max) / 2;
+    }
+
     // ── 헬퍼 메서드 ──────────────────────────────────────────────
 
     private void LockInput() => inputBlocker.Lock();
@@ -200,12 +256,24 @@ public class TutorialManager : MonoBehaviour
         PlayerManager.instance.DrawTutorialHand(new System.Collections.Generic.List<CardObject>(tutorialHandCards));
     }
 
-    private IEnumerator ShowDialogsAndWait(DialogLine[] lines)
+    /// <summary>조합 칸을 눌러 카드를 뺄 수 있는 단계인가. 다른 단계에서 빼면 다시 담을 수 없어 진행이 막힌다.</summary>
+    public bool CanUnpick => _currentPhase == TutorialPhase.CombineLearn;
+
+    /// <param name="keepCard">방금 연 카드 창을 보면서 설명을 듣게 둔다. 대사가 끝나면 닫는다.</param>
+    private IEnumerator ShowDialogsAndWait(DialogLine[] lines, bool keepCard = false)
     {
         _dialogDone = false;
+        if (keepCard)
+        {
+            // 카드 창은 캔버스 맨 앞에 열린다. 대사와 입력 막기가 그 위에 오게 한다.
+            inputBlocker.transform.SetAsLastSibling();
+            dialogPanel.transform.SetAsLastSibling();
+        }
+        else PlayerCard.CloseAll();
         LockInput();
         dialogPanel.ShowDialogs(lines, () => _dialogDone = true);
         yield return new WaitUntil(() => _dialogDone);
+        PlayerCard.CloseAll();
         UnlockInput();
     }
 
@@ -270,7 +338,7 @@ public class TutorialManager : MonoBehaviour
         switch (forcedDebuffType)
         {
             case TutorialDebuffType.Backdoor:
-                PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 3, "공격력 감소");
+                PlayerManager.instance.AddMultiTurnStat(StatType.Attack, -1, 3, Loc.T("공격력 감소"));
                 break;
             case TutorialDebuffType.PacketLoss:
                 PlayerManager.instance.cannotGainDefenseTurns = 2;
@@ -296,15 +364,22 @@ public class TutorialManager : MonoBehaviour
         virus.UpdateData();
     }
 
+    /// <summary>세 마리가 겹치거나 화면 끝에서 잘리지 않게 조금 작게 세운다.</summary>
+    private void SpawnWorm(int slot)
+    {
+        VirusSpawn.instance.spawns[slot].localScale = Vector3.one * .85f;
+        VirusSpawn.instance.SpawnVirus(slot, tutorialVirusPrefab);
+    }
+
     private void SpawnPhase46Enemy()
     {
         if (VirusSpawn.instance == null) return;
         VirusSpawn.instance.ResetVirusCount();
-        VirusSpawn.instance.SpawnVirus(0, tutorialVirusPrefab);
+        SpawnWorm(0);
         ApplyVirusStats(0, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-        VirusSpawn.instance.SpawnVirus(1, tutorialVirusPrefab);
+        SpawnWorm(1);
         ApplyVirusStats(1, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-        VirusSpawn.instance.SpawnVirus(2, tutorialVirusPrefab);
+        SpawnWorm(2);
         ApplyVirusStats(2, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
         VirusSpawn.instance.virusCnt = 3;
     }
@@ -456,14 +531,14 @@ public class TutorialManager : MonoBehaviour
             MakeLine("공격력 +3, 방어력 -2 이런 식이죠. 등가교환! 세상의 이치랄까요?", aiThinkingSprite),
             MakeLine("스탯 종류는 공격력, 방어력, 코스트, 체력 이렇게 네 가지예요.", aiDefaultSprite),
             MakeLine("카드 위에 마우스를 올리면 간단 설명이 나오고, 클릭하면 상세 정보를 볼 수 있어요!", aiSmileSprite),
-        });
+        }, keepCard: true);
 
         // ═══════════════════════════════════════
         // 4단계: 첫 번째 전투 — 카드 1장 사용
         // ═══════════════════════════════════════
         _currentPhase = TutorialPhase.FirstBattle;
 
-        dialogPanel.MoveToTarget(combineInfoTarget);
+        dialogPanel.MoveToTarget(combineInfoTarget, PanelCorner.TopLeft, PanelCorner.TopRight);
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("그럼 이제 직접 카드를 써볼까요? '적용' 버튼을 눌러보세요!", aiSmileSprite),
@@ -520,7 +595,7 @@ public class TutorialManager : MonoBehaviour
             DrawTutorialHand(); // BattleUI 첫 진입 시 지정 카드 지급
         }
 
-        dialogPanel.MoveToTarget(combineInfoTarget);
+        dialogPanel.MoveToTarget(combineInfoTarget, PanelCorner.TopLeft, PanelCorner.TopRight);
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("이번엔 카드를 여러 장 써볼게요! 최대 3장까지 동시에 조합할 수 있어요.", aiSmileSprite),
@@ -541,7 +616,7 @@ public class TutorialManager : MonoBehaviour
         {
             MakeLine("보셨어요?! 백신이랑 패치 카드를 같이 쓰면 효과가 1.5배가 돼요! 훨씬 강하죠?", aiSmileSprite),
             MakeLine("루트 카드는 조금 특별해요. 어떻게 조합하느냐에 따라 배율이 달라지니까 나중에 직접 실험해봐요!", aiThinkingSprite),
-            MakeLine("코스트는 선택한 카드들의 합산이에요. 코스트가 부족하면 효과 적용 버튼이 빨간색으로 바뀌니까 잘 보세요!", aiDefaultSprite),
+            MakeLine("코스트는 선택한 카드들의 합산이에요. 모자라면 코스트 칸에 '부족'이라고 뜨고 효과를 적용할 수 없으니까 잘 보세요!", aiDefaultSprite),
             MakeLine("그리고 효과 적용은 한 턴에 딱 한 번만 쓸 수 있어요. 신중하게 조합을 맞춰서 사용해야 해요!", aiDefaultSprite),
         });
 
@@ -580,6 +655,7 @@ public class TutorialManager : MonoBehaviour
             VirusSpawn.instance.CleanVirus();
             yield return null;
             VirusSpawn.instance.ResetVirusCount();
+            VirusSpawn.instance.spawns[0].localScale = Vector3.one;
             VirusSpawn.instance.SpawnVirus(0, errorVirusPrefab);
             ApplyVirusStats(0, errorVirusHp, errorVirusAtk, errorVirusDef);
             VirusSpawn.instance.virusCnt = 1;
@@ -622,9 +698,9 @@ public class TutorialManager : MonoBehaviour
             VirusSpawn.instance.CleanVirus();
             yield return null;
             VirusSpawn.instance.ResetVirusCount();
-            VirusSpawn.instance.SpawnVirus(0, tutorialVirusPrefab);
+            SpawnWorm(0);
             ApplyVirusStats(0, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
-            VirusSpawn.instance.SpawnVirus(1, tutorialVirusPrefab);
+            SpawnWorm(1);
             ApplyVirusStats(1, tutorialVirusHp, tutorialVirusAtk, tutorialVirusDef);
             VirusSpawn.instance.virusCnt = 2;
         }
@@ -645,11 +721,14 @@ public class TutorialManager : MonoBehaviour
         yield return ShowDialogsAndWait(new[]
         {
             MakeLine("이겼어요! 수고했어요~", aiSmileSprite),
-            MakeLine("전투에서 이기면 세 가지 증강체 중 하나를 고를 수 있어요. 한번 골라보세요!", aiSmileSprite),
+            MakeLine("전투에서 이기면 카드를 얻고, 가끔 증강체도 얻어요. 이번에는 증강체예요. 셋 중 하나를 골라보세요!", aiSmileSprite),
         });
 
         _augmentSelected = false;
-        if (augmentOptionsPanel != null) _highlight?.ShowGlowOnly(GetChildRects(augmentOptionsPanel));
+        // 보상 창은 실행할 때 만들어지므로 고를 수 있는 세 줄을 직접 찾는다.
+        var reward = FindObjectOfType<UpDownMgr>();
+        if (reward != null && reward.Card != null)
+            _highlight?.ShowGlowOnly(System.Array.ConvertAll(reward.Card, row => row.rectTransform));
         yield return new WaitUntil(() => _augmentSelected);
         _highlight?.HideAll();
 
@@ -673,7 +752,14 @@ public class TutorialManager : MonoBehaviour
         // ═══════════════════════════════════════
         // 완료 → 덱 빌딩 씬으로 이동
         // ═══════════════════════════════════════
+        Complete();
+    }
+
+    /// <summary>튜토리얼을 마치거나 건너뛸 때 덱 구성으로 넘어간다.</summary>
+    private void Complete()
+    {
         _currentPhase = TutorialPhase.Complete;
+        StoryFlow.PrologueDone = true;
         if (PlayerManager.instance != null)
         {
             PlayerManager.instance.isTutorialMode = false;
@@ -689,8 +775,8 @@ public class TutorialManager : MonoBehaviour
     {
         return new DialogLine
         {
-            speakerName = speaker,
-            text = text,
+            speakerName = Loc.T(speaker),
+            text = Loc.T(text),
             characterSprite = sprite
         };
     }

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_013
+  m_EditorClassIdentifier: 
+  cardIndex: 36
+  cardName: "\ub864\ubc31"
+  cardNameEng: ROLLBACK
+  cardImage: {fileID: 0}
+  positiveStatType: 3
+  negativeStatType: 0
+  cardType: 2
+  skill: 12
+  rank: 2
+  positiveStatValue: 2
+  negativeStatValue: -4
+  cost: 3
+  coolTime: 0
+  summaryDescription: "\uc9c0\ub09c \uc801 \ud134\uc5d0 \uc783\uc740 \uccb4\ub825\uc758\n\uc808\ubc18\uc744 \ud68c\ubcf5, \ucd94\uac00 <color=#E24E3A>{0}</color>\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\uc190\uc0c1\ub418\uae30 \uc804\uc73c\ub85c \ub418\ub3cc\ub9b0\ub2e4.\n\uc900\ube44\ud558\ub358 \uacf5\uaca9\ub3c4 \ud568\uaed8 \ub418\ub3cc\uc544\uac04\ub2e4."

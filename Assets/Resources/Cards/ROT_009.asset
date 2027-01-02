@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: ROT_009
+  m_EditorClassIdentifier: 
+  cardIndex: 41
+  cardName: "\uba54\ubaa8\ub9ac \ub364\ud504"
+  cardNameEng: MEMORY DUMP
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 3
+  skill: 17
+  rank: 2
+  positiveStatValue: 3
+  negativeStatValue: -3
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\uc870\ud569\ud558\uc9c0 \uc54a\uace0 \uc190\uc5d0 \ub0a8\uc740\n\uce74\ub4dc 1\uc7a5\ub9c8\ub2e4 \uacf5\uaca9\ub825 <color=#E24E3A>{0}</color>\n\uccb4\ub825 <color=#4152E5>{1}</color> (\uc7a5\ub9c8\ub2e4)"
+  description: "\ub0a8\uc740 \uba54\ubaa8\ub9ac\ub97c \ud1b5\uc9f8\ub85c \uc3df\uc544\ubd93\ub294\ub2e4.\n\uc3df\uc544\ubd80\uc740 \ub9cc\ud07c \uccb4\ub825\ub3c4 \ube60\uc9c4\ub2e4."

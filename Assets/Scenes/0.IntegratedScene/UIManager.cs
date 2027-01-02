@@ -14,7 +14,11 @@ public class UIManager : MonoBehaviour
     void Awake()
     {
         Ins = this;
-        DontDestroyOnLoad(Ins);
+    }
+
+    void OnDestroy()
+    {
+        if (Ins == this) Ins = null;
     }
 
 }

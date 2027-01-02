@@ -97,6 +97,7 @@ public class CardDeckController : MonoBehaviour
             // 만약 CardDeckController가 handContainer 역할을 한다면 this.transform 전달
             PlayerManager.instance.SetSceneReferences(this.transform);
         }
+        AugmentTray.Attach(transform);
     }
     
     // 1. 덱/묘지 카운트 UI 업데이트 (PlayerManager에서 카드를 뽑거나 버릴 때 호출)
@@ -111,14 +112,17 @@ public class CardDeckController : MonoBehaviour
     {
         currentHandRt.Clear();
         targetPositions = new Vector2[handCards.Count];
+        // 증강 아이콘과 코스트 표시에 겹치지 않도록 6장부터는 줄여서 다섯 장 너비에 맞춘다.
+        float fit = Mathf.Min(1f, 5f / Mathf.Max(1, handCards.Count));
 
         for (int i = 0; i < handCards.Count; i++)
         {
             RectTransform rt = handCards[i].GetComponent<RectTransform>();
             currentHandRt.Add(rt);
+            rt.localScale = Vector3.one * (cardScale * fit);
 
             // [핵심] X좌표 = 여백(시작버튼 피하기) + (순서 * 카드간격)
-            float targetX = startXOffset + (i * cardSpacing);
+            float targetX = startXOffset + ((i + .5f) * fit - .5f) * cardSpacing;
             
             // Y좌표는 컨테이너 기준 중앙(0)으로 유지
             targetPositions[i] = new Vector2(targetX, 0f); 
@@ -139,10 +143,6 @@ public class CardDeckController : MonoBehaviour
                 // 프리팹 생성
                 GameObject newCard = Instantiate(cardPrefab, transform);
                 newCard.transform.localScale = Vector3.one * cardScale;
-
-                // 배틀 모드로 설정
-                CardController cc = newCard.GetComponent<CardController>();
-                if (cc != null) cc.currentMode = CardController.CardMode.Battle;
 
                 // 데이터 주입 (미리 클론된 데이터가 들어가므로 스탯 유지됨!)
                 PlayerCard pc = newCard.GetComponent<PlayerCard>();
@@ -165,20 +165,29 @@ public class CardDeckController : MonoBehaviour
         bool swapStats = BossUnrendered.CardInfoDeceptionActive && !hideStats;
 
         // 긍/부 반전: 실제 값은 그대로지만 표시되는 수치를 교차
-        int shownPosValue = swapStats ? data.negativeStatValue : data.positiveStatValue;
-        int shownNegValue = swapStats ? data.positiveStatValue : data.negativeStatValue;
+        var (pos, neg) = PlayerManager.instance ? PlayerManager.instance.Boost(pCard ? pCard.Type : data.cardType, data.positiveStatValue, data.negativeStatValue)
+            : (data.positiveStatValue, data.negativeStatValue);
+        int shownPosValue = swapStats ? neg : pos;
+        int shownNegValue = swapStats ? pos : neg;
         StatType shownPosType = swapStats ? data.negativeStatType : data.positiveStatType;
         StatType shownNegType = swapStats ? data.positiveStatType : data.negativeStatType;
 
         string posDisplay = hideStats ? "???" : shownPosValue.ToString("+#;-#;0");
         string negDisplay = hideStats ? "???" : shownNegValue.ToString("+#;-#;0");
 
-        string nameDisplay    = hideInfo ? "???" : data.cardName;
+        string nameDisplay    = hideInfo ? "???" : pCard && pCard.Reserved ? data.Name + Loc.T(" (예약)") : data.Name;
         string nameEngDisplay = hideInfo ? "???" : data.cardNameEng;
 
         // 1. 미니 뷰 (최상위) 업데이트
         TextMeshProUGUI nameText = FindChild<TextMeshProUGUI>(cardObj.transform, "CardName");
         if (nameText != null) nameText.text = nameDisplay;
+
+        // 속성 색 띠와 코스트. 정보가 가려진 동안에는 함께 가린다.
+        Transform typeBar = cardObj.transform.Find("TypeBar");
+        if (typeBar != null) typeBar.GetComponent<Image>().color = hideInfo ? Color.gray : CombinationPanel.TypeColor(pCard ? pCard.Type : data.cardType);
+        Transform costText = cardObj.transform.Find("CostText");
+        if (costText != null) costText.GetComponent<TextMeshProUGUI>().text = hideInfo ? "?" : (PlayerManager.instance
+            ? PlayerManager.instance.GetEffectiveCardCost(data.cost) : data.cost).ToString();
 
         // 2. 호버 뷰 업데이트
         Transform hoverView = cardObj.transform.Find("HoverView");
@@ -196,7 +205,7 @@ public class CardDeckController : MonoBehaviour
                 }
                 else
                 {
-                    hoverStat.text = data.summaryDescription
+                    hoverStat.text = data.Summary
                         .Replace("{0}", posDisplay)
                         .Replace("{1}", negDisplay);
                 }
@@ -209,27 +218,27 @@ public class CardDeckController : MonoBehaviour
         {
             Transform useBtn = FindChild<Transform>(detailView, "UseBtn");
             TextMeshProUGUI useBtnText = FindChild<TextMeshProUGUI>(useBtn, "Text");
-            if (useBtnText != null) useBtnText.text = $"적용 ({data.cost})";
+            if (useBtnText != null) useBtnText.text = Loc.F($"적용 ({data.cost})");
 
             TextMeshProUGUI detailNameText = FindChild<TextMeshProUGUI>(detailView, "CardName/Text");
             if (detailNameText != null) detailNameText.text = nameEngDisplay;
 
             TextMeshProUGUI detailNameTextBody = FindChild<TextMeshProUGUI>(detailView, "CardNameBody/Text");
             if (detailNameTextBody != null)
-                detailNameTextBody.text = hideInfo ? "???" : $"{data.cardNameEng}\n{data.cardName}";
+                detailNameTextBody.text = hideInfo ? "???" : data.FullName;
 
-            string posStatName = hideInfo ? "???" : GetStatNameKorean(shownPosType);
+            string posStatName = hideInfo ? "???" : swapStats ? data.NegativeName : data.PositiveName;
             TextMeshProUGUI detailPosText = FindChild<TextMeshProUGUI>(detailView, "PositiveStat/Text");
             if (detailPosText != null)
-                detailPosText.text = $"{posStatName} <color=#E24E3A>{posDisplay}</color>";
+                detailPosText.text = CardObject.StatLine(posStatName, shownPosValue, posDisplay, "#E24E3A");
 
             Image detailPosIcon = FindChild<Image>(detailView, "PositiveStat");
             if (detailPosIcon != null) detailPosIcon.sprite = hideInfo ? null : GetStatIcon(shownPosType);
 
-            string negStatName = hideInfo ? "???" : GetStatNameKorean(shownNegType);
+            string negStatName = hideInfo ? "???" : swapStats ? data.PositiveName : data.NegativeName;
             TextMeshProUGUI detailNegText = FindChild<TextMeshProUGUI>(detailView, "NegativeStat/Text");
             if (detailNegText != null)
-                detailNegText.text = $"{negStatName} <color=#4152E5>{negDisplay}</color>";
+                detailNegText.text = CardObject.StatLine(negStatName, shownNegValue, negDisplay, "#4152E5");
 
             Image detailNegIcon = FindChild<Image>(detailView, "NegativeStat");
             if (detailNegIcon != null) detailNegIcon.sprite = hideInfo ? null : GetStatIcon(shownNegType);
@@ -243,7 +252,7 @@ public class CardDeckController : MonoBehaviour
                 }
                 else
                 {
-                    detailDescText.text = data.description
+                    detailDescText.text = data.DetailText
                         .Replace("{0}", posDisplay)
                         .Replace("{1}", negDisplay);
                 }
@@ -509,10 +518,10 @@ public class CardDeckController : MonoBehaviour
     {
         switch (type)
         {
-            case StatType.Attack: return "공격력";
-            case StatType.Defense: return "방어력";
-            case StatType.Health: return "체력";
-            case StatType.Cost: return "코스트";
+            case StatType.Attack: return Loc.T("공격력");
+            case StatType.Defense: return Loc.T("방어력");
+            case StatType.Health: return Loc.T("체력");
+            case StatType.Cost: return Loc.T("코스트");
             default: return type.ToString();
         }
     }

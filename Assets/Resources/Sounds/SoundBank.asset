@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a8eb3de54eb4993b1a2bd6278e747e0, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: 
+  music: {fileID: -4042966261403658217, guid: 2431da8470c1e1a4aa3f524c964fb66e, type: 2}
+  effects: {fileID: 1891326095323826756, guid: 2431da8470c1e1a4aa3f524c964fb66e, type: 2}

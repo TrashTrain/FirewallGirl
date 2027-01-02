@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DebuffVirus
   m_EditorClassIdentifier: 
   virusIndex: 103
-  virusImage: {fileID: 21300000, guid: e780c5bae3142734b882dd9e9ec662b1, type: 3}
+  virusImage: {fileID: 21300000, guid: 79361cde253059c81a8f075e4e7ef905, type: 3}
   virusName: "\uC5D0\uB7EC\uCF54\uB4DC"
   virusAtk: 1
   virusDef: 0

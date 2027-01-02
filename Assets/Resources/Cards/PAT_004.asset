@@ -25,3 +25,4 @@ MonoBehaviour:
   coolTime: 0
   summaryDescription: "\uACF5\uACA9 <color=#E24E3A>{0}</color> / \uCCB4\uB825 <color=#4152E5>{1}</color>"
   description: "\uBC14\uC774\uB7EC\uC2A4 \uC81C\uAC70 \uAE30\uB2A5\uC744 \uAC15\uD654\uD55C\uB2E4."
+  rank: 0

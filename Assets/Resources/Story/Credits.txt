@@ -1,0 +1,47 @@
+<size=84>방화벽 소녀</size>
+FIREWALL GIRL
+
+
+
+
+<size=30><color=#8FE0FF>등장인물</color></size>
+
+아이
+사용자
+
+아카이브   HDD 관리자
+플래시   SSD 관리자
+템포   RAM 관리자
+렌더   GPU 관리자
+코어   CPU 관리자
+
+
+<size=30><color=#FF8A9B>바이러스</color></size>
+
+집행자.ZIP
+망각.NULL
+오버클럭.BIOS
+언렌더드.RAW
+루트킷.ZERO
+
+
+
+
+<size=30><color=#8FE0FF>제작</color></size>
+
+개발   이재인, 선재영, 박선우
+기획   이재인
+아트   최성희, AI 제작
+
+
+
+
+
+
+모든 노력은 가치 있고
+보답받을 순간이 존재해요.
+
+
+
+
+<size=60>플레이해 주셔서 감사합니다</size>

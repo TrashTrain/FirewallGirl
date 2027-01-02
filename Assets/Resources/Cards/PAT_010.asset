@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_010
+  m_EditorClassIdentifier: 
+  cardIndex: 33
+  cardName: "\uc5ed\ucd94\uc801"
+  cardNameEng: TRACEBACK
+  cardImage: {fileID: 0}
+  positiveStatType: 1
+  negativeStatType: 3
+  cardType: 2
+  skill: 9
+  rank: 2
+  positiveStatValue: 2
+  negativeStatValue: -4
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\uc774\ubc88 \uc801 \ud134\uc5d0 \ub9c9\uc740 \ud53c\ud574\uc758\n\uc808\ubc18\uc744 \uacf5\uaca9\ud55c \uc801\uc5d0\uac8c\n\ub3cc\ub824\uc90c, \ucd94\uac00 <color=#E24E3A>{0}</color>\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uacf5\uaca9\uc774 \ub4e4\uc5b4\uc628 \uae38\uc744 \ub418\uc9da\ub294\ub2e4.\n\ucd94\uc801\ud558\ub294 \ub3d9\uc548 \ub0b4 \uc704\uce58\ub3c4 \ub4dc\ub7ec\ub09c\ub2e4."

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossUnrendered
   m_EditorClassIdentifier: 
   virusIndex: 1004
-  virusImage: {fileID: 21300000, guid: f63c6c61b366ee34281b809e7cd68cda, type: 3}
+  virusImage: {fileID: 21300000, guid: 4f23cb7bb665cd3cea6fd75bd45aef7f, type: 3}
   virusName: Unrendered
   virusAtk: 5
   virusDef: 0

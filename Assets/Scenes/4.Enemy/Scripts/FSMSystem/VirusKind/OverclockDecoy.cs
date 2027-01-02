@@ -22,9 +22,9 @@ public class OverclockDecoy : Virus
     protected override Dictionary<string, string> GetActionDescriptions() =>
         new Dictionary<string, string>
         {
-            { "Atk",   "강화 스택만큼 ATK·방어도를 증가시키고 공격합니다. (매 공격마다 스택 누적)" },
-            { "Debuf", "오버클럭-열기를 1 부여합니다.\n열기 스택만큼 카드 부정수치가 증가합니다." },
-            { "Bomb",  "자폭합니다. 플레이어에게 10 피해를 주고 본체를 강화시킵니다.\n(본체: 체력·방어도+10, ATK+3)" },
+            { "Atk",   Loc.T("강화 스택만큼 ATK·방어도를 증가시키고 공격합니다. (매 공격마다 스택 누적)") },
+            { "Debuf", Loc.T("오버클럭-열기를 1 부여합니다.\n열기 스택만큼 카드 부정수치가 증가합니다.") },
+            { "Bomb",  Loc.T("자폭합니다. 플레이어에게 10 피해를 주고 본체를 강화시킵니다.\n(본체: 체력·방어도+10, ATK+3)") },
         };
 
     protected override void Start()
@@ -43,18 +43,18 @@ public class OverclockDecoy : Virus
             _enhanceBuff = new ActiveEffect(
                 _iconEnhance, true,
                 () => _enhanceStack > 0,
-                () => $"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}"
+                () => Loc.F($"강화 (스택 {_enhanceStack})\n다음 공격 시 ATK·방어도 +{_enhanceStack + 1}"), () => _enhanceStack
             );
             _timerBuff = new ActiveEffect(
                 _iconTimer, true,
                 () => true,
-                () => $"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회"
+                () => Loc.F($"자폭 예고\n남은 행동: {Mathf.Max(0, 4 - _actedTurns)}회"), () => Mathf.Max(0, 4 - _actedTurns)
             );
             enemyUIController.enemyStatusUI?.RegisterEffect(new ActiveEffect(
                 _penaltyIcon,
                 false,
                 () => true,
-                () => "오버클럭-디코이\n처치 시: 본체 행동불능 1턴 + 공격력 반감 2턴"
+                () => Loc.T("오버클럭-디코이\n처치 시: 본체 행동불능 1턴 + 공격력 반감 2턴")
             ));
             enemyUIController.enemyStatusUI?.RegisterEffect(_enhanceBuff);
             enemyUIController.enemyStatusUI?.RegisterEffect(_timerBuff);
@@ -78,6 +78,8 @@ public class OverclockDecoy : Virus
     }
 
     // ─── 행동 실행 ────────────────────────────────────────────────
+
+    protected override BossStrike Strike => BossStrike.Overclock;
 
     protected override IEnumerator CoRunStateAction(State s)
     {
@@ -116,19 +118,25 @@ public class OverclockDecoy : Virus
     // 오버클럭-열기 +1 부여
     private IEnumerator CoApplyHeat()
     {
+        yield return CoMotionWindup("Heat");
         if (PlayerManager.instance != null)
+        {
             PlayerManager.instance.heatStacks++;
+            StatusPulse.Weaken(PlayerManager.instance);
+        }
 
-        yield return new WaitForSeconds(0.5f);
+        yield return CoMotionRecover();
     }
 
     // 5턴 자폭: 플레이어에게 10 피해, 본체에 자폭 알림
     private IEnumerator CoSelfDestruct()
     {
-        yield return new WaitForSeconds(0.3f);
+        yield return CoMotionWindup("Explode");
 
-        if (PlayerManager.instance != null)
-            PlayerManager.instance.TakeDamage(10);
+        HitPlayer(10);
+
+        // 폭발이 가장 크게 퍼진 뒤 사라진다.
+        yield return CoMotionRecover(0.6f);
 
         _boss?.OnDecoyExpired(selfDestructed: true);
 
@@ -141,6 +149,7 @@ public class OverclockDecoy : Virus
 
     protected override void OnDeath()
     {
+        PlayFall();
         // 플레이어가 처치: 본체에 패널티 알림 (virusCnt는 여기서 줄이지 않음)
         _boss?.OnDecoyExpired(selfDestructed: false);
 

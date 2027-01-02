@@ -40,7 +40,7 @@ public class BombVirus : Virus
         {
             // Æø¹ß ÅÏÀÌ ¾Æ´Ò ¶§´Â °¡¸¸È÷ ´ë±âÇÏ¸ç ÅÏ ³Ñ±è
             Debug.Log($"[BombVirus] ÀÚÆø±îÁö ³²Àº ÅÏ: {2 - _turnCount}");
-            yield return new WaitForSeconds(0.5f);
+            yield return CoSpecial();
         }
 
         _turnCount++;
@@ -50,6 +50,16 @@ public class BombVirus : Virus
     private IEnumerator CoExplosion()
     {
         Debug.Log("[BombVirus] Æø¹ßÇÕ´Ï´Ù!");
+
+        // ¿õÅ©·È´Ù°¡ ºÎÇ®¾î ¿À¸¥ µÚ ÅÍÁø´Ù.
+        if (Mob)
+        {
+            ShowPose(MobMotion.Pose.Windup);
+            yield return CoShake(0.35f, 0.03f);
+            ShowPose(MobMotion.Pose.Dash);
+            yield return CoShake(0.35f, 0.08f);
+            ShowPose(MobMotion.Pose.Strike);
+        }
 
         if (CameraShake.Instance != null)
         {
@@ -70,6 +80,7 @@ public class BombVirus : Virus
         yield return new WaitForSeconds(0.5f);
 
         // 2. µ¥¹ÌÁö¸¦ ÁØ ÈÄ ¸ó½ºÅÍ º»ÀÎ »ç¸Á Ã³¸®
+        SkipFall(); // ì´ë¯¸ í„°ì¡Œë‹¤.
         ApplyDamage(9999);
     }
 }

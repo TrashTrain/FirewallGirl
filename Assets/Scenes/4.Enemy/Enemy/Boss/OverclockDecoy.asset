@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: OverclockDecoy
   m_EditorClassIdentifier: 
   virusIndex: 10031
-  virusImage: {fileID: 21300000, guid: f63c6c61b366ee34281b809e7cd68cda, type: 3}
+  virusImage: {fileID: 21300000, guid: 9f9bfd3e4fe0228fc00b73d69d8eefe9, type: 3}
   virusName: OverclockDecoy
   virusAtk: 5
   virusDef: 0

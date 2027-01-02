@@ -21,6 +21,28 @@ public class PlayerCard : MonoBehaviour
         }
     }
 
+    // 속성 변환으로 이번 턴만 바뀐 속성. 원본 카드 데이터는 그대로 둔다.
+    private CardType? changedType;
+    public CardType Type => changedType ?? _cardData.cardType;
+    public void SetType(CardType type)
+    {
+        changedType = type;
+        ApplyAttributeVisual();
+        CardDeckController.instance.UpdateCardVisuals(gameObject, _cardData);
+    }
+
+    /// <summary>작업 예약으로 다음 턴까지 손에 남는 카드.</summary>
+    public bool Reserved { get; set; }
+    public void EndReserve()
+    {
+        Reserved = false;
+        changedType = null;
+        cost = PlayerManager.instance.GetEffectiveCardCost(_cardData.cost);
+        ApplyAttributeVisual();
+        SetPreviewState(false);
+        CardDeckController.instance.UpdateCardVisuals(gameObject, _cardData);
+    }
+
     private Image contentImage;
 
     private static Sprite vaccineIllust;
@@ -99,6 +121,7 @@ public class PlayerCard : MonoBehaviour
 
     private void Awake()
     {
+        Loc.Apply(gameObject);
         Transform illustrationRoot = transform.Find("Card");
         if (illustrationRoot == null) illustrationRoot = transform;
 
@@ -122,7 +145,7 @@ public class PlayerCard : MonoBehaviour
     {
         if (_cardData == null || contentImage == null) return;
 
-        Sprite illust = GetCardTypeIllust(_cardData.cardType);
+        Sprite illust = GetCardTypeIllust(Type);
         if (illust != null) contentImage.sprite = illust;
     }
 
@@ -175,8 +198,9 @@ public class PlayerCard : MonoBehaviour
     public void SetPreviewState(bool state)
     {
         IsInPreview = state;
-        string hoverBtnStr = IsInPreview ? "취소" : "적용";
-        string detailBtnStr = IsInPreview ? "취소" : $"적용 ({cost})";
+        string hoverBtnStr = IsInPreview ? Loc.T("취소") : Loc.T("적용");
+        string detailBtnStr = IsInPreview ? Loc.T("취소") : Loc.F($"적용 ({cost})");
+        if (PlayerManager.instance && PlayerManager.instance.CanPick(this)) hoverBtnStr = detailBtnStr = Loc.T("선택");
 
         if (hoverUseBtnText != null) hoverUseBtnText.text = hoverBtnStr;
         if (detailUseBtnText != null) detailUseBtnText.text = detailBtnStr;
@@ -188,16 +212,30 @@ public class PlayerCard : MonoBehaviour
         if (hoverUseBtn != null) hoverUseBtn.interactable = interactable;
     }
 
+    /// <summary>챕터3 [누수]/[과부하] 봉쇄용 — 이 카드의 사용 버튼(호버·상세)을 모두 잠급니다.</summary>
+    public bool IsSealed { get; private set; }
+    public void SetSealed(bool isSealed)
+    {
+        IsSealed = isSealed;
+        if (hoverUseBtn  != null) hoverUseBtn.interactable  = !isSealed;
+        if (detailUseBtn != null) detailUseBtn.interactable = !isSealed;
+    }
+
     // '����/���' ��ư�� ������ �� ����Ǵ� �Լ�
     public void TogglePreviewState()
     {
         if (PlayerManager.instance == null) return;
+        if (PlayerManager.instance.TryPick(this))
+        {
+            HideDetailView();
+            return;
+        }
 
         // 즉시발동 특수 효과 카드는 대기열을 거치지 않고 버튼 클릭 즉시 효과를 적용한다.
-        if (cardData is ISpecialCardEffect specialEffect)
+        if (cardData.Instant)
         {
             OnUseClicked?.Invoke();
-            PlayerManager.instance.UseInstantCard(this, specialEffect);
+            PlayerManager.instance.UseInstantCard(this, cardData as ISpecialCardEffect);
             HideDetailView();
             return;
         }
@@ -242,6 +280,7 @@ public class PlayerCard : MonoBehaviour
                 hideHoverCoroutine = null;
             }
             hoverView.SetActive(true);
+            LiftHover();
         }
         else
         {
@@ -253,9 +292,46 @@ public class PlayerCard : MonoBehaviour
         }
     }
     
+    // 왼쪽 아래의 필살기 칸과 겹치는 카드는 정보를 그 칸 위로 올리고 맨 앞에 그린다.
+    private const float HoverGap = 8f, HoverGrace = .15f, LiftedGrace = .45f;
+    private Vector2? hoverHome;
+    private bool lifted;
+
+    private void LiftHover()
+    {
+        var view = (RectTransform)hoverView.transform;
+        hoverHome ??= view.anchoredPosition;
+        view.anchoredPosition = hoverHome.Value;
+        lifted = false;
+        RectTransform area = UltimateButton.Area;
+        if (area && area.gameObject.activeInHierarchy)
+        {
+            // 화면 비율과 카드 크기가 달라도 맞도록 필살기 칸의 좌표로 비교한다.
+            var corners = new Vector3[4];
+            view.GetWorldCorners(corners);
+            Vector2 low = area.InverseTransformPoint(corners[0]), high = area.InverseTransformPoint(corners[2]);
+            Rect box = area.rect;
+            float rise = box.yMax + HoverGap - low.y;
+            if (low.x < box.xMax && high.x > box.xMin && high.y > box.yMin && rise > 0)
+            {
+                lifted = true;
+                view.position += area.TransformVector(0, rise, 0);
+            }
+        }
+        if (!hoverView.TryGetComponent(out Canvas front))
+        {
+            if (!lifted) return;
+            front = hoverView.AddComponent<Canvas>();
+            hoverView.AddComponent<GraphicRaycaster>();
+        }
+        front.overrideSorting = lifted;
+        if (lifted) front.sortingOrder = GetComponentInParent<Canvas>().rootCanvas.sortingOrder + 1;
+    }
+
     private IEnumerator HideHoverDelayed()
     {
-        yield return new WaitForSeconds(0.15f); // 0.15�� ���� �ð� (�ʿ信 ���� ����)
+        // 올라간 정보까지 마우스를 옮기는 동안 닫히지 않게 조금 더 기다린다.
+        yield return new WaitForSeconds(lifted ? LiftedGrace : HoverGrace);
         hoverView.SetActive(false);
         hideHoverCoroutine = null;
     }
@@ -265,6 +341,7 @@ public class PlayerCard : MonoBehaviour
         if (detailView == null || detailView.activeSelf) return;
 
         ToggleHover(false); // �� â�� ������ ȣ���� ��
+        if (lifted && hoverView) hoverView.SetActive(false); // 큰 창 앞에 남지 않게 바로 닫는다.
         detailView.SetActive(true);
         
         // �ϴ� �г�(���̾ƿ� �׷�)�� ������ ���� �ʵ��� ĵ���� �ֻ������ �θ� �̵�
@@ -295,6 +372,22 @@ public class PlayerCard : MonoBehaviour
         //         detailView.SetActive(false);
         //     });
         // }
+    }
+
+    /// <summary>열려 있는 카드 창을 모두 닫는다.</summary>
+    public static void CloseAll()
+    {
+        foreach (PlayerCard card in FindObjectsOfType<PlayerCard>())
+        {
+            if (card.detailView && card.detailView.activeSelf) card.HideDetailView();
+            if (card.hoverView) card.hoverView.SetActive(false);
+        }
+    }
+
+    // 열린 카드 창은 캔버스로 옮겨져 있어 카드와 함께 사라지지 않는다.
+    private void OnDestroy()
+    {
+        if (detailView) Destroy(detailView);
     }
 
     public void HideDetailView()

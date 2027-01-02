@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: BossZipp
   m_EditorClassIdentifier: 
   virusIndex: 1001
-  virusImage: {fileID: 21300000, guid: f63c6c61b366ee34281b809e7cd68cda, type: 3}
+  virusImage: {fileID: 21300000, guid: 5b1046ee66dc66b0a89a7685e95b2b49, type: 3}
   virusName: Zipp
   virusAtk: 10
   virusDef: 0

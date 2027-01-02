@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_012
+  m_EditorClassIdentifier: 
+  cardIndex: 35
+  cardName: "\ubcf4\uc548 \uac10\uc0ac"
+  cardNameEng: SECURITY AUDIT
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 2
+  skill: 11
+  rank: 1
+  positiveStatValue: 1
+  negativeStatValue: -4
+  cost: 2
+  coolTime: 0
+  summaryDescription: "\uc9c0\uae08 \ubc29\uc5b4\ub825\uc758 \uc808\ubc18\ub9cc\ud07c\n\uacf5\uaca9\ub825 \uc99d\uac00, \ucd94\uac00 <color=#E24E3A>{0}</color>\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uc313\uc544 \ub454 \ubc29\uc5b4\ub97c \uacf5\uaca9\uc73c\ub85c \ub3cc\ub9b0\ub2e4.\n\uac10\uc0ac\ub97c \ubc84\ud2f0\ub290\ub77c \uccb4\ub825\uc774 \ub4e0\ub2e4."

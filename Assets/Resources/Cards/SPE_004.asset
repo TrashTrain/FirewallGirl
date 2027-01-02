@@ -20,9 +20,9 @@ MonoBehaviour:
   negativeStatType: 0
   cardType: 4
   positiveStatValue: 0
-  negativeStatValue: 0
+  negativeStatValue: -5
   cost: 3
   coolTime: 0
-  summaryDescription: "\uB2E4\uC74C \uD134\uC5D0 \uBC1B\uB294 \uBAA8\uB4E0 \uACF5\uACA9
-    \uD53C\uD574\uB97C \uBB34\uD6A8\uD654"
-  description: "\uBC29\uD654\uBCBD\uC73C\uB85C \uB2F9\uC2E0\uC744 \uC9C0\uD0A8\uB2E4."
+  summaryDescription: "\ub2e4\uc74c \uc801 \ud134\uc5d0 \ubc1b\ub294\n\ubaa8\ub4e0 \uacf5\uaca9 \ud53c\ud574\ub97c \ubb34\ud6a8\ud654\n\uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ubc29\ud654\ubcbd\uc73c\ub85c \ub2f9\uc2e0\uc744 \uc9c0\ud0a8\ub2e4.\n\ubaa8\ub4e0 \ud798\uc744 \ubc29\ud654\ubcbd\uc5d0 \uc3df\ub294\ub2e4."
+  rank: 3

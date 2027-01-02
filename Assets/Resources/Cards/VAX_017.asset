@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: VAX_017
+  m_EditorClassIdentifier: 
+  cardIndex: 52
+  cardName: "\uc644\uc804 \uce58\ub8cc"
+  cardNameEng: FULL DISINFECTION
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 1
+  cardType: 1
+  skill: 0
+  rank: 3
+  positiveStatValue: 12
+  negativeStatValue: -7
+  cost: 5
+  coolTime: 0
+  summaryDescription: "\uacf5\uaca9\ub825 <color=#E24E3A>{0}</color> / \ubc29\uc5b4\ub825 <color=#4152E5>{1}</color>"
+  description: "\ub9c8\uc9c0\ub9c9 \ud558\ub098\uae4c\uc9c0 \uc9c0\uc6b4\ub2e4.\n\ub9c9\uc744 \uc0dd\uac01\uc740 \ubc84\ub9b0\ub2e4."

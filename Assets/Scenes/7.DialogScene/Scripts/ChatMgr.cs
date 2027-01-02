@@ -101,7 +101,7 @@ public class ChatMgr : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
-            Application.Quit();
+            EndDialogue(); // 프롤로그 건너뛰기
         }
     }
     
@@ -117,17 +117,18 @@ public class ChatMgr : MonoBehaviour
         ResetZoomEffect();
 
         var row = chatData[scriptCount];
+        GameAudio.Follow(row.TryGetValue("Music", out object music) ? music.ToString() : "");
 
         // --- 1. 이름 설정 ---
         string nName = row.ContainsKey("Name_Character") ? row["Name_Character"].ToString() : "";
-        if (string.IsNullOrEmpty(nName))
+        if (string.IsNullOrEmpty(nName) || nName == StoryPlayer.User)
         {
             NameGameObject.SetActive(false);
         }
         else
         {
             NameGameObject.SetActive(true);
-            nameText.text = nName;
+            nameText.text = Loc.T(nName);
         }
         
         // 2. 배경 이미지 교체
@@ -161,6 +162,7 @@ public class ChatMgr : MonoBehaviour
         if (!string.IsNullOrEmpty(sfxName) && sfxPlayer != null)
         {
             AudioClip clip = Resources.Load<AudioClip>("Sounds/" + sfxName);
+            GameAudio.Route(sfxPlayer);
             if (clip != null) sfxPlayer.PlayOneShot(clip);
         }
         
@@ -171,7 +173,7 @@ public class ChatMgr : MonoBehaviour
 
         // 6. 특정 버튼 대기 처리
         string requireBtn = row.ContainsKey("RequireButton") ? row["RequireButton"].ToString() : "";
-        currentFullText = row.ContainsKey("Dialog") ? row["Dialog"].ToString() : "";
+        currentFullText = row.ContainsKey("Dialog") ? Loc.T(row["Dialog"].ToString()) : "";
         
         if (requireBtn.ToUpper() == "TRUE" && actionButton != null)
         {
@@ -197,6 +199,7 @@ public class ChatMgr : MonoBehaviour
         {
             StopCoroutine("TypeText"); // 혹시 돌고 있을지 모를 코루틴 정지
             StartCoroutine("TypeText", currentFullText);
+            GameAudio.Play("page");
         }
     }
     

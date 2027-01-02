@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e028157dd81b6946951edc677004ac1, type: 3}
+  m_Name: HeatThrottle
+  m_EditorClassIdentifier: 
+  virusIndex: 403
+  virusImage: {fileID: 21300000, guid: 8df2d0400acee964a20c170d927b93a3, type: 3}
+  virusName: "\uC2A4\uB85C\uD2C0"
+  virusAtk: 2
+  virusDef: 10
+  virusHp: 25
+  AttackType: 0

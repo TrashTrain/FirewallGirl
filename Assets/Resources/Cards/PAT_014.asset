@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: PAT_014
+  m_EditorClassIdentifier: 
+  cardIndex: 53
+  cardName: "\ubc29\ud654\ubcbd \uc99d\uc124"
+  cardNameEng: FIREWALL EXPANSION
+  cardImage: {fileID: 0}
+  positiveStatType: 1
+  negativeStatType: 0
+  cardType: 2
+  skill: 0
+  rank: 0
+  positiveStatValue: 8
+  negativeStatValue: -3
+  cost: 4
+  coolTime: 0
+  summaryDescription: "\ubc29\uc5b4\ub825 <color=#E24E3A>{0}</color> / \uacf5\uaca9\ub825 <color=#4152E5>{1}</color>"
+  description: "\ubcbd\uc744 \ub113\uace0 \ub450\uaecd\uac8c \uc313\ub294\ub2e4.\n\uc313\ub290\ub77c \uc190\uc774 \ubaa8\uc790\ub780\ub2e4."

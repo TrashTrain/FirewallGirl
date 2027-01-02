@@ -14,6 +14,7 @@ public abstract class AugmentBase : ScriptableObject
     public string augmentName;
     [TextArea] public string description;
     public Sprite icon;
+    public AugmentRank rank;
     
     public virtual void Initialize() { }
 

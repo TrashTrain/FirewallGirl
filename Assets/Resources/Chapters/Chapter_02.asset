@@ -14,5 +14,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   chapterId: 2
   normalStageCount: 6
+  encounters:
+  - enemies:
+    - {fileID: 1380774503740790372, guid: e86c25e6d95fd524ea1a49e505e9871c, type: 3}
+  - enemies:
+    - {fileID: 1380774503740790372, guid: b1ad632e40534546b9d86292ec0618cb, type: 3}
+    - {fileID: 7750796116713643236, guid: ae71dc134fe945b40a5c035a1043964d, type: 3}
+  - enemies:
+    - {fileID: 7477918605917580945, guid: a7d5a9f66ff5f8f4dbc80b059305d71c, type: 3}
+    - {fileID: 1380774503740790372, guid: e86c25e6d95fd524ea1a49e505e9871c, type: 3}
+  - enemies:
+    - {fileID: 1380774503740790372, guid: b1ad632e40534546b9d86292ec0618cb, type: 3}
+    - {fileID: 7477918605917580945, guid: a7d5a9f66ff5f8f4dbc80b059305d71c, type: 3}
+  - enemies:
+    - {fileID: 1380774503740790372, guid: e86c25e6d95fd524ea1a49e505e9871c, type: 3}
+    - {fileID: 1380774503740790372, guid: e86c25e6d95fd524ea1a49e505e9871c, type: 3}
+  - enemies:
+    - {fileID: 7477918605917580945, guid: a7d5a9f66ff5f8f4dbc80b059305d71c, type: 3}
+    - {fileID: 1380774503740790372, guid: e86c25e6d95fd524ea1a49e505e9871c, type: 3}
+    - {fileID: 1380774503740790372, guid: b1ad632e40534546b9d86292ec0618cb, type: 3}
   bossSceneName: Stage2BossScene
   isFinalChapter: 0

@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class StatIconManager : MonoBehaviour
 {
-    public static StatIconManager Instance { get; private set; }
+    private static StatIconManager _instance;
+    public static StatIconManager Instance => _instance ? _instance : _instance = FindObjectOfType<StatIconManager>();
 
     [Header("효과 스프라이트")]
     [SerializeField] private Sprite attackIcon;
@@ -13,18 +14,9 @@ public class StatIconManager : MonoBehaviour
     [SerializeField] private Sprite healthIcon;
     [SerializeField] private Sprite evasionIcon;
 
-    private void Awake()
-    {
-        if (Instance != null && Instance != this)
-        {
-            Destroy(this);
-            return;
-        }
-        Instance = this;
-
-        // UI 씬이 바뀌어도 유지하고 싶으면 사용
-        DontDestroyOnLoad(gameObject);
-    }
+    // 전투 씬에서는 GameManager, EnemyTurnManager와 같은 오브젝트에 붙어 있다.
+    // 씬을 넘겨 유지하면 그 관리자들까지 남아 적이 한 턴에 두 번 행동하므로, 씬마다 자기 것을 쓴다.
+    private void Awake() => _instance = this;
 
     public Sprite GetIcon(StatType stat)
     {

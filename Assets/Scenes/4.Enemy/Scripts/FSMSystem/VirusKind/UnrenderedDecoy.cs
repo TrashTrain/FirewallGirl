@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 언렌더드.RAW 1~3페이즈 분신 — '그래픽-혼란' 디코이
 /// 히트박스 1기 + 비히트박스 4기로 구성.
-/// 히트박스: 황금/노란색 glow (SpriteRenderer.color = 노란색)
+/// 히트박스: 같은 그림에서 채도만 높다 (hitboxMaterial의 Saturation으로 세기 조절)
 /// 비히트박스: 기본 색상
 /// 매 보스 턴 히트박스 이동. 턴 종료 시 CleanupAllDecoys()로 전체 파괴.
 /// </summary>
@@ -17,8 +17,8 @@ public class UnrenderedDecoy : MonoBehaviour
     private BossUnrendered _boss;
     private SpriteRenderer _sr;
 
-    private static readonly Color HitboxColor    = new Color(1f, 0.85f, 0f, 1f); // 황금/노란색 glow
-    private static readonly Color NonHitboxColor = Color.white;
+    [SerializeField] private Material hitboxMaterial;
+    private Material _plainMaterial;
 
     public void Setup(BossUnrendered boss, bool isHitbox, Sprite sprite = null)
     {
@@ -29,7 +29,8 @@ public class UnrenderedDecoy : MonoBehaviour
         if (_sr != null)
         {
             if (sprite != null) _sr.sprite = sprite;
-            _sr.color = isHitbox ? HitboxColor : NonHitboxColor;
+            _plainMaterial = _sr.sharedMaterial;
+            ShowHitbox();
         }
 
         // OnMouseDown 작동에 Collider 필요 — 없으면 자동 추가
@@ -51,14 +52,19 @@ public class UnrenderedDecoy : MonoBehaviour
     public void SetAsNonHitbox()
     {
         IsHitbox = false;
-        if (_sr != null) _sr.color = NonHitboxColor;
+        ShowHitbox();
     }
 
     /// <summary>히트박스로 전환</summary>
     public void SetAsHitbox()
     {
         IsHitbox = true;
-        if (_sr != null) _sr.color = HitboxColor;
+        ShowHitbox();
+    }
+
+    private void ShowHitbox()
+    {
+        if (_sr != null) _sr.sharedMaterial = IsHitbox ? hitboxMaterial : _plainMaterial;
     }
 
     private void OnMouseDown()

@@ -45,12 +45,18 @@ public class StateImageChange : MonoBehaviour, IPointerEnterHandler, IPointerExi
             if (mapping.key == key)
             {
                 _imageComponent.sprite = mapping.iconSprite;
+                _imageComponent.enabled = mapping.iconSprite != null;
                 _currentDescription = mapping.description;
                 return;
             }
         }
 
-        _currentDescription = "설명이 등록되지 않은 상태입니다.";
+        // 예고할 행동이 없으면 흰 사각형 대신 아이콘을 숨긴다.
+        _imageComponent.enabled = false;
+        if (tooltipPanel != null) tooltipPanel.SetActive(false);
+        if (key == nameof(Virus.State.Idle)) return;
+
+        _currentDescription = Loc.T("설명이 등록되지 않은 상태입니다.");
         Debug.LogWarning($"[StateImageChange] '{key}'에 해당하는 아이콘이 설정되지 않았습니다! (오브젝트명: {gameObject.name})");
     }
 
@@ -69,7 +75,7 @@ public class StateImageChange : MonoBehaviour, IPointerEnterHandler, IPointerExi
     {
         if (tooltipPanel != null && tooltipText != null)
         {
-            tooltipText.text = _currentDescription;
+            tooltipText.text = Loc.T(_currentDescription);
             tooltipPanel.SetActive(true);
         }
     }

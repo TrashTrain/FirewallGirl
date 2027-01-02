@@ -29,3 +29,4 @@ MonoBehaviour:
     \uB300\uAC00\uAC00 \uB530\uB978\uB2E4."
   thisTurnCostBonus: 2
   nextTurnMaxCostPenalty: 3
+  rank: 2

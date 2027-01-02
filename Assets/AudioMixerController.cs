@@ -1,18 +1,19 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Audio;
 using UnityEngine.UI;
 
 public class AudioMixerController : MonoBehaviour
 {
-    [SerializeField] private AudioMixer m_AudioMixer;
     [SerializeField] private Slider m_MusicMasterSlider;
     [SerializeField] private Slider m_MusicBGMSlider;
     [SerializeField] private Slider m_MusicSFXSlider;
 
     private void Awake()
     {
+        m_MusicMasterSlider.SetValueWithoutNotify(GameAudio.Volume("Master"));
+        m_MusicBGMSlider.SetValueWithoutNotify(GameAudio.Volume("BGM"));
+        m_MusicSFXSlider.SetValueWithoutNotify(GameAudio.Volume("SFX"));
         m_MusicMasterSlider.onValueChanged.AddListener(SetMasterVolume);
         m_MusicBGMSlider.onValueChanged.AddListener(SetMusicVolume);
         m_MusicSFXSlider.onValueChanged.AddListener(SetSFXVolume);
@@ -20,16 +21,16 @@ public class AudioMixerController : MonoBehaviour
 
     public void SetMasterVolume(float volume)
     {
-        m_AudioMixer.SetFloat("Master", Mathf.Log10(volume) * 20);
+        GameAudio.SetVolume("Master", volume);
     }
 
     public void SetMusicVolume(float volume)
     {
-        m_AudioMixer.SetFloat("BGM", Mathf.Log10(volume) * 20);
+        GameAudio.SetVolume("BGM", volume);
     }
 
     public void SetSFXVolume(float volume)
     {
-        m_AudioMixer.SetFloat("SFX", Mathf.Log10(volume) * 20);
+        GameAudio.SetVolume("SFX", volume);
     }
 }
