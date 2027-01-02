@@ -79,14 +79,19 @@
 | 정예 | 25% | 40% | 25% | 10% |
 | 보스 | 없음 | 없음 | 70% | 30% |
 
-- 얻은 카드는 바로 덱에 들어가고 같은 카드도 여러 장 가질 수 있다. 챕터를 깨면 가진 카드에서 10장을 다시 고르며, 남은 카드는 `CardDatabaseManager.bench`에 보관하고 저장한다. 새 게임은 커먼 20장으로만 덱을 짠다.
-- 카드는 48장이다. 능력치 변화 말고 하는 일은 에셋의 `skill`로 정하고 [PlayerSkills.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSkills.cs)에서 처리한다. 조합 미리보기와 실제 적용은 `Effect`의 같은 계산을 쓴다. `Copy`부터는 조합하지 않고 누르는 즉시 발동한다.
+- 얻은 카드는 바로 덱에 들어가고 같은 카드도 여러 장 가질 수 있다. 챕터를 깨면 가진 카드에서 10장을 다시 고르며, 남은 카드는 `CardDatabaseManager.bench`에 보관하고 저장한다. 새 게임은 커먼 23장으로만 덱을 짠다.
+- 카드는 60장이다. 능력치 변화 말고 하는 일은 에셋의 `skill`로 정하고 [PlayerSkills.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerSkills.cs)에서 처리한다. 조합 미리보기와 실제 적용은 `Effect`의 같은 계산을 쓴다. `Copy`부터는 조합하지 않고 누르는 즉시 발동한다.
 - **새 카드에는 반드시 부정 수치(`negativeStatValue`)를 넣는다.** 이 게임의 핵심 규칙이다. 카드의 핵심 능력이 아닌 능력치에서 깎는다. 카드별 수치는 [DESIGN_PROPOSALS.md](DESIGN_PROPOSALS.md#cards)에 있다.
-- 증강은 28개다. 새로 넣은 24개는 `SkillAugment` 에셋의 `skill`, `gain`(좋은 효과), `loss`(부정 효과)로 정한다. 얻을 때, 전투를 시작할 때, 적을 처치할 때의 효과는 [SkillAugment.cs](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/Augments/SkillAugment.cs)에, 조합과 피격에 걸리는 효과는 [PlayerAugments.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerAugments.cs)에 있다. **증강에도 반드시 부정 효과를 넣는다.** 레어 이상은 한 번만 나온다.
+- 증강은 29개다. 그중 25개는 `SkillAugment` 에셋의 `skill`, `gain`(좋은 효과), `loss`(부정 효과)로 정한다. 얻을 때, 전투를 시작할 때, 적을 처치할 때의 효과는 [SkillAugment.cs](Assets/Scenes/5.%20UpDownCardSysScene/Scripts/Augments/SkillAugment.cs)에, 조합과 피격에 걸리는 효과는 [PlayerAugments.cs](Assets/Scenes/4.BattleScene/Scripts/Manager/PlayerAugments.cs)에 있다. **증강에도 반드시 부정 효과를 넣는다.** 레어 이상은 한 번만 나온다.
 - 적이 `TakeDamage`를 거치지 않고 플레이어 체력을 깎을 때는 `PlayerManager.Harm`을 쓴다. `currentHP`를 직접 줄이면 `비상 복구`가 걸리지 않는다.
 - 검역 피해와 역추적 피해는 적의 동작이 모두 끝난 뒤에 준다. 동작 도중에 적이 사라지면 적 턴이 멈춘다.
 - 보스 보상은 `ChapterManager.CoBossReward`가 띄운다. 아직 얻지 않은 유니크와 에픽 증강이 3개 이상이면 증강도 고른다.
 - 기본 방어력은 공격을 막으면 영구히 깎인다. 의도한 규칙이다.
+- 회복은 최대 체력을 넘지 않는다. 카드의 체력 회복도 최대 체력을 올리지 않는다. 최대 체력은 `저장 공간 확장`, `비상 복구`, `관리자 인증`, `임의 조정` 증강만 바꾼다.
+- 방어력은 카드로 깎이면 0 밑으로 내려가고 화면에도 그대로 보인다(`ShownDefense`). 막는 계산에는 0에서 멈추는 `DefensePower`를 쓴다.
+- **취약**: 방어력을 깎는 카드를 써서 방어력이 -5 이하가 되면 이어지는 적 턴까지 받는 피해가 50% 늘어난다(올림). 방어력으로 막기 전에 늘어나며, 방어를 무시하는 피해에도 걸린다. 기준과 비율은 `PlayerSkills.cs`의 `ExposedAt`, `ExposedPercent`에서 고친다. 적의 피해를 따로 계산할 때는 `PlayerManager.Exposed`를 거친다. 지난 턴의 지속 효과만으로 -5 이하가 된 턴에는 걸리지 않는다.
+- `상시 방화벽`이 쌓는 방어력은 `held`가 켜진 `StatModifier` 한 칸이다. 턴이 지나도 줄지 않고 전투가 끝나면 사라진다.
+- 챕터를 깨면 다음 챕터로 가기 전에 최대 체력의 10%를 회복한다(`ChapterManager.ChapterHealPercent`).
 - 1~3챕터는 보스가 열리면 남은 칸을 고를 수 없다.
 - 증강 확률과 회복량은 `StageMap.AugmentChance`와 `HealPercent`, 적 강화는 `AttackBonus`와 `HealthScale`에서 고친다. 전투에는 `VirusSpawn.Strengthen`이 적용한다.
 - 에디터에서만 지도 화면의 F1~F5로 각 보스 씬에 바로 갈 수 있다.
@@ -344,7 +349,7 @@ Unity 2022.3.62f3의 별도 프로젝트 복사본에서 Play Mode로 실행했�
 4. **번역 검수**: 네 언어 모두 초벌이다. 공개 전에 원어민 검수를 받는다. 타이틀 로고 그림은 모든 언어에서 한글이므로 언어별 로고를 새로 그릴지 정한다.
 5. **필살기 조정**: "긴급 방수"의 피해, 코스트 감소, 게이지가 차는 속도는 첫 제안값이다. 직접 플레이해 보고 `PlayerUltimate.cs` 맨 위의 숫자를 고친다. 이름과 대사도 우선 정한 것이다.
 6. **스미어 확인**: 적의 공격에 넣은 스미어의 크기와 세기를 직접 플레이하며 확인한다. 고치는 방법은 [보스 그림 문서](ConceptArt/BattleSprites/README.md#타격-직전-스미어)에 있다.
-7. **빌드**: `Builds/FirewallGirl`은 2026-12-28에 만든 것이라 번역, 새 그림, 새 음악, 12월 30일의 수정이 없다. 사용자가 요청하면 새로 만든다.
+7. **빌드**: `Builds/FirewallGirl`은 2027-01-02에 `202edc7` 기준으로 만들었다. 사용자가 요청하면 새로 만든다.
 
 <a id="next-notes"></a>
 ### 변경 시 주의점

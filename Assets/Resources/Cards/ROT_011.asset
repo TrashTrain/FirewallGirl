@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: ROT_011
+  m_EditorClassIdentifier: 
+  cardIndex: 56
+  cardName: "\uac15\uc81c \uc2b9\uaca9"
+  cardNameEng: FORCED PROMOTION
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 3
+  skill: 0
+  rank: 0
+  positiveStatValue: 8
+  negativeStatValue: -10
+  cost: 4
+  coolTime: 0
+  summaryDescription: "\uacf5\uaca9\ub825 <color=#E24E3A>{0}</color> / \uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uad8c\ud55c\uc744 \uc5b5\uc9c0\ub85c \ub04c\uc5b4\uc62c\ub9b0\ub2e4.\n\ubab8\uc774 \ub530\ub77c\uac00\uc9c0 \ubabb\ud55c\ub2e4."

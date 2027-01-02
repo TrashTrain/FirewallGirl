@@ -11,7 +11,7 @@ public enum AugmentSkill
     // 유니크
     DoubleStart, KeepDefense, Overload, AnyType, Crisis,
     // 에픽
-    Revive, Loop, Certified
+    Revive, Loop, Certified, HoldDefense
 }
 
 /// <summary>좋은 효과(gain)와 부정 효과(loss)를 함께 갖는 증강. 조합과 피격에 걸리는 효과는 PlayerAugments가 처리한다.</summary>
@@ -29,6 +29,7 @@ public class SkillAugment : AugmentBase
         {
             case AugmentSkill.Storage: player.AddPermanentStat(StatType.Health, gain); break;
             case AugmentSkill.Overload: player.AddPermanentStat(StatType.Cost, gain); break;
+            case AugmentSkill.HoldDefense:
             case AugmentSkill.KeepDefense: player.AddPermanentStat(StatType.Attack, loss); break;
             case AugmentSkill.Revive:
             case AugmentSkill.Certified: player.LowerMaxHP(loss); break;

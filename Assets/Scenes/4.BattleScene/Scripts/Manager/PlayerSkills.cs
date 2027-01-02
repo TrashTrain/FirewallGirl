@@ -19,8 +19,9 @@ public enum CardSkill
 public partial class PlayerManager
 {
     public const int AntibodyBonus = 3, MemoryNeed = 5, MemoryBonus = 7, UpdateTurns = 3;
+    public const int ExposedAt = -5, ExposedPercent = 50; // 취약: 방어력이 이 값 이하가 되면 받는 피해가 늘어난다
 
-    private int extraCombos, counter, powerSave, pendingDraw, battleVaccines, lostLastTurn, enemyTurnHP, blocked, picks;
+    private int extraCombos, counter, powerSave, pendingDraw, battleVaccines, lostLastTurn, enemyTurnHP, blocked, picks, exposedTurns;
     private bool pierce, keepDefense;
     private Virus acting;
     private CardSkill picking;
@@ -148,6 +149,22 @@ public partial class PlayerManager
         return foes.Count > 0 ? foes[0] : null;
     }
 
+    // ─── 취약 ────────────────────────────────────────────────
+
+    private static bool Exposes(int before, int after) => after < before && after <= ExposedAt;
+
+    // 카드로 방어력이 깎여 기준 밑으로 내려가면 이어지는 적 턴까지 취약해진다.
+    private void CheckExposed(int before)
+    {
+        if (!Exposes(before, ShownDefense)) return;
+        if (exposedTurns == 0) StatusPulse.Weaken(this);
+        exposedTurns = 1;
+    }
+
+    /// <summary>취약까지 반영한 피해. 방어력으로 막기 전에 늘어난다.</summary>
+    public int Exposed(int damage) =>
+        exposedTurns > 0 && damage > 0 ? Mathf.CeilToInt(damage * (100 + ExposedPercent) / 100f) : damage;
+
     // ─── 특수 카드 ───────────────────────────────────────────
 
     private bool CanUseSkill(PlayerCard card) =>
@@ -182,6 +199,7 @@ public partial class PlayerManager
     {
         int index = activeModifiers.FindIndex(mod => mod.amount < 0);
         if (cannotGainDefenseTurns > 0) cannotGainDefenseTurns = 0;
+        else if (exposedTurns > 0) exposedTurns = 0;
         else if (lagDebuffTurns > 0) lagDebuffTurns = 0;
         else if (index >= 0)
         {
@@ -251,7 +269,7 @@ public partial class PlayerManager
 
     private void ResetSkills()
     {
-        extraCombos = counter = powerSave = pendingDraw = battleVaccines = lostLastTurn = blocked = picks = 0;
+        extraCombos = counter = powerSave = pendingDraw = battleVaccines = lostLastTurn = blocked = picks = exposedTurns = 0;
         pierce = keepDefense = ultimateTired = false;
         acting = null;
         picking = CardSkill.None;
@@ -264,7 +282,10 @@ public partial class PlayerManager
     {
         int left = turnDeltaStats[(int)StatType.Defense];
         string source = Loc.T("이중 방화벽");
-        if (!keepDefense)
+        bool hold = Gain(AugmentSkill.HoldDefense) > 0;
+        if (hold && battleTurn > 0 && !isDefenseRetained) HoldDefense(left);
+        if (hold) left = 0;
+        else if (!keepDefense)
         {
             source = Loc.T("방어 유지");
             left = battleTurn > 0 ? left * Gain(AugmentSkill.KeepDefense) / 100 : 0;
@@ -278,6 +299,20 @@ public partial class PlayerManager
         keepDefense = false;
         extraCombos = counter = 0;
         picking = CardSkill.None;
+    }
+
+    // 상시 방화벽: 남은 방어력을 한 칸에 모아 전투가 끝날 때까지 쌓는다. 막거나 카드로 깎인 만큼 줄어든다.
+    private void HoldDefense(int left)
+    {
+        var wall = activeModifiers.Find(mod => mod.held);
+        int total = Mathf.Max(0, (wall?.amount ?? 0) + left);
+        activeModifiers.Remove(wall);
+        if (total == 0) return;
+        activeModifiers.Add(new StatModifier
+        {
+            statType = StatType.Defense, amount = total, durationTurns = 1, isBuff = true, fromCard = true, held = true,
+            descriptionText = Loc.F($"상시 방화벽\n쌓아 둔 방어력 +{total}")
+        });
     }
 
     private int TakePendingDraw()
@@ -326,6 +361,7 @@ public partial class PlayerManager
 
     public void AddSkillStatus(System.Action<string, bool, int> add)
     {
+        if (exposedTurns > 0) add(Loc.F($"취약\n받는 피해 {ExposedPercent}% 증가\n({exposedTurns}턴 남음)"), false, exposedTurns);
         if (extraCombos > 0) add(Loc.F($"추가 조합\n이번 턴에 조합 {extraCombos}번 더 사용"), true, extraCombos);
         if (pierce) add(Loc.T("강제 실행\n이번 턴 공격이 적의 방어력을 무시"), true, 0);
         if (keepDefense) add(Loc.T("이중 방화벽\n남은 방어력이 다음 턴까지 유지"), true, 0);

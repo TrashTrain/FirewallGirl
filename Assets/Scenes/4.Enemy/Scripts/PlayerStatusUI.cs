@@ -69,7 +69,8 @@ public class PlayerStatusUI : MonoBehaviour
 
         // 3. 여러 턴 동안 유지되는 능력치 변화
         foreach (var mod in player.activeModifiers)
-            Add(mod.statusIcon, Loc.F($"{Loc.T(mod.descriptionText)}\n({mod.durationTurns}턴 남음)"), mod.isBuff || mod.amount > 0, mod.durationTurns);
+            Add(mod.statusIcon, mod.held ? mod.descriptionText : Loc.F($"{Loc.T(mod.descriptionText)}\n({mod.durationTurns}턴 남음)"),
+                mod.isBuff || mod.amount > 0, mod.held ? mod.amount : mod.durationTurns);
 
         chips.Show(states);
     }

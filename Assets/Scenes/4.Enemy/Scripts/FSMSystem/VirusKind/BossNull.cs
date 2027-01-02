@@ -537,7 +537,7 @@ public class BossNull : Virus
         int prevDef = PlayerManager.instance.DefensePower;
         yield return CoAttack();
 
-        int penetrated = Mathf.Max(0, virusData.AtkDmg - prevDef);
+        int penetrated = Mathf.Max(0, PlayerManager.instance.Exposed(virusData.AtkDmg) - prevDef);
         if (penetrated > 0)
         {
             PlayerManager.instance.reducedDrawCount++;
@@ -590,7 +590,7 @@ public class BossNull : Virus
         int prevDef = PlayerManager.instance.DefensePower;
         yield return CoAttack();
 
-        int penetrated = Mathf.Max(0, virusData.AtkDmg - prevDef);
+        int penetrated = Mathf.Max(0, PlayerManager.instance.Exposed(virusData.AtkDmg) - prevDef);
         if (penetrated > 0)
         {
             ChangeAtkValue(penetrated);

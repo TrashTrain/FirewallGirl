@@ -109,7 +109,7 @@ public partial class PlayerManager
     public void Heal(int amount)
     {
         if (amount <= 0 || currentHP <= 0) return;
-        currentHP = Mathf.Max(currentHP, Mathf.Min(MaxHP, currentHP + amount));
+        currentHP = Capped(currentHP, amount);
         GameAudio.Play("heal");
         UpdateUI();
     }
@@ -133,8 +133,14 @@ public partial class PlayerManager
         return true;
     }
 
-    /// <summary>적에게서 받는 피해로 체력을 깎는다. 비상 복구가 있으면 전투마다 한 번 1로 버틴다.</summary>
-    public void Harm(int damage)
+    // 회복은 최대 체력을 넘지 않는다. 이미 넘어 있던 체력을 깎지는 않는다.
+    private int Capped(int hp, int amount) => Mathf.Max(hp, Mathf.Min(MaxHP, hp + amount));
+
+    /// <summary>방어력으로 막지 못하는 피해로 체력을 깎는다. 취약이면 더 아프다.</summary>
+    public void Harm(int damage) => Hurt(Exposed(damage));
+
+    // 비상 복구가 있으면 전투마다 한 번 1로 버틴다.
+    private void Hurt(int damage)
     {
         currentHP = Mathf.Max(0, currentHP - damage);
         if (currentHP > 0 || revived || Gain(AugmentSkill.Revive) == 0) return;

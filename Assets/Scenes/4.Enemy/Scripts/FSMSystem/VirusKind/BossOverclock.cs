@@ -642,7 +642,7 @@ public class BossOverclock : Virus
         yield return CoAttack();
 
         // 막힌 방어도만큼 자해
-        int blocked = Mathf.Min(currentAtk, prevDef);
+        int blocked = Mathf.Min(PlayerManager.instance.Exposed(currentAtk), prevDef);
         if (blocked > 0)
         {
             ApplyDamageToSelf(blocked);

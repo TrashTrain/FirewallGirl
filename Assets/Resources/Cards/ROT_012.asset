@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2e223d516d3e7d4ba86a8783867daa6, type: 3}
+  m_Name: ROT_012
+  m_EditorClassIdentifier: 
+  cardIndex: 57
+  cardName: "\ub8e8\ud2b8 \uc178"
+  cardNameEng: ROOT SHELL
+  cardImage: {fileID: 0}
+  positiveStatType: 0
+  negativeStatType: 3
+  cardType: 3
+  skill: 14
+  rank: 1
+  positiveStatValue: 10
+  negativeStatValue: -12
+  cost: 4
+  coolTime: 0
+  summaryDescription: "\uacf5\uaca9\ub825 <color=#E24E3A>{0}</color>, \uc774\ubc88 \ud134 \uacf5\uaca9\uc774\n\uc801\uc758 \ubc29\uc5b4\ub825\uc744 \ubb34\uc2dc\n\uccb4\ub825 <color=#4152E5>{1}</color>"
+  description: "\uac00\uc7a5 \uae4a\uc740 \uacf3\uc5d0\uc11c \uba85\ub839\ud55c\ub2e4.\n\uae4a\uc740 \uacf3\uc740 \uc228\uc774 \ub9c9\ud78c\ub2e4."

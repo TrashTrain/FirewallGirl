@@ -3529,3 +3529,128 @@ Cost -{0} next turn","緊急放水
 <color=#8FB0FF>다음 턴 코스트 -{0}</color>,<color=#8FB0FF>Cost -{0} next turn</color>,<color=#8FB0FF>次のターンのコスト -{0}</color>,<color=#8FB0FF>下回合费用 -{0}</color>,<color=#8FB0FF>下回合費用 -{0}</color>
 눌러서 사용합니다.,Click to use.,クリックで使用します。,点击即可使用。,點擊即可使用。
 카드를 조합하거나 적을 쓰러뜨리면 찹니다.,Fills when you combine cards or defeat enemies.,カードを組み合わせるか敵を倒すと溜まります。,组合卡牌或击败敌人时累积。,組合卡牌或擊敗敵人時累積。
+집중 검사,Focused Scan,集中スキャン,集中扫描,集中掃描
+"의심스러운 곳만 파고든다.
+다른 곳을 볼 틈은 없다.","Digs only where it looks suspicious.
+No time to watch anywhere else.","怪しい場所だけを掘り下げる。
+他を見る余裕はない。","只深挖可疑之处。
+无暇顾及别处。","只深挖可疑之處。
+無暇顧及別處。"
+시스템 복원,System Restore,システムの復元,系统还原,系統還原
+"멀쩡하던 때로 되돌린다.
+되돌리는 동안은 싸울 수 없다.","Goes back to when all was well.
+No fighting while it rewinds.","無事だった頃に戻す。
+戻している間は戦えない。","回到一切正常的时候。
+还原期间无法战斗。","回到一切正常的時候。
+還原期間無法戰鬥。"
+심층 검사,Deep Scan,ディープスキャン,深度扫描,深度掃描
+"숨은 파일까지 모두 들춰낸다.
+문을 전부 열어 두어야 한다.","Turns up even the hidden files.
+Every door has to stay open.","隠しファイルまで洗い出す。
+すべての扉を開けておく必要がある。","连隐藏文件也全部翻出。
+所有的门都得敞开。","連隱藏檔案也全部翻出。
+所有的門都得敞開。"
+완전 치료,Full Disinfection,完全駆除,彻底清除,徹底清除
+"마지막 하나까지 지운다.
+막을 생각은 버린다.","Wipes out every last one.
+Forget about defending.","最後の一つまで消し去る。
+守ることは考えない。","清除到最后一个为止。
+不再考虑防守。","清除到最後一個為止。
+不再考慮防守。"
+방화벽 증설,Firewall Expansion,ファイアウォール増設,防火墙扩建,防火牆擴建
+"벽을 넓고 두껍게 쌓는다.
+쌓느라 손이 모자란다.","Builds the wall wider and thicker.
+That leaves no free hands.","壁を広く厚く積む。
+積むのに手が足りない。","把墙筑得更宽更厚。
+忙着筑墙，腾不出手。","把牆築得更寬更厚。
+忙著築牆，騰不出手。"
+정식 업데이트,Official Update,正式アップデート,正式更新,正式更新
+"오래가는 힘을 얻는다.
+새 버전에는 새 틈이 있다.","Gives strength that lasts.
+A new version has new gaps.","長く続く力を得る。
+新しい版には新しい隙がある。","获得持久的力量。
+新版本也有新漏洞。","獲得持久的力量。
+新版本也有新漏洞。"
+요새화,Fortify,要塞化,要塞化,要塞化
+"어떤 공격도 버틸 벽을 세운다.
+벽 안에서는 쏠 수 없다.","Raises a wall that withstands anything.
+You cannot shoot from inside it.","どんな攻撃にも耐える壁を築く。
+壁の中からは撃てない。","筑起能承受任何攻击的墙。
+在墙内无法射击。","築起能承受任何攻擊的牆。
+在牆內無法射擊。"
+전체 백업,Full Backup,フルバックアップ,完整备份,完整備份
+"잃은 것을 사본에서 되찾는다.
+되찾는 데 온 힘을 쓴다.","Recovers what was lost from the copy.
+It takes everything you have.","失ったものを写しから取り戻す。
+取り戻すのに全力を使う。","从副本中找回失去的东西。
+为此用尽全力。","從副本中找回失去的東西。
+為此用盡全力。"
+강제 승격,Forced Promotion,強制昇格,强制提权,強制提權
+"권한을 억지로 끌어올린다.
+몸이 따라가지 못한다.","Forces your permissions up.
+Your body cannot keep up.","権限を無理やり引き上げる。
+体がついていかない。","强行提升权限。
+身体跟不上。","強行提升權限。
+身體跟不上。"
+루트 셸,Root Shell,ルートシェル,根外壳,根外殼
+"가장 깊은 곳에서 명령한다.
+깊은 곳은 숨이 막힌다.","Gives orders from the deepest layer.
+It is hard to breathe down there.","最も深い場所から命令する。
+深い場所は息が詰まる。","从最深处下达命令。
+深处令人窒息。","從最深處下達命令。
+深處令人窒息。"
+시스템 장악,System Takeover,システム掌握,掌控系统,掌控系統
+"모든 권한을 한꺼번에 쥔다.
+그 무게를 혼자 견딘다.","Seizes every permission at once.
+You bear that weight alone.","すべての権限を一度に握る。
+その重さを一人で耐える。","一次掌握所有权限。
+独自承受那份重量。","一次掌握所有權限。
+獨自承受那份重量。"
+전체 포맷,Full Format,フルフォーマット,完全格式化,完全格式化
+"적이 있던 자리를 통째로 지운다.
+내 방어 설정도 함께 지워진다.","Erases the whole area the enemy is in.
+Your own defenses go with it.","敵のいる場所を丸ごと消す。
+自分の防御設定も消える。","将敌人所在之处整个抹除。
+自己的防御设置也一并消失。","將敵人所在之處整個抹除。
+自己的防禦設定也一併消失。"
+"3턴 동안 공격력 <color=#E24E3A>{0}</color>
+방어력 <color=#4152E5>{1}</color> (3턴)","Attack for 3 turns <color=#E24E3A>{0}</color>
+Defense <color=#4152E5>{1}</color> (3 turns)","3ターンの間攻撃力 <color=#E24E3A>{0}</color>
+防御力 <color=#4152E5>{1}</color> (3ターン)","3回合内攻击力 <color=#E24E3A>{0}</color>
+防御力 <color=#4152E5>{1}</color> (3回合)","3回合內攻擊力 <color=#E24E3A>{0}</color>
+防禦力 <color=#4152E5>{1}</color> (3回合)"
+상시 방화벽,Always-On Firewall,常時ファイアウォール,常驻防火墙,常駐防火牆
+"턴이 끝나도 방어력이
+<color=#E24E3A>사라지지 않고 쌓임</color>
+
+공격력 <color=#4152E5>-2</color>","Defense <color=#E24E3A>no longer fades</color>
+and builds up between turns
+
+Attack <color=#4152E5>-2</color>","ターンが終わっても防御力が
+<color=#E24E3A>消えずに積み重なる</color>
+
+攻撃力 <color=#4152E5>-2</color>","回合结束后防御力
+<color=#E24E3A>不会消失并持续累积</color>
+
+攻击力 <color=#4152E5>-2</color>","回合結束後防禦力
+<color=#E24E3A>不會消失並持續累積</color>
+
+攻擊力 <color=#4152E5>-2</color>"
+"상시 방화벽
+쌓아 둔 방어력 +{0}","Always-On Firewall
+Stored Defense +{0}","常時ファイアウォール
+蓄えた防御力 +{0}","常驻防火墙
+已累积的防御力 +{0}","常駐防火牆
+已累積的防禦力 +{0}"
+취약,Exposed,脆弱,脆弱,脆弱
+"취약
+받는 피해 {0}% 증가
+({1}턴 남음)","Exposed
+Damage taken +{0}%
+({1} turn(s) left)","脆弱
+受けるダメージ {0}%増加
+(残り{1}ターン)","脆弱
+受到的伤害增加{0}%
+(剩余{1}回合)","脆弱
+受到的傷害增加{0}%
+(剩餘{1}回合)"

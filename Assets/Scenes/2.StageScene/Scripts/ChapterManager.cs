@@ -13,6 +13,9 @@ public class ChapterManager
 
     private ChapterData[] _allChapters;
 
+    /// <summary>챕터를 깼을 때 회복하는 비율(최대 체력 기준 %).</summary>
+    public const int ChapterHealPercent = 10;
+
     public int CurrentChapterId { get; private set; } = 1;
 
     /// <summary>챕터 보스 클리어 후 DeckBuildingScene 진입 시 현재 덱을 사전 선택하도록 DeckManager에 알림.</summary>
@@ -140,6 +143,7 @@ public class ChapterManager
         }
         else
         {
+            StageRewards.Heal(ChapterHealPercent);
             AdvanceChapter();
             PlayerStateSaveManager.instance.SaveProgress(pickDeck: true);
             SceneManager.LoadScene("DeckBuildingScene");

@@ -72,6 +72,7 @@ def aug(n, s):
     if n == 26: s.e(R, 3, 3, 26, 26); [s.d.pieslice((3, 3, 28, 28), a, a + 36, fill=W) for a in (27, 117, 207, 297)]; s.e((0, 0, 0, 0), 11, 11, 10, 10)
     if n == 27: s.ring(P, 1, 9, 16, 14, 4); s.ring(C, 15, 9, 16, 14, 4); s.l(P, 4, 13, 12, 18, 19)
     if n == 28: s.p(Y, (3, 9), (10, 15), (16, 5), (22, 15), (29, 9), (26, 25), (6, 25)); s.r(Y, 6, 26, 21, 3); s.e(R, 14, 18, 5, 5); s.e(C, 8, 19, 3, 3); s.e(C, 22, 19, 3, 3); [s.e(Y, x, y, 4, 4) for x, y in ((1, 6), (14, 2), (27, 6))]
+    if n == 29: shield(s, B, 6, 1, 20, 17); s.r(W, 11, 5, 2, 7); [s.r((206, 92, 70), 2, y, 28, 4) for y in (18, 23)]; [s.r(INK, x, y, w, h) for x, y, w, h in ((2, 22, 28, 1), (2, 27, 28, 1), (11, 18, 1, 4), (20, 18, 1, 4), (7, 23, 1, 4), (16, 23, 1, 4), (25, 23, 1, 4))]
 def kind(k, s):
     if k == 'Vaccine': syringe(s, OR)
     if k == 'Patch': plaster(s, G)
@@ -79,7 +80,7 @@ def kind(k, s):
     if k == 'Special': bolt(s, Y, 9, 5); star(s, W, 5, 7, 4); star(s, W, 26, 25, 4)
 def draw(f, n): s = Pen(); f(n, s); return s.done()
 if __name__ == '__main__':
-    names = ['Vaccine', 'Patch', 'Root', 'Special']; ims = [draw(kind, k) for k in names] + [draw(aug, n) for n in range(1, 29)]
-    for im, n in zip(ims, ['Type_' + k for k in names] + [f'AUG_{n:03}' for n in range(1, 29)]): im.resize((128, 128), 0).save(O + n + '.png')
+    names = ['Vaccine', 'Patch', 'Root', 'Special']; ims = [draw(kind, k) for k in names] + [draw(aug, n) for n in range(1, 30)]
+    for im, n in zip(ims, ['Type_' + k for k in names] + [f'AUG_{n:03}' for n in range(1, 30)]): im.resize((128, 128), 0).save(O + n + '.png')
     for im, k in zip(ims, names): im.save(f'Assets/Resources/CardIcons/{k}.png')
     for n, im in enumerate(ims[4:], 1): im.save(f'Assets/UI/AugmentIcons/AUG_{n:03}.png')

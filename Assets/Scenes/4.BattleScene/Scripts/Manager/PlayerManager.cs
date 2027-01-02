@@ -19,6 +19,7 @@ public class StatModifier
     public Sprite statusIcon;
     public bool isBuff = false;
     [System.NonSerialized] public bool fromCard; // 카드가 만든 효과. 전투가 끝나면 사라진다.
+    [System.NonSerialized] public bool held; // 상시 방화벽이 쌓아 둔 방어력. 턴이 지나도 줄지 않는다.
     [TextArea]
     public string descriptionText;
 }
@@ -61,6 +62,8 @@ public partial class PlayerManager : MonoBehaviour
     // GetFinalStat 함수가 업데이트되어 이제 activeModifiers도 반영합니다.
     public int AttackPower => GetFinalStat(StatType.Attack);
     public int DefensePower => GetFinalStat(StatType.Defense);
+    /// <summary>화면에 보여 주는 방어력. 카드로 깎이면 0 밑으로도 내려간다. 막는 계산에는 DefensePower를 쓴다.</summary>
+    public int ShownDefense => RawStat(StatType.Defense);
     public int MaxHP => GetFinalStat(StatType.Health);
     public int TotalCost => GetFinalStat(StatType.Cost);
     public int Evasion => GetFinalStat(StatType.Evasion);
@@ -129,6 +132,7 @@ public partial class PlayerManager : MonoBehaviour
         cannotGainDefenseTurns = 0;
         lagDebuffTurns = 0;
         currentDotDamage = 0;
+        exposedTurns = 0;
         counter = 0;
         pierce = keepDefense = false;
         _registeredEffects.Clear();
@@ -294,6 +298,7 @@ public partial class PlayerManager : MonoBehaviour
 
         currentCost -= price;
         TurnCostSpent += price;
+        int defenseBefore = ShownDefense;
         GameAudio.Play("special");
         if (effect != null)
         {
@@ -301,6 +306,7 @@ public partial class PlayerManager : MonoBehaviour
             ApplyLoss(card.cardData.negativeStatType, SpecialLoss(card));
         }
         else UseSkill(card);
+        CheckExposed(defenseBefore);
 
         card.currentCoolTime = card.cardData.coolTime;
         RecordCardUsed(card.cardData.cardType);
@@ -399,7 +405,7 @@ public partial class PlayerManager : MonoBehaviour
         // 0 밑으로 내려간 만큼도 이어서 계산해야 실제 적용과 맞는다.
         int atk = RawStat(StatType.Attack), def = RawStat(StatType.Defense), hp = currentHP, cost = currentCost;
         view.attack.before = AttackPower;
-        view.defense.before = DefensePower;
+        view.defense.before = def;
         view.health.before = hp;
         view.cost.before = cost;
         previewTotalCost = 0;
@@ -436,7 +442,7 @@ public partial class PlayerManager : MonoBehaviour
             hp = Mathf.Max(1, hp + Loss(AugmentSkill.Loop));
         }
         view.attack.after = Mathf.Max(0, atk);
-        view.defense.after = Mathf.Max(0, def);
+        view.defense.after = def;
         view.health.after = hp;
         view.cost.after = cost - previewTotalCost;
 
@@ -451,6 +457,7 @@ public partial class PlayerManager : MonoBehaviour
             view.combo = "";
             foreach (var pair in bonus) view.combo += $"{string.Join(", ", pair.Value)} {Rate(pair.Key)}   ";
         }
+        if (sequenceQueue.Count > 0 && Exposes(view.defense.before, def)) view.combo += $"  <color=#FF8076>{Loc.T("취약")}</color>";
         view.usable = sequenceQueue.Count > 0 && !ComboSpent && !Picking && currentCost >= previewTotalCost;
         if (CombinationPanel.Current) CombinationPanel.Current.Show(view);
 
@@ -461,8 +468,12 @@ public partial class PlayerManager : MonoBehaviour
             else if (stat == StatType.Health)
             {
                 int before = hp;
-                hp = value > 0 ? hp + value : value < 0 ? Mathf.Max(1, hp + value) : hp;
-                if (hp >= before) return;
+                hp = value > 0 ? Capped(hp, value) : value < 0 ? Mathf.Max(1, hp + value) : hp;
+                if (hp >= before)
+                {
+                    lost -= hp - before;
+                    return;
+                }
                 lost += before - hp;
                 if (Gain(AugmentSkill.Pain) == 0) return;
                 Preview(StatType.Attack, Gain(AugmentSkill.Pain));
@@ -499,6 +510,7 @@ public partial class PlayerManager : MonoBehaviour
         if (isCombinationUsedThisTurn) extraCombos--;
         isCombinationUsedThisTurn = true;
         SkillContext context = ReadSkills();
+        int defenseBefore = ShownDefense;
         bool freeCombo = LoopReady;
         int price = previewTotalCost; // 적용하는 동안 미리보기가 다시 계산되므로 지금 값을 쓴다.
 
@@ -541,6 +553,7 @@ public partial class PlayerManager : MonoBehaviour
         }
 
         AfterCombo(cardsToExecute.Count, !hasFakeCard, freeCombo);
+        if (!hasFakeCard) CheckExposed(defenseBefore);
         if (!hasFakeCard)
         {
             bool strong = false;
@@ -768,6 +781,8 @@ public partial class PlayerManager : MonoBehaviour
         // 💡 [추가] 쿨타임 증가(Lag) 디버프 턴 감소
         if (lagDebuffTurns > 0) lagDebuffTurns--;
 
+        if (exposedTurns > 0) exposedTurns--;
+
         // 이번 턴 적용된 드로우 감소 초기화 (플레이어 턴 종료 시)
         appliedDrawReduction = 0;
 
@@ -780,6 +795,7 @@ public partial class PlayerManager : MonoBehaviour
         // 역순으로 순회하며 기간이 다 된 디버프 제거
         for (int i = activeModifiers.Count - 1; i >= 0; i--)
         {
+            if (activeModifiers[i].held) continue; // 상시 방화벽
             activeModifiers[i].durationTurns--;
             if (activeModifiers[i].durationTurns <= 0)
             {
@@ -832,11 +848,7 @@ public partial class PlayerManager : MonoBehaviour
                 break;
 
             case StatType.Health:
-                if (value > 0)
-                {
-                    turnDeltaStats[(int)stat] += value;
-                    currentHP += value;
-                }
+                if (value > 0) currentHP = Capped(currentHP, value);
                 else
                 {
                     currentHP = Mathf.Max(1, currentHP + value);
@@ -882,11 +894,7 @@ public partial class PlayerManager : MonoBehaviour
                 break;
 
             case StatType.Health:
-                if (amount > 0)
-                {
-                    baseStats[(int)stat] += amount;
-                    currentHP += amount;
-                }
+                if (amount > 0) currentHP = Capped(currentHP, amount);
                 else
                 {
                     currentHP = Mathf.Max(0, currentHP + amount);
@@ -919,6 +927,7 @@ public partial class PlayerManager : MonoBehaviour
         }
 
         if (acting) damage = Mathf.Max(0, damage - acting.Weaken); // 포트 차단
+        damage = Exposed(damage);
 
         // int finalDamage = Mathf.Max(0, damage - DefensePower);
         // currentHP = Mathf.Max(0, currentHP - finalDamage);
@@ -951,7 +960,7 @@ public partial class PlayerManager : MonoBehaviour
         }
 
         // 4. 남은 데미지만큼 체력 차감
-        Harm(finalDamage);
+        Hurt(finalDamage);
         if (finalDamage > 0) PlayHitMotion();
 
         Debug.Log($"적 공격: {damage} / 방어됨: {blockedDamage} / 실제 받은 데미지: {finalDamage} / 남은 체력: {currentHP}");
@@ -1347,7 +1356,7 @@ public partial class PlayerManager : MonoBehaviour
         if (BossUnrendered.PlayerHPHiddenActive && hpBar?.hpText != null)
             hpBar.hpText.text = "???";
         if (powerUI != null) powerUI.UpdateAttackPowerUI(AttackPower);
-        if (powerUI != null) powerUI.UpdateDefensePowerUI(DefensePower);
+        if (powerUI != null) powerUI.UpdateDefensePowerUI(ShownDefense);
         if (costUI != null) costUI.UpdateCostUI(currentCost, TotalCost);
 
         // 💡 [추가] 턴 종료/시작 등으로 스탯 변경이 끝난 후 상태 아이콘을 1번만 갱신합니다.
